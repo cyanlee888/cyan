@@ -29318,6 +29318,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 .cc-history-toggle svg{width:16px;height:16px}
 .cc-chat .cc-history-toggle[aria-expanded="true"]{background:#eef0ff;color:#252952}
 .cc-voice-stage{flex:none;display:grid;justify-items:center;padding:8px 16px 12px}
+.cc-voice-avatar{position:relative}
 .cc-voice-portrait{
   position:relative;isolation:isolate;overflow:hidden;
   width:clamp(118px,23vh,178px);aspect-ratio:1;
@@ -29344,9 +29345,23 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   animation:cc-avatar-listen 1.65s ease-in-out infinite alternate
 }
 #cc-chat[data-cc-avatar="thinking"] .cc-voice-portrait{
-  transform:rotate(-4deg);box-shadow:0 0 0 6px #d5b3ff38,0 0 0 13px #ad88ff30,0 12px 50px #8e71eb8c;
-  animation:cc-avatar-think 1.8s ease-in-out infinite alternate
+  box-shadow:0 0 0 6px #d5b3ff38,0 0 0 13px #ad88ff30,0 12px 50px #8e71eb8c
 }
+#cc-chat[data-cc-avatar="thinking"] .cc-portrait{
+  transform-origin:50% 74%;animation:cc-avatar-consider 2.7s cubic-bezier(.4,0,.2,1) infinite
+}
+.cc-thinking-dots{
+  display:none;position:absolute;inset-inline-end:-9px;bottom:8%;z-index:1;align-items:center;gap:5px;
+  padding:8px 9px;border:1px solid #c1c4fc9c;border-radius:999px;background:#29265f;
+  box-shadow:0 4px 14px #12143766;color:#e9e7ff;pointer-events:none
+}
+#cc-chat[data-cc-avatar="thinking"] .cc-thinking-dots{display:flex}
+.cc-thinking-dots i{
+  width:5px;height:5px;border-radius:50%;background:currentColor;
+  animation:cc-thinking-light 1.24s ease-in-out infinite
+}
+.cc-thinking-dots i:nth-child(2){animation-delay:.16s}
+.cc-thinking-dots i:nth-child(3){animation-delay:.32s}
 #cc-chat[data-cc-avatar="speaking"] .cc-voice-portrait{
   box-shadow:0 0 0 6px #ffc9ac41,0 0 0 13px #ffdbff25,0 14px 54px #9c82eea3
 }
@@ -29355,11 +29370,21 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 @keyframes cc-avatar-listen{
   to{box-shadow:0 0 0 8px #9ff8ff60,0 0 0 16px #9ff8ff2b,0 12px 48px #5accff7e}
 }
-@keyframes cc-avatar-think{to{transform:rotate(-1deg) translateY(-2px)}}
+@keyframes cc-avatar-consider{
+  0%,100%{transform:scale(1.015)}
+  32%,55%{transform:translate(-2px,-2px) rotate(-4.5deg) scale(1.065)}
+  78%{transform:translateY(-1px) rotate(1deg) scale(1.035)}
+}
+@keyframes cc-thinking-light{
+  0%,60%,100%{opacity:.42;transform:translateY(0)}
+  28%{opacity:1;transform:translateY(-3px)}
+}
 @media(prefers-reduced-motion:reduce){
   #cc-chat[data-cc-avatar] .cc-voice-portrait{transition:none;animation:none;transform:none}
   #cc-chat[data-cc-teacher="max"][data-cc-avatar="idle"] .cc-portrait,
-  #cc-chat[data-cc-teacher="max"][data-cc-avatar="idle"] .cc-voice-portrait::before{animation:none}
+  #cc-chat[data-cc-teacher="max"][data-cc-avatar="idle"] .cc-voice-portrait::before,
+  #cc-chat[data-cc-avatar="thinking"] .cc-portrait,
+  #cc-chat[data-cc-avatar="thinking"] .cc-thinking-dots i{animation:none}
 }
 .cc-thread{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 16px 14px;scrollbar-width:thin}
 #cc-chat:not([data-cc-transcript="open"]) .cc-thread > :not([data-cc-voice-current]){display:none}
@@ -29498,7 +29523,10 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     </button>
   </header>
   <div class="cc-voice-stage">
-    <div class="cc-voice-portrait"><img class="cc-portrait" alt=""></div>
+    <div class="cc-voice-avatar">
+      <div class="cc-voice-portrait"><img class="cc-portrait" alt=""></div>
+      <span class="cc-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
   </div>
   <div class="cc-thread" id="cc-transcript" role="log" aria-label="Conversation" aria-live="polite"></div>
   <footer class="cc-foot">
@@ -29640,7 +29668,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function follow(ids,source=state.source,prompt=entryPromptFor(source)){
     topics.replaceChildren(...ids.map(id=>{
       const label=prompt?.labels?.[id]||labels[id];
-      const button=makeButton(label,()=>liveModel?submitQuestion(label):answer(id,label));
+      const button=makeButton(label,()=>submitQuestion(label,id));
       button.dataset.ccTopic=id;return button;
     }));
   }
@@ -29730,7 +29758,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   function restoreSource(origin,rebuild=false){
     if(!origin||!pageIds[origin.source])return;
-    cancelModelTurn();
+    cancelPendingTurn();
     voice.stop();
     chat.hidden=true;chat.classList.remove('active');
     const source=origin.source;
@@ -29873,7 +29901,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     if(hasBackRequest)return;
     const route=history.state?.ccRoute;
     if(route?.kind==='advisor'||route?.kind==='action'){
-      cancelModelTurn();persistChat();voice.stop();hasBackRequest=true;history.back();
+      cancelPendingTurn();persistChat();voice.stop();hasBackRequest=true;history.back();
     }
   }
   function openAction(destination,navigate){
@@ -30264,7 +30292,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     reply:['这次没能生成可用的回答。已保留原问题，可以重试。','I couldn’t generate a usable reply. Your question is saved; you can try again.'],
     connection:['暂时连不上顾问。已保留原问题，可以重试。','I can’t connect right now. Your question is saved; you can try again.']
   };
-  let modelTurn=null;
+  let pendingTurn=null;
   let avatarMotion;
   let speakingOpener=null;
   let avatarTypingTimer=0,avatarReplyTimer=0;
@@ -30274,7 +30302,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       delete chat.dataset.ccAvatar;
       return;
     }
-    chat.dataset.ccAvatar=mode==='recording'?'listening':modelTurn?'thinking':
+    chat.dataset.ccAvatar=mode==='recording'?'listening':pendingTurn?'thinking':
       avatarTypingTimer?'listening':(speakingOpener||avatarReplyTimer)?'speaking':'idle';
   }
   function stopAvatarTyping(){
@@ -30366,32 +30394,48 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function clearModelStatus(){
     log.querySelectorAll('[data-cc-model-transient]').forEach(node=>node.remove());
   }
-  function cancelModelTurn(){
-    if(!liveModel)return;
-    const turn=modelTurn;
-    modelTurn=null;
-    if(turn){
-      turn.controller.abort();
-      if(!field.value)field.value=turn.question;
-    }
+  function finishPendingTurn(){
+    pendingTurn=null;
     sendButton.disabled=false;
-    clearModelStatus();
-    showCurrentTurn();
     syncAvatar();
   }
-  async function answerFromModel(question){
+  function cancelPendingTurn(){
+    const turn=pendingTurn;
+    finishPendingTurn();
+    if(turn){
+      turn.cancel();
+      if(!field.value)field.value=turn.question;
+    }
     clearModelStatus();
-    const context=modelContext(question);
-    const controller=new AbortController();
-    const turn={controller,question};
-    modelTurn=turn;sendButton.disabled=true;
+    showCurrentTurn();
+  }
+  function beginPendingTurn(question,cancel){
+    clearModelStatus();
+    pendingTurn={question,cancel};
+    sendButton.disabled=true;
     syncAvatar();
-    const removeOldActions=()=>log.querySelectorAll('.cc-actions').forEach(row=>row.remove());
     const asked=bubble(question,'parent');
     asked.dataset.ccModelTransient='';
     const progress=bubble(modelLanguage==='zh-CN'?'正在生成回复…':'Thinking…');
     progress.dataset.ccModelTransient='';
     showCurrentTurn();
+    return {turn:pendingTurn,asked,progress};
+  }
+  function answerFromPrototype(question,topic){
+    // Let reviewers see the waiting state before showing the scripted answer.
+    const {turn}=beginPendingTurn(question,()=>clearTimeout(timer));
+    const timer=setTimeout(()=>{
+      if(pendingTurn!==turn)return;
+      if(!screenVisible(chat)){cancelPendingTurn();return;}
+      finishPendingTurn();
+      clearModelStatus();
+      answer(topic||interpret(question),question);
+    },850);
+  }
+  async function answerFromModel(question){
+    const context=modelContext(question);
+    const controller=new AbortController();
+    const {turn,asked,progress}=beginPendingTurn(question,()=>controller.abort());
     const timeout=setTimeout(()=>controller.abort(),65000);
     try{
       const response=await fetch('/api/cc-advisor',{
@@ -30400,10 +30444,11 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       const reply=await response.json().catch(()=>null);
       if(!response.ok)throw new Error(reply?.error?.code||'model_unavailable');
       if(typeof reply?.text!=='string'||!reply.text.trim())throw new Error('invalid_model_output');
-      if(modelTurn!==turn)return;
-      if(!screenVisible(chat)){cancelModelTurn();return;}
+      if(pendingTurn!==turn)return;
+      if(!screenVisible(chat)){cancelPendingTurn();return;}
       delete asked.dataset.ccModelTransient;
-      removeOldActions();clearModelStatus();
+      log.querySelectorAll('.cc-actions').forEach(row=>row.remove());
+      clearModelStatus();
       const result=bubble(reply.text);
       result.dataset.ccModel=reply.model||'model';
       result.dataset.ccModelCalls=String(reply.calls||1);
@@ -30421,8 +30466,8 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
         .filter(Boolean));
       voice.refresh(question);showCurrentTurn();persistChat();animateAdvisorReply();
     }catch(error){
-      if(modelTurn!==turn)return;
-      if(!screenVisible(chat)){cancelModelTurn();return;}
+      if(pendingTurn!==turn)return;
+      if(!screenVisible(chat)){cancelPendingTurn();return;}
       const code=error.name==='AbortError'?'model_timeout':error.message;
       const failure=code==='model_timeout'?'timeout':
         ['invalid_model_output','invalid_lookup','model_tool_attempt'].includes(code)?'reply':'connection';
@@ -30437,15 +30482,15 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       showCurrentTurn();persistChat();
     }finally{
       clearTimeout(timeout);
-      if(modelTurn===turn){modelTurn=null;sendButton.disabled=false;syncAvatar();}
+      if(pendingTurn===turn)finishPendingTurn();
     }
   }
-  function submitQuestion(question){
-    if(modelTurn)return false;
+  function submitQuestion(question,topic){
+    if(pendingTurn)return false;
     stopAvatarTyping();
     stopAdvisorSpeaking();
     if(liveModel)void answerFromModel(question);
-    else answer(interpret(question),question);
+    else answerFromPrototype(question,topic);
     return true;
   }
   const voice=window.CCAdvisorVoice.mount(chat,{
@@ -30457,7 +30502,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   composer.addEventListener('submit',event=>{
     event.preventDefault();
     const message=field.value.trim();
-    if(!message||modelTurn)return;
+    if(!message||pendingTurn)return;
     field.value='';
     submitQuestion(message);
     persistChat();
@@ -30741,7 +30786,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       }
     }
     window.addEventListener('popstate',event=>{
-      cancelModelTurn();
+      cancelPendingTurn();
       voice.stop();
       if(event.state?.ccRoute)followRoute(event.state.ccRoute);
     });
@@ -30756,7 +30801,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     avatarObserver.observe(chat,{attributes:true,attributeFilter:['class','hidden']});
     avatarObserver.observe(el('wrap-portrait'),{attributes:true,attributeFilter:['style']});
     document.addEventListener('visibilitychange',resetAvatar);
-    window.addEventListener('pagehide',()=>{cancelModelTurn();persistChat();voice.stop();});
+    window.addEventListener('pagehide',()=>{cancelPendingTurn();persistChat();voice.stop();});
     field.addEventListener('input',()=>{
       persistChat();
       stopAvatarTyping();
