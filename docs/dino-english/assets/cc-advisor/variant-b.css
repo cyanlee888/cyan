@@ -1,0 +1,466 @@
+/* Plan B adds Max to existing screens. Native controls keep their own layout and handlers. */
+body.cc-variant-b:has(#cc-b-welcome, .cc-coached.active, #cc-chat.active, #screen-parent-journey.active[data-pj-page="entry"], .screen.active #cc-fab.cc-b-floating) :is(#dfb-fab, #pj-review-label) {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  body:has(#screen-study-plan.active #cc-fab.cc-b-floating, #cc-chat.active[data-source="study"]) #dfb-fab { display: none !important; }
+}
+
+#cc-b-welcome {
+  position: absolute;
+  z-index: 80;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fff9eb;
+  color: #20342f;
+  font: 650 16px/1.45 var(--font), system-ui, sans-serif;
+}
+
+#cc-b-welcome[hidden] { display: none; }
+
+.cc-intro-scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 1 0 auto;
+  min-height: clamp(205px, 46dvh, 352px);
+  place-items: end center;
+  overflow: hidden;
+  background: #c7c2a4 url("max-welcome-room.jpg") center / cover no-repeat;
+}
+
+.cc-intro-scene::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 26%;
+  pointer-events: none;
+  background: linear-gradient(transparent, #35222136);
+}
+
+.cc-intro-max {
+  position: absolute;
+  z-index: 1;
+  width: min(86%, 318px);
+  max-width: 100%;
+  height: auto;
+  bottom: -39px;
+  left: 50%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 10px 18px #4d35143b);
+  animation: cc-max-greets 380ms cubic-bezier(.21, .7, .34, 1) both;
+}
+
+@keyframes cc-max-greets {
+  from { opacity: .35; transform: translate(-50%, 16px) scale(.98); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.cc-intro-motion {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cc-intro-motion .pj-max-actor {
+  position: absolute;
+  width: min(88%, 336px);
+  aspect-ratio: 860 / 950;
+  bottom: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  overflow: hidden;
+  visibility: hidden;
+  filter: drop-shadow(0 10px 16px #4d35143b);
+}
+
+.cc-intro-motion .pj-max-actor.is-ready { visibility: visible; }
+.cc-intro-scene:has(.pj-max-actor.is-ready) .cc-intro-max { visibility: hidden; }
+
+/* Crop the 1440-square source at (290,140) to its portrait framing. */
+.cc-intro-motion .pj-max-actor > :is(img, canvas) {
+  left: -33.72%;
+  top: -14.74%;
+  width: 167.44%;
+  height: 151.58%;
+}
+
+.cc-intro-copy {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  margin-top: -24px;
+  padding: 26px 22px max(24px, env(safe-area-inset-bottom));
+  border-radius: 27px 27px 0 0;
+  background: #fff9eb;
+  box-shadow: 0 -6px 24px #462d201a;
+  animation: cc-intro-copy-arrive 300ms 70ms ease-out both;
+}
+
+@keyframes cc-intro-copy-arrive {
+  from { opacity: .6; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cc-intro-copy h2 {
+  margin: 0;
+  color: #21362f;
+  font: 700 34px/1.12 var(--display), system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+
+.cc-intro-copy p {
+  max-width: 32ch;
+  margin: 10px 0 23px;
+  color: #455d54;
+}
+
+.cc-intro-start {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  border: 1px solid #ea9336;
+  border-radius: 999px;
+  background: linear-gradient(#ffcd83, #ffac50);
+  box-shadow: inset 0 2px 0 #ffe3ad, 0 3px 0 #d37c2d;
+  color: #412407;
+  cursor: pointer;
+  font: 700 17px/1.2 var(--display), system-ui, sans-serif;
+}
+
+.cc-intro-start:focus-visible {
+  outline: 3px solid #0a54e1;
+  outline-offset: 3px;
+}
+
+.cc-intro-flight {
+  position: absolute;
+  z-index: 90;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+
+.cc-coach-prompt {
+  display: grid;
+  grid-template-areas: "teacher question";
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  flex: none;
+}
+
+.cc-coach-copy {
+  grid-area: question;
+  position: relative;
+  min-width: 0;
+  padding: 13px 15px;
+  border: 1px solid #fff;
+  border-radius: 6px 19px 19px 19px;
+  background: linear-gradient(#fff, #eef5ff);
+  box-shadow: 0 4px 0 #102d932e, 0 9px 18px #122c7f2a;
+}
+
+.cc-coach-copy::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  border: solid #fff;
+  border-width: 0 0 1px 1px;
+  border-radius: 2px;
+  background: #fafcff;
+  transform: rotate(45deg);
+}
+
+#device-portrait .cc-coached .cc-coach-question.title {
+  margin: 0;
+  color: #183770;
+  font: 700 21px/1.28 var(--display), system-ui, sans-serif;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+#device-portrait .cc-coached .cc-coach-copy .hint {
+  margin: 6px 0 0;
+  color: #455b7c;
+  font: 650 13px/1.38 var(--font), system-ui, sans-serif;
+}
+
+.cc-coach-portrait {
+  grid-area: teacher;
+  position: relative;
+  display: block;
+  width: 54px;
+  height: 54px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(#e7f4ff, #d7e6ff);
+  box-shadow: 0 3px 0 #1645a950, 0 6px 14px #102c9038;
+}
+
+.cc-coach-portrait img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.cc-coach-frames {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: url("max-coach-mouth.png") 0 0 / 1600% 100% no-repeat;
+}
+
+.cc-coach-media-ready .cc-coach-portrait img { visibility: hidden; }
+.cc-coach-media-ready .cc-coach-frames { display: block; }
+.cc-coach-moves .cc-coach-portrait { visibility: hidden; }
+
+.cc-coach-prompt[data-cc-speaking] .cc-coach-frames {
+  animation: cc-coach-talk 1.43s steps(15, end) infinite;
+}
+
+.cc-coach-prompt[data-cc-speaking] .cc-coach-copy {
+  animation: cc-coach-reveal 240ms ease-out both;
+}
+
+@keyframes cc-coach-talk {
+  from { background-position-x: 0%; }
+  to { background-position-x: 100%; }
+}
+
+@keyframes cc-coach-reveal {
+  from { opacity: .7; transform: translateX(-5px); }
+  to { opacity: 1; transform: none; }
+}
+
+#device-portrait #screen-name.cc-coached .who-intro { display: none; }
+
+/* Max stays on the screen edge while the native page scrolls. */
+#cc-fab.cc-b-floating {
+  position: absolute;
+  z-index: 24;
+  inset: auto 14px var(--cc-fab-bottom, 12px) auto;
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 49px;
+  min-height: 49px;
+  padding: 3px;
+  border: 1px solid #dde6f7;
+  border-radius: 50%;
+  background: linear-gradient(#fff, #edf3ff);
+  box-shadow: 0 3px 0 #1b42833b, 0 6px 12px #10275b33;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+#cc-fab.cc-b-floating[hidden] { display: none; }
+
+#cc-fab.cc-b-floating img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #e1ebff;
+  object-fit: cover;
+  object-position: center top;
+}
+
+#cc-fab.cc-b-floating span {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  padding: 5px 10px;
+  border: 1px solid #dde6f7;
+  border-radius: 999px;
+  background: #fff;
+  color: #183770;
+  box-shadow: 0 3px 10px #10275b26;
+  font: 750 12px/1.4 var(--font), system-ui, sans-serif;
+  opacity: 0;
+  transform: translate(4px, -50%);
+  transition: opacity 160ms ease, transform 160ms ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+#cc-fab.cc-b-floating:focus-visible span {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+@media (hover: hover) {
+  #cc-fab.cc-b-floating:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 0 #1b428330, 0 9px 16px #10275b40;
+  }
+  #cc-fab.cc-b-floating:hover span {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+#cc-fab.cc-b-floating:active { transform: scale(.96); }
+
+#cc-fab.cc-b-floating::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  bottom: -1px;
+  width: 17px;
+  height: 15px;
+  border: 2px solid white;
+  border-radius: 8px 8px 8px 3px;
+  background:
+    radial-gradient(circle at 27% 50%, #fff 0 1px, transparent 1.3px),
+    radial-gradient(circle at 50% 50%, #fff 0 1px, transparent 1.3px),
+    radial-gradient(circle at 73% 50%, #fff 0 1px, transparent 1.3px),
+    #245ac7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cc-coach-media-ready #cc-fab:is([data-source="report"], [data-source="study"]) img {
+    visibility: hidden;
+  }
+
+  .cc-coach-media-ready #cc-fab:is([data-source="report"], [data-source="study"])::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: #e1ebff url("max-coach-mouth.png") 0 0 / 1600% 100% no-repeat;
+    pointer-events: none;
+  }
+
+  [data-cc-narrating] > #cc-fab {
+    animation: cc-fab-narrate 1.35s ease-in-out infinite;
+  }
+
+  .cc-coach-media-ready [data-cc-narrating] > #cc-fab::before {
+    animation: cc-coach-talk 1.43s steps(15, end) infinite;
+  }
+}
+
+@keyframes cc-fab-narrate {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.1; }
+}
+
+@media (max-width: 350px) {
+  .cc-coach-prompt { grid-template-columns: 46px minmax(0, 1fr); gap: 10px; }
+  .cc-coach-portrait { width: 46px; height: 46px; }
+  .cc-coach-copy { padding: 11px 12px; }
+  #device-portrait .cc-coached .cc-coach-question.title { font-size: 19px; }
+  .cc-intro-copy { padding-inline: 18px; }
+  .cc-intro-copy h2 { font-size: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-intro-max, .cc-intro-copy { animation: none; }
+  .cc-coach-prompt[data-cc-speaking] :is(.cc-coach-frames, .cc-coach-copy) { animation: none; }
+  #cc-fab.cc-b-floating, #cc-fab.cc-b-floating span { transition: none; }
+  #cc-fab.cc-b-floating:is(:hover, :active) { transform: none; }
+}
+
+/* The Class teacher keeps the course path and the shared tabs available around her. */
+.cc-class-advisor {
+  position: absolute;
+  left: 12px;
+  bottom: 28px;
+  width: 154px;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.cc-class-advisor[hidden], .cc-class-ask img[hidden] { display: none; }
+
+.cc-class-ask {
+  --cc-class-button-height: 44px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--cc-class-button-height);
+  max-width: 100%;
+  padding: 5px 15px;
+  border: 1px solid #a8bee9;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 3px 0 #7895c1, 0 5px 12px #1a3b782b;
+  color: #183770;
+  font: 700 16px/1.15 var(--display), system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.cc-class-ask::before {
+  content: "";
+  position: absolute;
+  /* Keep the tap area tall even when the landscape preview scales down. */
+  inset: min(0px, calc(var(--cc-class-button-height) - 44px / var(--class-path-scale, 1))) 0 0;
+}
+
+.cc-class-ask img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e1ebff;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.cc-class-ask:focus-visible { outline: 3px solid #173883; outline-offset: 3px; }
+.cc-class-ask:active { background: #ecf3ff; }
+
+.cc-class-max-flight {
+  position: fixed;
+  z-index: 100;
+  display: block;
+  max-width: none;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+#class-teacher-visual[data-cc-max-moving] > img { visibility: hidden; }
+
+#class-teacher-visual > .cc-class-teacher-motion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #class-teacher-visual[data-cc-motion-playing] > .cc-class-teacher-motion { visibility: visible; }
+  #class-teacher-visual[data-cc-motion-playing] > img { visibility: hidden; }
+}
+
+@container iphone16 (max-width: 580px) {
+  .cc-class-ask {
+    --cc-class-button-height: 52px;
+    padding-inline: 12px;
+    font-size: clamp(18px, calc(12px / var(--class-path-scale, 1)), 28px);
+  }
+}
