@@ -1528,66 +1528,56 @@
       position: absolute;
       inset: 0;
       overflow: hidden;
-      background: radial-gradient(ellipse at 21% 0%, #61c9fb, transparent 65%), linear-gradient(135deg, #0e9be7, #1678d5);
     }
     #screen-class.app-shell--profile,
-    .hub-app.hub-app--profile {
-      background: #0e9be7 !important;
+    #screen-class .hub-app.hub-app--profile {
+      background: #f8fbff !important;
     }
     #screen-class.app-shell--profile::before,
     #screen-class.app-shell--profile::after {
       display: none !important;
     }
     .hub-app.hub-app--profile .hub-panels {
-      background: #0e9be7;
+      background: #fff;
     }
     .profile-main {
+      --profile-inset: clamp(16px, 3cqw, 24px);
       position: relative;
       z-index: 1;
       display: flex;
       flex-direction: column;
-      align-items: center;
       width: 100%;
       height: 100%;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      padding: 12px clamp(14px, 3.5cqw, 28px) 12px 60px;
     }
-    .profile-card {
-      display: grid;
-      grid-template-columns: minmax(110px, .8fr) minmax(0, 3fr);
-      align-items: stretch;
-      gap: 12px;
-      flex: 0 0 auto;
-      width: min(100%, 724px);
-      margin-block: auto;
-      padding: 10px;
-      border: 1px solid #fff;
-      border-radius: 24px;
-      background: linear-gradient(150deg, #fff, #f4f3ff);
-      box-shadow: inset 0 -2px 0 #e3e5fc, 0 10px 28px #0a4b9350;
-    }
-    .profile-card-left {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+    .profile-header {
+      flex: none;
       min-width: 0;
-      padding: 8px;
-      border: 1px solid #e6ecff;
-      border-radius: 18px;
-      background: linear-gradient(160deg, #eef8ff, #ebebff);
+      padding-inline: var(--profile-inset);
+      background: linear-gradient(160deg, #e4f0ff, #f9fbff);
+      border-bottom: 1px solid #dbe6f3;
+    }
+    .profile-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+      margin-inline-start: -10px;
+    }
+    .profile-title {
+      margin: 0;
+      color: #192c59;
+      font: 700 20px/1.25 var(--display);
     }
     .profile-avatar {
-      width: clamp(52px, 9cqw, 74px);
+      flex: none;
+      width: 54px;
       height: auto;
       aspect-ratio: 1;
       border-radius: 50%;
       object-fit: cover;
       display: block;
       border: 2px solid #fff;
-      box-shadow: 0 4px 10px #1b4dab30;
+      box-shadow: 0 3px 8px #1b4dab21;
     }
     /* ---- Profile entry: avatar in the top-left corner (replaces the Profile tab) ---- */
     .hub-avatar-entry { position: absolute; top: 10px; left: 14px; z-index: 30; width: 42px; height: 42px; border: none; background: none; padding: 0; cursor: pointer; transition: transform 0.14s ease; }
@@ -1612,47 +1602,55 @@
     .hub-panel--class .class-teacher-card { margin-top: 46px; }
     .hub-panel--explore .explore-head, .hub-panel--play .explore-head { padding-left: 56px; }
     .dino-hud { padding-left: 56px; }
-    /* Back button inside the profile page (opened from the avatar entry) */
-    .profile-back { position: absolute; top: 12px; left: 8px; z-index: 5; }
     .profile-name {
       margin: 0;
       font-family: var(--display);
-      font-size: clamp(16px, 2.65cqw, 21px);
+      font-size: clamp(19px, 3.2cqw, 25px);
       font-weight: 700;
       line-height: 1.25;
-      color: #162a62;
-      text-align: center;
+      color: #192c59;
       text-transform: capitalize;
-      max-width: 100%;
-      overflow-wrap: anywhere;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .profile-edit-entry {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 5px;
-      width: min(100%, 120px);
-      min-height: 44px;
-      padding: 6px 8px;
-      border: 1px solid #dce8ff;
-      border-radius: var(--radius-pill);
-      background: linear-gradient(#fff, #edf3ff);
-      color: #263d77;
-      font: 700 0.82rem/1.2 var(--font);
+      gap: 12px;
+      width: 100%;
+      min-height: 72px;
+      padding: 4px 0 12px;
+      border: 0;
+      border-radius: 12px;
+      background: none;
+      text-align: start;
       cursor: pointer;
-      transition: transform 0.16s ease, background 0.16s ease;
     }
-    .profile-edit-entry:hover { transform: translateY(-1px); background: #e4e9f2; }
-    .profile-edit-entry img { width: 16px; height: 16px; object-fit: contain; }
+    .profile-identity { display: grid; min-width: 0; gap: 3px; }
+    .profile-edit-label { color: #1558c5; font: 700 14px/1.3 var(--font); }
+    .profile-edit-entry:hover .profile-edit-label { text-decoration: underline; }
     .profile-menu {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
       min-width: 0;
+      min-height: 0;
+      padding: 0 var(--profile-inset) 12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
-    .profile-menu-tail { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+    .profile-menu-tail { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-shrink:0; max-width:48%; }
+    .profile-menu-group { margin-top:4px; }
+    .profile-menu-group-title {
+      margin:0;
+      padding:6px 0 2px;
+      color:#586b8c;
+      font:700 12px/1.3 var(--font);
+    }
     .profile-report-badge {
-      border-radius:999px; padding:3px 6px; color:#643900; background:#ffe8a3;
+      border-radius:999px; padding:4px 8px; color:#1855a2; background:#e5efff;
       font:800 11px/1.1 var(--font); white-space:nowrap;
     }
     .profile-menu [hidden] { display:none !important; }
@@ -1683,78 +1681,63 @@
     }
     .profile-menu-item {
       display: flex;
+      flex: none;
+      width: 100%;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
+      gap: 8px;
       min-width: 0;
-      min-height: 44px;
-      border: 1px solid #e0e7f8;
-      border-radius: 14px;
-      background: linear-gradient(155deg, #fff, #f8faff);
-      box-shadow: inset 0 -1px 0 #eaf0ff;
-      padding: 4px 8px;
+      min-height: 45px;
+      border: 0;
+      border-bottom: 1px solid #e4ebf5;
+      border-radius: 0;
+      background: transparent;
+      padding: 6px 0;
       cursor: pointer;
-      text-align: left;
-      transition: background 0.16s ease, transform 0.16s ease;
+      text-align: start;
+      transition: background 0.16s ease;
     }
-    .profile-menu-item:hover { background: #eef5ff; }
-    .profile-menu-item:active { transform: translateY(1px); }
-    #btn-profile-invite { background: linear-gradient(140deg, #fffaf0, #fff0cf); border-color: #f2dfb0; box-shadow: inset 0 -1px 0 #f7e4b7; }
-    #btn-profile-invite:hover { background: #ffe9b3; }
-    #btn-profile-invite-history {
-      width:min(100%,120px); min-height:44px; padding:4px 2px; border:0;
-      border-radius:10px; color:#344e88; background:transparent; font:700 0.875rem/1.35 var(--font);
-      text-align:center; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; cursor:pointer;
-    }
-    #btn-profile-invite-history:hover { background:#edf2ff; }
-    .profile-menu .profile-menu-signout {
-      grid-column:1 / -1; margin-top:2px; min-height:44px; background:transparent;
-      border:0; border-top:1px solid #dce5f9; border-radius:0; box-shadow:none;
-    }
-    .profile-menu-signout .profile-menu-label { color:#556a91; }
-    .profile-menu-signout:hover { background:#edf2ff; }
-    .hub-panel--profile :is(button):focus-visible { outline: 2px solid #245bd0; outline-offset: 2px; }
+    .profile-menu-item:hover, .profile-menu-item:active { background: #f2f7ff; }
+    .profile-menu-signout { margin-top:8px; border-bottom:0; }
+    .profile-menu-signout .profile-menu-label { color:#36537e; }
+    .hub-panel--profile :is(button, summary):focus-visible { outline: 2px solid #245bd0; outline-offset: -2px; }
+    .profile-help > summary { list-style:none; }
+    .profile-help > summary::-webkit-details-marker { display:none; }
+    .profile-help[open] > summary .profile-menu-chevron { transform:rotate(90deg); }
+    .profile-help-options { margin-inline-start:38px; }
     .profile-menu-item-main {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 10px;
       min-width: 0;
     }
-    .profile-menu-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    #btn-profile-invite .profile-menu-item-main { flex: 1; }
-    .profile-invite-copy { flex: 1; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 2px 6px; }
     .profile-invite-reward {
-      border-radius: 999px; padding: 3px 6px; color: #643900; background: #ffdf87;
+      border-radius: 999px; padding: 4px 8px; color: #643900; background: #fff0bc;
       font: 800 11px/1.15 var(--font); overflow-wrap: anywhere;
     }
     .profile-menu-label {
       font-size: 0.875rem;
       line-height: 1.2;
       color: #192c59;
-      font-weight: 800;
+      font-weight: 700;
       overflow-wrap: anywhere;
     }
     .profile-menu-value {
-      font-size: 0.75rem;
-      line-height: 1.15;
-      font-weight: 700;
+      font-size: 0.8125rem;
+      line-height: 1.25;
+      font-weight: 600;
       color: #586b8c;
       overflow-wrap: anywhere;
     }
-    #device-landscape .profile-back { width: 44px; height: 44px; }
-    @container iphone16 (max-width: 420px) {
-      .profile-main { padding:60px 12px 12px; }
-      .profile-card { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px; }
-      .profile-card-left { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding: 6px 8px; }
-      .profile-avatar { width: 48px; }
-      .profile-name { text-align: left; }
-      .profile-edit-entry { width: auto; }
-      #btn-profile-invite-history { grid-column:2 / -1; justify-self:start; width:auto; padding-inline:6px; text-align:left; }
-      .profile-menu-item { min-height: 46px; padding-inline: 6px; }
-      .profile-menu-item-main { gap:4px; }
-      .profile-menu-chevron, .profile-menu-chevron svg { width: 11px; }
-      .profile-menu-tail .profile-menu-chevron { display:none; }
-      .profile-menu-icon, .profile-menu-icon img, .profile-menu-icon svg { width:24px; height:24px; }
+    #device-landscape .profile-back {
+      width: 44px; height: 44px; border:0; background:transparent; color:#1558c5; box-shadow:none;
+    }
+    @media (max-width: 520px) {
+      #device-landscape:has(#screen-class.app-shell--profile.active) {
+        height: min(500px, calc(100dvh - 88px));
+        max-height: none;
+        aspect-ratio: auto;
+      }
     }
     .lang-sheet-overlay {
       position: absolute;
@@ -2168,54 +2151,44 @@
     /* Landscape login sits on a dark glass card — lighten the separator. */
     .login-land-actions .login-more-sep { color: rgba(255,255,255,0.85); }
     .login-land-actions .login-more-sep::before, .login-land-actions .login-more-sep::after { background: rgba(255,255,255,0.32); }
-    /* V2.3.0 · Phone number and SMS verification, two full-screen steps. */
-    #screen-phone-auth, #screen-phone-code { padding: 0; }
-    .pauth-scene { position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto;
-      color: var(--ink-on-dark); background: radial-gradient(ellipse at 90% 25%,var(--surface-glass),transparent 55%),linear-gradient(165deg,var(--sky-deep),var(--sky-mid)); }
-    .pauth-nav { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0; flex: none; }
-    .pauth-back { width: 44px; height: 44px; border: 1px solid var(--surface-glass); border-radius: var(--radius-pill);
-      background: var(--surface-glass); color: var(--ink-on-dark); font-size: 28px; cursor: pointer; }
-    .pauth-step { font-family: var(--display); font-weight: 600; font-size: 14px; }
-    .pauth-main { padding: 28px 24px 8px; position: relative; flex: 1; }
-    .pauth-title { font-family: var(--display); font-size: 28px; line-height: 1.18; font-weight: 600; letter-spacing: -.6px; }
-    .pauth-sub { margin: 12px 0 22px; font-size: 15px; line-height: 1.5; }
-    .pauth-label { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 700; }
-    .pauth-field { position: relative; display: flex; align-items: center; min-height: 60px; border: 2px solid transparent;
-      border-radius: var(--radius-md); background: var(--surface-card); color: var(--ink-on-light); padding: 0 14px; }
-    .pauth-field:focus-within { border-color: var(--glass-border); box-shadow: 0 0 0 3px var(--surface-glass); }
-    .pauth-field:has(input[aria-invalid="true"]) { border-color: var(--accent-yellow); }
-    .pauth-cc { display: flex; align-items: center; gap: 6px; height: 52px; padding: 0 10px 0 0; border: 0;
-      background: transparent; color: var(--ink-on-light); font: 700 16px var(--font); cursor: pointer; }
-    .pauth-phone-input { width: 100%; min-width: 0; height: 48px; padding: 0 0 0 12px; border: 0; border-left: 1px solid var(--sky-light);
-      outline: none; background: transparent; color: var(--ink-on-light); font: 400 17px var(--font); }
-    .pauth-note { margin: 16px 0 0; font-size: 13px; line-height: 1.5; }
-    .pauth-error { min-height: 22px; margin-top: 12px; color: var(--accent-yellow); font-size: 13px; line-height: 1.5; }
-    .pauth-cc-menu { display: none; position: absolute; z-index: 6; left: 0; right: 0; top: 64px; max-height: 220px; overflow-y: auto;
-      background: var(--surface-card); border-radius: var(--radius-sm); box-shadow: 0 12px 28px #0003; }
+    #screen-phone-auth { padding: 0; }
+    .pauth-scene { position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto; color: #fff;
+      background: #0a31cb url("assets/login/phone-auth-bg.png") center / cover no-repeat; }
+    .pauth-scene::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(10,40,195,.14) 0%, transparent 38%, rgba(42,151,255,.18) 100%); }
+    .pauth-status { position: relative; z-index: 2; height: 44px; flex: none; display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 22px 0; font: 600 0.78rem/1 var(--font); color: #fff; }
+    .pauth-status-icons { display: flex; align-items: center; gap: 6px; font-size: .68rem; letter-spacing: -.5px; }
+    .pauth-main { position: relative; z-index: 2; padding: 56px 24px 16px; }
+    .pauth-title { margin: 0; font-family: var(--display); font-size: 1.34rem; line-height: 1.1; font-weight: 700; letter-spacing: -.5px; }
+    .pauth-sub { margin: 10px 0 16px; max-width: 330px; font-size: .86rem; line-height: 1.45; color: rgba(255,255,255,.96); }
+    .pauth-field { position: relative; display: flex; align-items: center; height: 48px; margin-bottom: 16px; padding: 0 7px 0 14px;
+      border-radius: 80px; background: #fff; box-shadow: 0 1px 8px rgba(20,30,60,.14); color: #0a0a0a; }
+    .pauth-cc { flex: none; display: flex; align-items: center; gap: 7px; height: 100%; padding: 0 10px 0 0; border: 0; border-right: 1px solid #d9dee8;
+      background: transparent; color: #0a0a0a; font-family: var(--font); font-size: .9rem; font-weight: 700; cursor: pointer; }
+    .pauth-flag { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #249f58; overflow: hidden; }
+    .pauth-flag img { width: 18px; height: 12px; object-fit: contain; }
+    .pauth-phone-input { flex: 1; min-width: 0; height: 100%; padding: 0 10px; border: 0; outline: 0; background: transparent;
+      color: #0a0a0a; font-family: var(--font); font-size: 1.02rem; letter-spacing: .6px; }
+    .pauth-code-label { flex: none; color: #414141; font-size: .88rem; white-space: nowrap; }
+    .pauth-code-input { flex: 1; min-width: 0; height: 100%; padding: 0 8px; border: 0; outline: 0; background: transparent;
+      color: #0a0a0a; font-family: var(--font); font-size: 1rem; }
+    .pauth-code-input:disabled { color: rgba(10,10,10,.3); }
+    .pauth-getcode { flex: none; min-width: 86px; height: 36px; padding: 0 13px; border: 0; border-radius: 24px;
+      background: linear-gradient(0deg,#ff8e1c,#fcde4f); color: #fff; font-family: var(--font); font-size: .76rem; font-weight: 800; cursor: pointer; }
+    .pauth-getcode:disabled { filter: grayscale(.5); opacity: .72; cursor: default; }
+    .pauth-note { margin: 2px 0 0; max-width: 290px; font-size: .72rem; line-height: 1.45; color: rgba(255,255,255,.94); }
+    .pauth-cc-menu { position: absolute; z-index: 6; top: 52px; left: 0; width: 236px; max-height: 210px; overflow-y: auto;
+      display: none; border-radius: 14px; background: #fff; box-shadow: 0 14px 30px rgba(0,0,0,.22); }
     .pauth-cc-menu.show { display: block; }
-    .pauth-cc-item { width: 100%; display: flex; gap: 8px; align-items: center; min-height: 48px; padding: 10px 14px; text-align: start;
-      border: 0; color: var(--ink-on-light); background: transparent; font: 400 14px var(--font); cursor: pointer; }
-    .pauth-cc-item:hover, .pauth-cc-item:focus-visible { background: color-mix(in srgb,var(--sky-light) 20%,white); }
-    .pauth-cc-item b { margin-left: auto; }
-    .pauth-foot { flex: none; padding: 12px 24px max(24px,env(safe-area-inset-bottom)); }
-    .pauth-primary { display: block; width: 100%; min-height: 56px; border: 0; border-radius: var(--radius-pill); background: var(--cta-grad);
-      color: var(--ink-on-dark); font: 700 18px var(--display); box-shadow: 0 4px 0 color-mix(in srgb,var(--cta-orange-bottom) 75%,black); cursor: pointer; }
-    .pauth-primary:disabled { opacity: .5; box-shadow: none; cursor: default; }
-    .pauth-recipient { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: -10px 0 18px; }
-    .pauth-recipient b { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
-    .pauth-link { min-height: 44px; border: 0; background: transparent; color: var(--ink-on-dark); text-decoration: underline;
-      font: 600 14px var(--font); cursor: pointer; }
-    .pauth-link:disabled { opacity: .7; text-decoration: none; cursor: default; }
-    .pauth-code-wrap { position: relative; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; direction: ltr; }
-    .pauth-code-box { height: 64px; display: grid; place-items: center; background: var(--surface-card); color: var(--ink-on-light);
-      border: 2px solid transparent; border-radius: var(--radius-sm); font: 600 30px var(--display); }
-    .pauth-code-wrap:focus-within .pauth-code-box.is-focus { border-color: var(--glass-border); box-shadow: 0 0 0 3px var(--surface-glass); }
-    .pauth-code-wrap:has([aria-invalid="true"]) .pauth-code-box { border-color: var(--accent-yellow); }
-    .pauth-code-input { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: .015; font-size: 18px; caret-color: transparent; }
-    .pauth-resend { display: block; margin: 8px auto 0; padding: 0 8px; }
-    .pauth-scene button:focus-visible { outline: 3px solid var(--glass-border); outline-offset: 3px; }
-    @media(max-height:720px) { .pauth-main { padding-top: 20px; } .pauth-nav { padding-top: 8px; } .pauth-sub { margin-bottom: 16px; } }
-    @media(max-width:360px) { .pauth-main { padding-inline: 18px; } .pauth-foot { padding-inline: 18px; } .pauth-title { font-size: 25px; } .pauth-code-wrap { gap: 8px; } }
+    .pauth-cc-item { width: 100%; display: flex; align-items: center; gap: 8px; padding: 11px 14px; border: 0; background: transparent;
+      color: #23314f; font-family: var(--font); font-size: .82rem; text-align: left; cursor: pointer; }
+    .pauth-cc-item:hover { background: #f3f6fb; }
+    .pauth-foot { position: relative; z-index: 2; margin-top: auto; padding: 10px 20px 24px; }
+    .pauth-login { width: 100%; height: 52px; border: 0; border-radius: 119px; background: linear-gradient(0deg,#ff821c,#fcc24f);
+      box-shadow: 0 2px 0 #ef6a1d; color: #fff; font-family: var(--display); font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .pauth-login:disabled { filter: grayscale(.35); opacity: .78; box-shadow: none; cursor: default; }
+    .pauth-foot-note { margin: 10px 0 0; color: rgba(255,255,255,.9); font-size: .68rem; text-align: center; }
     /* V1.3.2 手机号绑定页（竖屏 takeover）— Figma 4867:18878. */
     #screen-bind-phone { padding: 0; }
     .bindp-scene { position: absolute; inset: 0; display: flex; flex-direction: column; color: #fff; overflow: hidden;
@@ -7313,6 +7286,13 @@
     /* Secondary "Chat with Dino" entry under the primary trial-report CTA (post-trial engagement). */
     /* Formal lesson report extras (#screen-lesson-report) */
     .tp-report .lr-pill { display: inline-block; background: rgba(255,255,255,0.22); padding: 4px 14px; border-radius: 999px; font-weight: 800; font-size: 0.78rem; }
+    #lr-share-png {
+      position:absolute; right:16px; top:11px; z-index:3; min-height:44px; padding:7px 10px; display:flex; align-items:center; gap:5px;
+      border:1px solid #ffffff89; border-radius:16px; background:#ffffff26; color:#fff; font:800 13px/1 var(--font); cursor:pointer;
+    }
+    #lr-share-png svg { width:15px; height:15px; }
+    #lr-share-png-status { position:absolute; z-index:4; top:58px; right:16px; max-width:calc(100% - 32px); padding:7px 10px; color:#fff; background:#1b306b; border-radius:9px; font:700 12px/1.35 var(--font); }
+    #lr-share-png-status[hidden] { display:none; }
     .tp-report .tp-tiles--four { grid-template-columns: repeat(2,1fr); }
     .tp-report .tp-tile.tp-sky { background: #eaf3fe; }
     .tp-report .tp-tag.tp-b { color: #3f8df4; }
@@ -8990,35 +8970,7 @@
 </style>
 
 <style id="dino-referral-style">
-  .referral-exit-layer {
-    position:absolute; inset:0; z-index:1100; display:grid; grid-template-rows:minmax(0,1fr); place-items:center; padding:16px;
-    background:#17254a80; font-family:var(--font);
-  }
-  .referral-exit-layer[hidden] { display:none; }
-  .referral-exit-card {
-    width:min(100%,340px); max-height:100%; overflow:auto; overscroll-behavior:contain;
-    border:2px solid #fff; border-radius:25px; background:#f9f7ff; color:#1b2660;
-    box-shadow:0 16px 45px #14235448; text-align:center; scrollbar-width:thin;
-  }
-  .referral-exit-card .referral-hero { border-radius:23px 23px 0 0; }
-  .referral-exit-copy { padding:15px 16px 12px; }
-  .referral-exit-copy h2 { margin:0; font:700 clamp(21px,5vw,25px)/1.28 var(--display); }
-  .referral-exit-copy p { margin:8px 0 16px; color:#505b7d; font:600 14px/1.6 var(--font); }
-  .referral-exit-copy button { display:block; width:100%; min-height:44px; padding:8px 12px; border:0; cursor:pointer; font:700 15px/1.4 var(--font); }
-  .referral-exit-copy button:focus-visible { outline:3px solid #1765c9; outline-offset:2px; }
-  .referral-exit-copy [data-referral-exit="open"] { border-radius:14px; color:#4d2608; background:linear-gradient(#ffcd80,#ffad58); box-shadow:0 3px 0 #dd7829; }
-  .referral-exit-copy [data-referral-exit="dismiss"] { margin-top:5px; border-radius:14px; color:#45527d; background:transparent; }
-  #referral-report-entry[hidden], #screen-dino-referral [hidden] { display:none !important; }
-  #referral-report-entry {
-    display:flex; align-items:center; gap:12px; text-align:left; cursor:pointer; min-height:68px;
-    width:100%; padding:10px 14px; border:1px solid #e3dcff; border-radius:20px;
-    color:#24307d; background:linear-gradient(155deg,#fff,#eeeaff); box-shadow:0 4px 0 #ded7f8;
-  }
-  #referral-report-entry img { width:38px; height:38px; flex:none; object-fit:contain; }
-  #referral-report-entry span { display:block; }
-  #referral-report-entry strong { font:700 16px/1.25 var(--display); }
-  #referral-report-entry small { display:block; margin-top:3px; font:600 13px/1.35 var(--font); color:#565c85; }
-  #referral-report-entry .referral-entry-chevron { margin-left:auto; font-size:24px; line-height:1; }
+  #screen-dino-referral [hidden] { display:none !important; }
   #screen-dino-referral {
     flex-direction:column; padding:0; background:linear-gradient(150deg,#e9f4ff,#f6f2ff 60%,#e8eaff);
     color:#1b2660; color-scheme:light; font-family:var(--font); overflow:hidden;
@@ -9026,11 +8978,16 @@
   #screen-dino-referral :is(button,textarea) { font:inherit; }
   #screen-dino-referral :is(button,textarea):focus-visible { outline:3px solid #1765c9; outline-offset:2px; }
   #referral-heading:focus { outline:none; }
-  body:has(#wrap-portrait:not([style*="display: none"]) #screen-dino-referral.active, #referral-paywall-exit:not([hidden])) #dfb-fab { display:none !important; }
+  body:has(#wrap-portrait:not([style*="display: none"]) #screen-dino-referral.active) #dfb-fab { display:none !important; }
   .referral-nav { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; padding:6px 16px; align-items:center; gap:8px; min-height:56px; background:#eff7ff; flex:none; }
   .referral-nav strong { font:700 17px/1.2 var(--display); text-align:center; overflow-wrap:anywhere; }
   .referral-back { width:44px; height:44px; border:1px solid #dce5ff; border-radius:100%; background:linear-gradient(#fff,#eeefff); color:#223780; cursor:pointer; }
   .referral-back svg { width:20px; height:20px; vertical-align:middle; }
+  #screen-dino-referral .referral-nav-rules {
+    min-width:44px; min-height:44px; padding:0 2px; border:1px solid #a1b3db; border-radius:14px; background:#f8fbff;
+    color:#30468a; font:800 13px/1.15 var(--font); cursor:pointer;
+  }
+  #screen-dino-referral .referral-nav-rules:hover { background:#e4edff; }
   .referral-scroll { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
   .referral-hero { display:block; width:100%; height:auto; aspect-ratio:2; object-fit:cover; }
   .referral-main { display:grid; gap:24px; padding:0 16px 24px; }
@@ -9043,30 +9000,34 @@
   .referral-intro { margin-top:-20px; isolation:isolate; }
   .referral-inviter { text-align:center; }
   .referral-inviter h1 { color:#212668; }
-  .referral-offers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr)); gap:8px; margin:15px 0 0; padding:0; list-style:none; text-align:left; }
-  .referral-offer {
-    min-width:0; padding:10px; border:1px solid #f6d593; border-radius:16px;
-    background:linear-gradient(160deg,#fffbeb,#ffebc4); box-shadow:inset 0 -2px 0 #f4d7a1;
-  }
-  .referral-offer strong { display:block; color:#633606; font:700 clamp(18px,5vw,23px)/1.25 var(--display); overflow-wrap:anywhere; }
-  .referral-offer span { display:block; margin-top:5px; color:#56442e; font:700 13px/1.4 var(--font); }
+  .referral-inviter .referral-reward-summary { margin:12px 0 4px; color:#594022; font:700 16px/1.4 var(--font); }
   .referral-inviter .referral-inviter-intro { margin-top:12px; }
-  .referral-rules-link {
-    display:inline-flex; justify-content:center; align-items:center; gap:6px; min-height:44px; margin-top:3px; padding:4px 10px;
-    border:0; border-radius:10px; background:transparent; color:#30468a; cursor:pointer;
-  }
-  .referral-rules-link span:first-child { font-weight:800; text-decoration:underline; text-underline-offset:3px; }
-  .referral-rules-link:hover { background:#e9e9fc; }
-  .referral-main .referral-rule-note { margin-top:10px; }
-  .referral-rule-dates { display:grid; row-gap:10px; margin:0; font-size:14px; }
-  .referral-rule-dates div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:10px; }
-  .referral-rule-dates dt { font-weight:800; }
-  .referral-rule-dates dd { margin:0; overflow-wrap:anywhere; }
+  .referral-scroll:has(> .referral-rules-document) { background:#fff; }
+  .referral-rules-document { padding:20px 20px 28px; color:#253044; font:400 14px/1.55 var(--font); overflow-wrap:anywhere; }
+  .referral-rules-document h1 { margin:0 0 18px; font:800 23px/1.25 var(--font); }
+  .referral-rules-document h2 { margin:0 0 7px; font:800 16px/1.35 var(--font); }
+  .referral-rules-document h3 { margin:14px 0 4px; font:700 14px/1.4 var(--font); }
+  .referral-rules-document p,.referral-rules-document dl { margin:0 0 7px; }
+  .referral-rules-document section + section { margin-top:18px; }
+  .referral-rules-document ul { margin:5px 0 7px; padding-inline-start:18px; }
+  .referral-rules-document [data-rule-reward] { white-space:nowrap; }
+  .referral-rules-document dt { font-weight:700; }
+  .referral-rules-document dd { margin:0 0 5px; }
   .referral-main h1,.referral-main h2,.referral-main p { margin:0; overflow-wrap:anywhere; }
   .referral-main h1 { font:700 26px/1.12 var(--display); margin-bottom:8px; }
   .referral-main h2 { font:700 20px/1.2 var(--display); margin-bottom:8px; }
-  .referral-main h3 { margin:16px 0 2px; font:700 16px/1.25 var(--display); }
   .referral-history + .referral-history { margin-top:12px; padding-top:3px; border-top:1px solid #dfdff1; }
+  .referral-history-head { display:flex; align-items:center; gap:10px; margin:14px 0 6px; }
+  .referral-history-head h3 { min-width:0; margin:0; font:700 16px/1.25 var(--display); overflow-wrap:anywhere; }
+  .referral-friend-avatar {
+    position:relative; display:block; flex:none; width:34px; height:34px; border:1px solid #d8def8;
+    border-radius:50%; background:#eef1fb; object-fit:cover;
+  }
+  .referral-friend-avatar--default::before,.referral-friend-avatar--default::after {
+    content:""; position:absolute; left:50%; transform:translateX(-50%); background:#969fc1;
+  }
+  .referral-friend-avatar--default::before { top:7px; width:8px; height:8px; border-radius:50%; }
+  .referral-friend-avatar--default::after { top:18px; width:16px; height:8px; border-radius:9px 9px 4px 4px; }
   .referral-main p { font-size:14px; line-height:1.5; color:#4b5477; }
   .referral-main .referral-preview-sample { margin-top:8px; font-size:12px; color:#63588c; }
   .referral-rewards { list-style:none; margin:0; padding:0; }
@@ -9076,61 +9037,72 @@
   .referral-rewards b { display:block; font-size:14px; line-height:1.35; }
   .referral-rewards small { display:block; font-size:12px; color:#525e71; margin-top:3px; }
   .referral-badge { max-width:52%; padding:7px 9px; text-align:center; border-radius:14px; color:#584082; background:#eee6ff; white-space:normal; font-size:12px; font-weight:800; line-height:1.25; }
-  .referral-badge.is-reward { color:#825007; background:#fff0ba; }
   .referral-badge.is-complete { color:#195c4d; background:#ddf7ee; }
-  .referral-badge.is-invalid { color:#873658; background:#fbe6ef; }
+  .referral-ineligible { display:grid; justify-items:start; gap:6px; padding-top:2px; }
+  .referral-ineligible .referral-badge { max-width:100%; }
   .referral-foot { background:#f6f5ff; box-shadow:0 -4px 16px #4c44a219; padding:12px 16px max(16px,env(safe-area-inset-bottom)); display:grid; gap:8px; flex:none; }
+  #device-portrait:has(#screen-dino-referral.active) > #portrait-toast {
+    bottom:calc(72px + max(16px,env(safe-area-inset-bottom))); width:max-content;
+    max-width:calc(100% - 32px); text-align:center;
+  }
   #screen-dino-referral .referral-primary {
     min-height:52px; padding:10px 16px; width:100%; border:0; border-radius:999px; cursor:pointer;
     background:linear-gradient(#fcb141,#fe8f26); color:#422306; box-shadow:inset 0 2px 0 #ffd294,0 3px 0 #c9600a;
     font:700 17px/1.2 var(--display);
   }
   #screen-dino-referral .referral-primary:active { transform:translateY(2px); box-shadow:inset 0 2px 0 #ffd294,0 1px 0 #c9600a; }
-  #screen-dino-referral .referral-status { margin:0; font:700 13px/1.4 var(--font); color:#3e4a73; text-align:center; overflow-wrap:anywhere; }
-  #referral-share-fallback { width:100%; min-height:76px; resize:vertical; padding:7px 9px; border:1px solid #c4cdeb; border-radius:10px; color:#263670; background:#fff; font-size:12px; }
-  #referral-login-feedback {
-    position:absolute; inset:10px 14px auto; z-index:800; pointer-events:none; text-align:center; color:#fff;
-    border-radius:14px; background:#293474; padding:10px 12px; font:700 14px/1.4 var(--font); box-shadow:0 5px 14px #17174442;
-  }
-  #referral-login-feedback[hidden] { display:none !important; }
-  #screen-referral-landing [hidden], #referral-entry-context[hidden], #referral-entry-context [hidden], #lr-share-png-status[hidden] { display:none !important; }
   #screen-referral-landing {
-    padding:0; overflow:hidden; color:#182651; background:#fff; color-scheme:light; font-family:var(--font);
+    --referral-site-inset:clamp(16px,5cqw,23px);
+    padding:0; overflow:hidden; container-type:inline-size; color:#fff; color-scheme:light; font-family:var(--font);
+    background:linear-gradient(173deg,#7051bf 5%,#7a5ac8 38%,#bea0ec 59%,#f3ebfa 89%);
   }
   .referral-site-nav {
-    display:flex; align-items:center; gap:9px; padding:7px 16px; min-height:55px; flex:none;
-    border-bottom:1px solid #eef2fb; background:#fff; font:700 18px/1.2 var(--display);
+    display:flex; flex:none; align-items:center; min-height:54px; padding:12px var(--referral-site-inset);
   }
-  .referral-site-nav img { width:33px; height:33px; border-radius:10px; }
-  .referral-site-nav .referral-back { margin-left:auto; }
+  .referral-site-wordmark { display:block; width:92px; height:auto; filter:brightness(0) invert(1); }
   .referral-site-scroll { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
-  .referral-site-hero { display:block; width:100%; height:auto; aspect-ratio:2; object-fit:cover; background:#dbeeff; }
-  .referral-site-article { display:grid; gap:12px; padding:20px 20px 24px; background:linear-gradient(#f5f8ff,#fff 90%); }
-  .referral-site-article h1 { font:700 clamp(23px,6.5vw,29px)/1.2 var(--display); overflow-wrap:anywhere; }
-  .referral-landing-brand { white-space:nowrap; }
-  .referral-site-article p { color:#4d5979; font-size:15px; line-height:1.55; overflow-wrap:anywhere; }
-  .referral-site-tag { display:table; padding:5px 9px; border-radius:100px; background:#eaf1ff; color:#2d5699; font:800 12px/1.3 var(--font); }
-  .referral-site-steps { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:4px 0 0; }
-  .referral-site-steps div { display:flex; align-items:center; min-height:46px; gap:8px; padding:8px 10px; border:1px solid #e4eafb; border-radius:14px; font-size:13px; font-weight:800; }
-  .referral-site-steps svg { width:18px; height:18px; flex:none; color:#3565bd; }
-  .referral-site-cta { display:grid; gap:4px; flex:none; padding:10px 16px max(12px,env(safe-area-inset-bottom)); background:#fff; border-top:1px solid #e8eef8; }
-  .referral-site-primary,.referral-site-secondary { width:100%; padding:8px 14px; cursor:pointer; font:800 15px/1.35 var(--font); white-space:normal; }
-  .referral-site-primary { min-height:52px; border:0; border-radius:20px; color:#432600; background:linear-gradient(#ffc060,#ff972e); box-shadow:inset 0 1px 0 #ffe3ac,0 2px 0 #d57d2b; }
-  .referral-site-secondary { min-height:44px; border:none; border-radius:12px; background:#fff; color:#345aa4; }
+  .referral-site-page {
+    display:flex; flex-direction:column; justify-content:center; min-height:100%; gap:clamp(24px,7cqw,32px);
+    padding:16px var(--referral-site-inset) 24px;
+  }
+  .referral-site-intro { text-align:center; }
+  .referral-site-invited {
+    margin:0 auto 8px; color:#fff; font:700 14px/1.45 var(--font);
+    text-wrap:balance; overflow-wrap:anywhere;
+  }
+  .referral-site-intro h1 {
+    max-width:12em; margin:0 auto; text-wrap:balance; overflow-wrap:anywhere;
+    font:700 clamp(29px,9.1cqw,38px)/1.13 var(--display); letter-spacing:-.035em;
+  }
+  .referral-site-stage {
+    display:grid; min-width:0; margin:0; padding:10px;
+    border:1px solid #ffffffd6; border-radius:clamp(20px,7cqw,28px);
+    background:radial-gradient(ellipse at 52% 56%,#e6ddff 0%,#f6effa 68%,#fffbff 100%);
+    box-shadow:0 12px 26px #5b3f9430,inset 0 -3px 5px #bf9cf02e;
+  }
+  .referral-site-classroom { min-width:0; margin:0; }
+  .referral-site-classroom .sp2-cls-screen { aspect-ratio:16/9; max-width:100%; min-height:146px; box-shadow:none; }
+  .referral-site-classroom .sp2-cls-say { margin:0; font-size:12px; }
+  .referral-site-classroom .sp2-cls-mic { padding:0; color:#dbe8ff; background:none; box-shadow:none; font-size:12px; }
+  .referral-site-lede {
+    max-width:34ch; margin:12px auto 0; color:#fff9ff; font:600 16px/1.5 var(--font);
+    text-wrap:balance; overflow-wrap:anywhere;
+  }
+  .referral-site-age { white-space:nowrap; }
+  .referral-site-cta {
+    display:grid; flex:none;
+    padding:10px var(--referral-site-inset) max(20px,env(safe-area-inset-bottom));
+    background:#f3ebfa;
+  }
+  .referral-site-primary {
+    width:100%; min-height:54px; padding:8px 14px; cursor:pointer; white-space:normal;
+    border:1px solid #ffe19a; border-radius:999px;
+    color:#633908; background:linear-gradient(#ffd46d,#ffbd3f);
+    box-shadow:inset 0 1px 0 #ffebae,0 3px 0 #d99126;
+    font:700 17px/1.3 var(--display);
+  }
   #screen-referral-landing :is(button,select):focus-visible { outline:3px solid #1765c9; outline-offset:2px; }
   #referral-landing-title:focus { outline:none; }
-  #referral-entry-context {
-    flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px;
-    margin:0 16px 5px; padding:4px 8px 4px 11px; background:#eef3ff; color:#274185; border-radius:12px;
-    font:700 12px/1.3 var(--font);
-  }
-  #referral-entry-back { min-height:44px; border:0; background:none; color:inherit; font-weight:800; cursor:pointer; text-decoration:underline; }
-  #lr-share-png {
-    position:absolute; right:16px; top:11px; z-index:3; min-height:44px; padding:7px 10px; display:flex; align-items:center; gap:5px;
-    border:1px solid #ffffff89; border-radius:16px; background:#ffffff26; color:#fff; font:800 13px/1 var(--font); cursor:pointer;
-  }
-  #lr-share-png svg { width:15px; height:15px; }
-  #lr-share-png-status { position:absolute; z-index:4; top:58px; right:16px; max-width:calc(100% - 32px); padding:7px 10px; color:#fff; background:#1b306b; border-radius:9px; font:700 12px/1.35 var(--font); }
   body:has(#wrap-portrait:not([style*="display: none"]) #screen-referral-landing.active) #dfb-fab { display:none !important; }
   @media (max-width:600px) {
     body:has(#wrap-portrait:not([style*="display: none"]) :is(#screen-dino-referral,#screen-referral-landing).active) .device-wrap.portrait { margin-top:38px; }
@@ -9140,7 +9112,7 @@
 
 </head>
 <body class="is-group-b">
-  <p class="demo-bar">V2.3.0 · 老用户推荐转介绍 / 手机号登录 · 右上 ⚙︎ States 切换流程与状态</p>
+  <p class="demo-bar">V2.3.0 · 老用户推荐转介绍 · 右上 ⚙︎ States 切换流程与状态</p>
   <div class="device-wrap portrait" id="wrap-portrait">
     <div class="device portrait v220-onboarding" id="device-portrait">
       <div class="pay-toast" id="portrait-toast" role="status" aria-live="polite"></div>
@@ -9158,7 +9130,6 @@
           <h1 class="title" style="font-size:1.12rem">The #1 AI English App for Kids</h1>
           <p class="sub">The very first of its kind, built specifically for young learners.</p>
         </div>
-        <div id="referral-entry-context" hidden><span id="referral-entry-context-text"></span><button type="button" id="referral-entry-back"></button></div>
         <div class="foot-actions welcome-foot">
           <button type="button" class="cx-w-oauth apple" id="cx-w-apple"><img src="assets/login/icon-apple.svg" alt="" />Continue with Apple</button>
           <button type="button" class="cx-w-oauth" id="cx-w-google"><img src="assets/login/icon-google.svg" alt="" />Continue with Google</button>
@@ -9373,41 +9344,36 @@
         <div class="lg-auth-veil" aria-hidden="true"><div class="lg-auth-card"><div class="lg-auth-spin"></div><p class="lg-auth-tx">Authorizing…</p></div></div>
       </section>
 
-      <!-- V2.3.0 · step 1: phone number -->
-      <section class="screen" id="screen-phone-auth" aria-labelledby="pauth-number-title">
+      <!-- 手机号登录/注册页：Figma 3896:12801。手机号与 SMS code 同屏。 -->
+      <section class="screen" id="screen-phone-auth">
         <div class="pauth-scene">
-          <nav class="pauth-nav"><button type="button" class="pauth-back" id="pauth-back" aria-label="Back">‹</button><span class="pauth-step">1 / 2</span></nav>
+          <div class="pauth-status" aria-hidden="true">
+            <span>9:41</span>
+            <span class="pauth-status-icons">▮▮▮ ◉ ▰</span>
+          </div>
           <div class="pauth-main">
-            <h1 class="pauth-title" id="pauth-number-title" data-pauth-copy="numberTitle">Your phone number</h1>
-            <p class="pauth-sub" data-pauth-copy="numberSub">We’ll text you a verification code.</p>
-            <label class="pauth-label" for="pauth-phone-input" data-pauth-copy="phoneLabel">Phone number</label>
-            <div class="pauth-field" dir="ltr">
-              <button type="button" class="pauth-cc" id="pauth-cc" aria-label="Country code" aria-expanded="false" aria-controls="pauth-cc-menu"><span id="pauth-cc-code">+966</span><span aria-hidden="true">⌄</span></button>
-              <input type="tel" class="pauth-phone-input" id="pauth-phone-input" inputmode="tel" placeholder="Phone number" autocomplete="tel-national" aria-describedby="pauth-number-error" />
+            <button id="v220-entry-phone-back" type="button" class="btn-back v220-entry-phone-back" hidden>Back</button>
+            <h1 class="pauth-title">Enter SMS verification code</h1>
+            <p class="pauth-sub">Unregistered number: Auto register &amp; log in after verification.</p>
+            <div class="pauth-field">
+              <button type="button" class="pauth-cc" id="pauth-cc" aria-label="Country code">
+                <span class="pauth-flag"><img src="assets/login/flag-saudi.svg" alt="" /></span>
+                <span id="pauth-cc-code">+966</span><span aria-hidden="true">▾</span>
+              </button>
+              <input type="tel" class="pauth-phone-input" id="pauth-phone-input" inputmode="numeric" placeholder="Phone number" autocomplete="off" />
               <div class="pauth-cc-menu" id="pauth-cc-menu"></div>
             </div>
-            <p class="pauth-note" data-pauth-copy="registerNote">New here? We’ll create your account after verification.</p>
-            <p class="pauth-error" id="pauth-number-error" role="status" aria-live="polite"></p>
-          </div>
-          <div class="pauth-foot"><button type="button" class="pauth-primary" id="pauth-getcode" disabled>Send code</button></div>
-        </div>
-      </section>
-      <!-- V2.3.0 · step 2: SMS code -->
-      <section class="screen" id="screen-phone-code" aria-labelledby="pauth-code-title">
-        <div class="pauth-scene">
-          <nav class="pauth-nav"><button type="button" class="pauth-back" id="pauth-code-back" aria-label="Back">‹</button><span class="pauth-step">2 / 2</span></nav>
-          <div class="pauth-main">
-            <h1 class="pauth-title" id="pauth-code-title" data-pauth-copy="codeTitle">Enter your code</h1>
-            <p class="pauth-sub" data-pauth-copy="codeSub">We sent a 4-digit code to</p>
-            <div class="pauth-recipient"><b id="pauth-recipient" dir="ltr"></b><button type="button" class="pauth-link" id="pauth-change" data-pauth-copy="change">Change number</button></div>
-            <div class="pauth-code-wrap">
-              <span class="pauth-code-box" aria-hidden="true"></span><span class="pauth-code-box" aria-hidden="true"></span><span class="pauth-code-box" aria-hidden="true"></span><span class="pauth-code-box" aria-hidden="true"></span>
-              <input type="text" class="pauth-code-input" id="pauth-code-input" inputmode="numeric" maxlength="4" autocomplete="one-time-code" aria-label="4-digit verification code" aria-describedby="pauth-code-error" />
+            <div class="pauth-field">
+              <span class="pauth-code-label">SMS code:</span>
+              <input type="tel" class="pauth-code-input" id="pauth-code-input" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="one-time-code" disabled />
+              <button type="button" class="pauth-getcode" id="pauth-getcode" disabled>Get code</button>
             </div>
-            <p class="pauth-error" id="pauth-code-error" role="status" aria-live="polite"></p>
-            <button type="button" class="pauth-link pauth-resend" id="pauth-resend" disabled>Resend code in 60s</button>
+            <p class="pauth-note">Phone registration: Only countries in the dropdown list are supported</p>
           </div>
-          <div class="pauth-foot"><button type="button" class="pauth-primary" id="pauth-login" disabled>Continue</button></div>
+          <div class="pauth-foot">
+            <button type="button" class="pauth-login" id="pauth-login" aria-disabled="true">Log in</button>
+            <p class="pauth-foot-note">A verification code will be sent to your phone via SMS</p>
+          </div>
         </div>
       </section>
 
@@ -9830,20 +9796,16 @@
           <button class="referral-back" type="button" id="referral-back" aria-label="Back">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m14 5-7 7 7 7"/></svg>
           </button>
-          <strong id="referral-nav-title">Invite friends</strong>
+          <strong id="referral-nav-title">Refer a Friend</strong>
+          <button class="referral-nav-rules" type="button" id="referral-rules-link" data-referral-action="rules" aria-label="Activity rules" hidden>Rules</button>
         </header>
         <div class="referral-scroll" id="referral-scroll"></div>
         <footer class="referral-foot" id="referral-foot"></footer>
       </section>
-      <div id="referral-login-feedback" role="status" hidden></div>
 
       <section class="screen" id="screen-referral-landing" aria-labelledby="referral-landing-title">
         <header class="referral-site-nav">
-          <img src="assets/dino-favicon.png" alt="" width="33" height="33" />
-          <b>Dino AI</b>
-          <button type="button" class="referral-back" id="referral-landing-back" hidden aria-label="Back">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m14 5-7 7 7 7"/></svg>
-          </button>
+          <img class="referral-site-wordmark" src="assets/v220/pretrial-plan/logo.webp" alt="Dino AI" width="365" height="97" />
         </header>
         <div class="referral-site-scroll" id="referral-landing-scroll"></div>
         <footer class="referral-site-cta" id="referral-landing-actions"></footer>
@@ -9942,11 +9904,6 @@
 
             <p class="tp-legal">Some of the content above is AI-generated.</p>
 
-            <button type="button" id="referral-report-entry" hidden>
-              <img src="assets/profile/icon-invite.png" alt="" width="38" height="38" />
-              <span><strong>Invite a friend</strong><small>Share Dino AI with another family.</small></span>
-              <span class="referral-entry-chevron" aria-hidden="true">›</span>
-            </button>
             <div class="tp-cta-spacer"></div>
           </div>
 
@@ -10535,89 +10492,102 @@
               </div>
             </div>
             <div class="hub-panel hub-panel--profile" id="hub-panel-profile" data-hub-panel="profile">
-              <button type="button" class="btn-back-round profile-back" id="profile-back" aria-label="Back">
-                <svg viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8 10 12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
               <div class="profile-main">
-                <div class="profile-card">
-                  <div class="profile-card-left">
-                    <img class="profile-avatar" id="hub-profile-avatar" src="assets/profile/avatar.png" alt="" width="72" height="72" decoding="async" />
-                    <p class="profile-name" id="hub-profile-name">Jackson</p>
-                    <button type="button" class="profile-edit-entry" id="btn-profile-detail">
-                      <img src="assets/v170/profile/icon-profile-entry.svg" alt="" width="16" height="16" />
-                      <span>Profile</span>
+                <header class="profile-header">
+                  <div class="profile-toolbar">
+                    <button type="button" class="btn-back-round profile-back" id="profile-back" aria-label="Back">
+                      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </button>
-                    <button type="button" id="btn-profile-invite-history" hidden>Invitation history</button>
+                    <h1 class="profile-title">Profile</h1>
                   </div>
-                  <nav class="profile-menu" aria-label="Profile menu">
-                    <button type="button" class="profile-menu-item" id="btn-profile-account">
-                      <span class="profile-menu-item-main">
-                        <span class="profile-menu-icon" aria-hidden="true"><img src="assets/v230-profile/account.png" alt="" width="28" height="28" decoding="async" /></span>
-                        <span class="profile-menu-copy"><span class="profile-menu-label">Account information</span></span>
-                      </span>
-                      <span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                    </button>
+                  <button type="button" class="profile-edit-entry" id="btn-profile-detail">
+                    <img class="profile-avatar" id="hub-profile-avatar" src="assets/profile/avatar.png" alt="" width="72" height="72" decoding="async" />
+                    <span class="profile-identity">
+                      <span class="profile-name" id="hub-profile-name">Jackson</span>
+                      <span class="profile-edit-label">Edit profile</span>
+                    </span>
+                  </button>
+                </header>
+                <nav class="profile-menu" aria-label="Profile menu">
+                  <button type="button" class="profile-menu-item" id="btn-profile-report">
+                    <span class="profile-menu-item-main">
+                      <span class="profile-menu-icon" aria-hidden="true"><img src="assets/v230-profile/report.png" alt="" width="28" height="28" decoding="async" /></span>
+                      <span class="profile-menu-label">Learning reports</span>
+                    </span>
+                    <span class="profile-menu-tail"><span class="profile-report-badge" id="profile-report-badge">New 2</span><span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+                  </button>
+                  <section class="profile-menu-group" aria-labelledby="profile-benefits-heading">
+                    <h2 class="profile-menu-group-title" id="profile-benefits-heading">Membership &amp; rewards</h2>
                     <button type="button" class="profile-menu-item" id="btn-profile-membership">
                       <span class="profile-menu-item-main">
                         <span class="profile-menu-icon" aria-hidden="true"><img src="assets/v230-profile/membership.png" alt="" width="28" height="28" decoding="async" /></span>
-                        <span class="profile-menu-copy"><span class="profile-menu-label">Membership</span><span class="profile-menu-value" id="profile-membership-value">Free</span></span>
+                        <span class="profile-menu-label">Membership</span>
                       </span>
-                      <span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                    </button>
-                    <button type="button" class="profile-menu-item" id="btn-profile-promo">
-                      <span class="profile-menu-item-main">
-                        <span class="profile-menu-icon" aria-hidden="true"><img src="assets/v230-profile/promo.png" alt="" width="28" height="28" decoding="async" /></span>
-                        <span class="profile-menu-copy"><span class="profile-menu-label">Promo Code</span></span>
-                      </span>
-                      <span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                    </button>
-                    <button type="button" class="profile-menu-item" id="btn-profile-report">
-                      <span class="profile-menu-item-main">
-                        <span class="profile-menu-icon" aria-hidden="true"><img src="assets/v230-profile/report.png" alt="" width="28" height="28" decoding="async" /></span>
-                        <span class="profile-menu-copy"><span class="profile-menu-label">Report</span></span>
-                      </span>
-                      <span class="profile-menu-tail"><span class="profile-report-badge" id="profile-report-badge">New 2</span><span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
-                    </button>
-                    <button type="button" class="profile-menu-item" id="btn-profile-language">
-                      <span class="profile-menu-item-main">
-                        <span class="profile-menu-icon" aria-hidden="true"><img src="assets/v230-profile/language.png" alt="" width="28" height="28" decoding="async" /></span>
-                        <span class="profile-menu-copy"><span class="profile-menu-label">Language</span><span class="profile-menu-value" id="profile-language-value">English</span></span>
-                      </span>
-                      <span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                    </button>
-                    <button type="button" class="profile-menu-item" id="btn-profile-feedback">
-                      <span class="profile-menu-item-main">
-                        <span class="profile-menu-icon" aria-hidden="true"><img src="assets/v230-profile/feedback.png" alt="" width="28" height="28" decoding="async" /></span>
-                        <span class="profile-menu-copy"><span class="profile-menu-label">Give us feedback</span></span>
-                      </span>
-                      <span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                    </button>
-                    <button type="button" class="profile-menu-item" id="btn-profile-about">
-                      <span class="profile-menu-item-main">
-                        <span class="profile-menu-icon" aria-hidden="true"><img src="assets/v230-profile/about.png" alt="" width="28" height="28" decoding="async" /></span>
-                        <span class="profile-menu-copy"><span class="profile-menu-label">About us</span></span>
-                      </span>
-                      <span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      <span class="profile-menu-tail"><span class="profile-menu-value" id="profile-membership-value">Free</span><span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
                     </button>
                     <button type="button" class="profile-menu-item" id="btn-profile-invite">
                       <span class="profile-menu-item-main">
                         <span class="profile-menu-icon" aria-hidden="true"><img src="assets/v230-profile/invite.png" alt="" width="28" height="28" decoding="async" /></span>
-                        <span class="profile-menu-copy profile-invite-copy">
-                          <span class="profile-menu-label">Invite Friends</span>
-                          <span class="profile-invite-reward" id="profile-invite-reward" dir="auto" hidden>Earn membership</span>
-                        </span>
+                        <span class="profile-menu-label">Refer a Friend</span>
                       </span>
-                      <span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      <span class="profile-menu-tail"><span class="profile-invite-reward" id="profile-invite-reward" lang="en" hidden>Rewards</span><span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
                     </button>
-                    <button type="button" class="profile-menu-item profile-menu-signout" id="btn-profile-logout">
+                    <button type="button" class="profile-menu-item" id="btn-profile-promo">
                       <span class="profile-menu-item-main">
-                        <span class="profile-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="12" height="18" rx="2" fill="#4f9cf5"/><path d="M14 12h6M17 9l3 3-3 3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                        <span class="profile-menu-copy"><span class="profile-menu-label">Log out</span></span>
+                        <span class="profile-menu-icon" aria-hidden="true"><img src="assets/v230-profile/promo.png" alt="" width="28" height="28" decoding="async" /></span>
+                        <span class="profile-menu-label">Promo Code</span>
                       </span>
                       <span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                     </button>
-                  </nav>
-                </div>
+                  </section>
+                  <section class="profile-menu-group" aria-labelledby="profile-settings-heading">
+                    <h2 class="profile-menu-group-title" id="profile-settings-heading">Settings</h2>
+                    <button type="button" class="profile-menu-item" id="btn-profile-account">
+                      <span class="profile-menu-item-main">
+                        <span class="profile-menu-icon" aria-hidden="true"><img src="assets/v230-profile/account.png" alt="" width="28" height="28" decoding="async" /></span>
+                        <span class="profile-menu-label">Account information</span>
+                      </span>
+                      <span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </button>
+                    <button type="button" class="profile-menu-item" id="btn-profile-language">
+                      <span class="profile-menu-item-main">
+                        <span class="profile-menu-icon" aria-hidden="true"><img src="assets/v230-profile/language.png" alt="" width="28" height="28" decoding="async" /></span>
+                        <span class="profile-menu-label">Language</span>
+                      </span>
+                      <span class="profile-menu-tail"><span class="profile-menu-value" id="profile-language-value">English</span><span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+                    </button>
+                    <details class="profile-help">
+                      <summary class="profile-menu-item" id="btn-profile-help">
+                        <span class="profile-menu-item-main">
+                          <span class="profile-menu-icon" aria-hidden="true"><img src="assets/v230-profile/about.png" alt="" width="28" height="28" decoding="async" /></span>
+                          <span class="profile-menu-label">Help &amp; about</span>
+                        </span>
+                        <span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      </summary>
+                      <div class="profile-help-options">
+                        <button type="button" class="profile-menu-item" id="btn-profile-feedback">
+                          <span class="profile-menu-item-main">
+                            <span class="profile-menu-label">Give us feedback</span>
+                          </span>
+                          <span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        </button>
+                        <button type="button" class="profile-menu-item" id="btn-profile-about">
+                          <span class="profile-menu-item-main">
+                            <span class="profile-menu-label">Terms of Service</span>
+                          </span>
+                          <span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        </button>
+                      </div>
+                    </details>
+                  </section>
+                  <button type="button" class="profile-menu-item profile-menu-signout" id="btn-profile-logout">
+                    <span class="profile-menu-item-main">
+                      <span class="profile-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="12" height="18" rx="2" fill="#4f9cf5"/><path d="M14 12h6M17 9l3 3-3 3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      <span class="profile-menu-label">Log out</span>
+                    </span>
+                    <span class="profile-menu-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M6 12.5L10.5 8 6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  </button>
+                </nav>
               </div>
             </div>
           </div>
@@ -11541,8 +11511,8 @@
       CLASS_HOME: "class_home",
       GROUP_B_GUIDE: "group_b_guide",
       NEWCOMER_CLASS: "newcomer_class",
-      INCLASS: "inclass",
       RETURN_SCREEN: "return_screen",
+      PARENT_CHECKOUT: "parent_checkout",
     });
     // Demo-only state knobs (driven by the ⚙︎ States panel) — never gate real logic.
     const demoState = {
@@ -11733,7 +11703,7 @@
           profile.skipOnboarding = true;
           v155EntryAuth = true;
           if (kind === "phone") {
-            openPhoneAuth("initial");
+            openPhoneAuth();
           } else if ((kind === "apple" || kind === "google") && typeof window.cxMockOAuth === "function") {
             window.cxMockOAuth(kind);
           } else {
@@ -12834,7 +12804,7 @@
       window.PROFILE_EXTRAS?.recordLogin(method, registeredPhone, email);
       const fromSharedEntry = v155EntryAuth || !!$("#screen-welcome.active");
       const newRegistration = fromSharedEntry && v220AuthOutcome === "signup";
-      if (fromSharedEntry) window.DINO_REFERRAL?.register(newRegistration);
+      if (fromSharedEntry) window.DINO_REFERRAL?.finishEntry();
       if (newRegistration) profile.homeGuideShown = false;
       if (newRegistration && registeredPhone && v220ConsultMarketConfig[demoState.marketRoute]?.enabled) {
         profile.contactPhone = registeredPhone;
@@ -13202,177 +13172,166 @@
       setTimeout(gt4Pass, 260);
     });
 
-    // V2.3.0 phone auth review model. Timers use deadlines and stay keyed to a number.
-    let phoneAuthCC = LG_COUNTRIES.find(c=>c.code === "+966") || LG_COUNTRIES[0];
+    // Figma 3896:12801 · full-screen phone login / registration.
+    let phoneAuthCC = LG_COUNTRIES.find((country) => country.code === "+966") || LG_COUNTRIES[0];
+    let phoneAuthSentNumber = "";
+    let phoneAuthOrigin = "screen-login";
+    let phoneAuthRevision = 0;
+    let phoneAuthResendTimer = null;
+    let phoneAuthResendLeft = 60;
+    function phoneAuthDigits() { return ($("#pauth-phone-input")?.value || "").replace(/\D/g, ""); }
+    function phoneAuthNumber() { return `${phoneAuthCC.code} ${phoneAuthDigits()}`; }
     function phoneAuthCountries() {
-      const inviteCountry = window.DINO_REFERRAL?.phoneCountry();
-      return inviteCountry ? [inviteCountry,...LG_COUNTRIES] : LG_COUNTRIES;
+      const referralCountries = window.DINO_REFERRAL?.phoneCountries();
+      return referralCountries ? [...referralCountries,...LG_COUNTRIES] : LG_COUNTRIES;
     }
-    const phoneAuth = {locale:"en", sendResult:"success", verifyResult:"success", reviewState:"waiting", origin:"screen-login", busy:"", errorNumber:"", errorCode:"", sentKey:"", sentLabel:"", revision:0, challenge:0, deadlines:new Map()};
-    const PHONE_COPY = {
-      en:{numberTitle:"Your phone number",numberSub:"We’ll text you a verification code.",phoneLabel:"Phone number",registerNote:"New here? We’ll create your account after verification.",codeTitle:"Enter your code",codeSub:"We sent a 4-digit code to",change:"Change number",send:"Send code",continue:"Continue",resend:"Resend code",wait:"Resend code in {s}s",sending:"Sending…",verifying:"Verifying…",invalidPhone:"Enter a valid phone number.",fail:"Couldn’t send the code. Please try again.",limited:"Too many attempts. Please try again later.",network:"Connection failed. Please try again.",invalid:"Incorrect code. Please try again.",expired:"This code has expired. Request a new one.",unavailable:"This account is unavailable. Please contact support.",back:"Back",country:"Country code",codeLabel:"4-digit verification code"},
-      zh:{numberTitle:"输入手机号",numberSub:"我们会向你发送短信验证码。",phoneLabel:"手机号",registerNote:"首次使用？验证成功后将自动创建账号。",codeTitle:"输入验证码",codeSub:"4 位验证码已发送至",change:"修改号码",send:"发送验证码",continue:"继续",resend:"重新发送",wait:"{s} 秒后可重新发送",sending:"发送中…",verifying:"验证中…",invalidPhone:"请输入有效的手机号。",fail:"验证码发送失败，请重试。",limited:"操作过于频繁，请稍后重试。",network:"网络连接失败，请重试。",invalid:"验证码错误，请重新输入。",expired:"验证码已过期，请重新获取。",unavailable:"账号暂不可用，请联系支持。",back:"返回",country:"国家区号",codeLabel:"4 位短信验证码"}
-    };
-    const phoneAuthText=key=>(PHONE_COPY[phoneAuth.locale]||PHONE_COPY.en)[key]||"";
-    function phoneAuthDigits(){return ($("#pauth-phone-input")?.value||"").replace(/\D/g,"");}
-    function phoneAuthNational(){const d=phoneAuthDigits();return ["+44","+82","+966","+81","+84","+66"].includes(phoneAuthCC.code)?d.replace(/^0/,""):d;}
-    function phoneAuthKey(){return phoneAuthCC.code+phoneAuthNational();}
-    function phoneAuthValid(){
-      // Representative lengths for the existing Demo country list, not production routing configuration.
-      const limits={"+1":[10,10],"+44":[10,10],"+82":[9,10],"+966":[9,9],"+81":[9,10],"+86":[11,11],"+65":[8,8],"+84":[9,9],"+66":[9,9]};
-      const [min,max]=limits[phoneAuthCC.code]||[6,15];const n=phoneAuthNational().length;return n>=min&&n<=max;
+    function phoneAuthVisible() {
+      return $("#wrap-portrait").style.display !== "none" && Boolean($("#screen-phone-auth.active"));
     }
-    function phoneAuthLeft(key=phoneAuthKey()){return Math.max(0,Math.ceil(((phoneAuth.deadlines.get(key)||0)-Date.now())/1000));}
-    function phoneAuthOnCode(){return $("#wrap-portrait").style.display!=="none"&&!!$("#screen-phone-code.active");}
-    function phoneAuthSetCode(value){$("#pauth-code-input").value=value;phoneAuthRender();}
-    let phoneAuthCountryLocale = "";
-    function phoneAuthRenderCountry(){
-      $("#pauth-cc-code").textContent=phoneAuthCC.code;
-      const countries=phoneAuthCountries();
-      const key=phoneAuth.locale+":"+countries[0].code;
-      if(phoneAuthCountryLocale===key)return;
-      phoneAuthCountryLocale=key;
-      const region={"+1":"US","+44":"GB","+82":"KR","+966":"SA","+81":"JP","+86":"CN","+65":"SG","+84":"VN","+66":"TH"};
-      const names=new Intl.DisplayNames([phoneAuth.locale==="zh"?"zh-CN":"en"],{type:"region"});
-      $("#pauth-cc-menu").innerHTML=countries.map((c,i)=>`<button type="button" class="pauth-cc-item" data-pauth-cc="${i}"><span aria-hidden="true">${c.flag}</span>${names.of(region[c.code])||c.name}<b>${c.code}</b></button>`).join("");
+    function phoneAuthCancelPending() {
+      phoneAuthRevision++;
+      clearInterval(phoneAuthResendTimer);
+      if (gt4Pending?.scene === "login_signup") gt4Close(false);
     }
-    function phoneAuthRender(){
-      const busy=!!phoneAuth.busy, code=$("#pauth-code-input"), value=code.value;
-      document.querySelectorAll("[data-pauth-copy]").forEach(el=>el.textContent=phoneAuthText(el.dataset.pauthCopy));
-      for(const id of ["screen-phone-auth","screen-phone-code"])$("#"+id).lang=phoneAuth.locale;
-      $("#pauth-phone-input").placeholder=phoneAuthText("phoneLabel");
-      $("#pauth-phone-input").disabled=busy;
-      $("#pauth-phone-input").setAttribute("aria-invalid",phoneAuth.errorNumber==="invalidPhone"?"true":"false");
-      $("#pauth-cc").disabled=busy;
-      $("#pauth-cc").setAttribute("aria-label",phoneAuthText("country"));
-      code.setAttribute("aria-label",phoneAuthText("codeLabel"));
-      code.setAttribute("aria-invalid",["invalid","expired"].includes(phoneAuth.errorCode)?"true":"false");
-      document.querySelectorAll(".pauth-back").forEach(b=>b.setAttribute("aria-label",phoneAuthText("back")));
-      const same=phoneAuthValid()&&phoneAuth.sentKey===phoneAuthKey();
-      const left=phoneAuthLeft(),send=$("#pauth-getcode");
-      send.disabled=busy||!phoneAuthValid()||(!same&&left>0);
-      send.textContent=phoneAuth.busy==="send"?phoneAuthText("sending"):phoneAuth.busy==="challenge"&&!phoneAuthOnCode()?phoneAuthText("verifying"):same?phoneAuthText("continue"):left>0?phoneAuthText("wait").replace("{s}",left):phoneAuthText("send");
-      const resend=$("#pauth-resend"), resendLeft=phoneAuthLeft(phoneAuth.sentKey);
-      resend.disabled=busy||resendLeft>0||!phoneAuth.sentKey;
-      resend.textContent=phoneAuth.busy==="resend"?phoneAuthText("sending"):phoneAuth.busy==="challenge"&&phoneAuthOnCode()?phoneAuthText("verifying"):resendLeft>0?phoneAuthText("wait").replace("{s}",resendLeft):phoneAuthText("resend");
-      const login=$("#pauth-login");login.disabled=busy||!phoneAuth.sentKey||phoneAuth.sentKey!==phoneAuthKey()||value.length!==4;
-      login.textContent=phoneAuth.busy==="verify"?phoneAuthText("verifying"):phoneAuthText("continue");
-      code.disabled=busy;$("#pauth-change").disabled=busy;
-      $("#pauth-recipient").textContent=phoneAuth.sentLabel;
-      $("#pauth-number-error").textContent=phoneAuthText(phoneAuth.errorNumber);
-      $("#pauth-code-error").textContent=phoneAuthText(phoneAuth.errorCode);
-      document.querySelectorAll(".pauth-code-box").forEach((el,i)=>{el.textContent=value[i]||"";el.classList.toggle("is-focus",i===Math.min(code.selectionStart??value.length,3));});
-      phoneAuthRenderCountry();
+    function phoneAuthRefreshGetCode() {
+      const btn = $("#pauth-getcode");
+      if (btn && !btn.dataset.counting && !btn.dataset.verifying) btn.disabled = phoneAuthDigits().length < 6;
     }
-    function phoneAuthRefreshGetCode(){phoneAuthRender();}
-    function phoneAuthRefreshLogin(){phoneAuthRender();}
-    function phoneAuthCloseMenu(){ $("#pauth-cc-menu").classList.remove("show");$("#pauth-cc").setAttribute("aria-expanded","false"); }
-    function phoneAuthCancelPending(){phoneAuth.revision++;phoneAuth.busy="";if(gt4Pending?.scene==="login_signup")gt4Close(false);}
-    function openPhoneAuth(){
-      const current=document.querySelector("#device-portrait .screen.active")?.id;
-      phoneAuthCancelPending();
-      if(!["screen-phone-auth","screen-phone-code"].includes(current)){
-        phoneAuth.origin=current==="screen-welcome"?"screen-welcome":"screen-login";
-        phoneAuth.sentKey="";phoneAuth.sentLabel="";phoneAuth.challenge++;
-        phoneAuthCC=window.DINO_REFERRAL?.phoneCountry() || LG_COUNTRIES.find(c=>c.code==="+966") || LG_COUNTRIES[0];
-        $("#pauth-phone-input").value="";$("#pauth-code-input").value="";
+    function phoneAuthRefreshLogin() {
+      const code = ($("#pauth-code-input")?.value || "").replace(/\D/g, "");
+      const btn = $("#pauth-login");
+      if (btn) {
+        const ready = phoneAuthSentNumber === phoneAuthNumber() && code.length === 4;
+        btn.dataset.ready = ready ? "1" : "0";
+        btn.setAttribute("aria-disabled", ready ? "false" : "true");
       }
-      phoneAuth.errorNumber="";phoneAuth.errorCode="";phoneAuthCloseMenu();enterPortrait();showPortraitScreen("screen-phone-auth");phoneAuthRender();
     }
-    function phoneAuthShowCode(){phoneAuthCloseMenu();showPortraitScreen("screen-phone-code");phoneAuthRender();$("#pauth-code-input").focus();}
-    function phoneAuthBackToNumber(){phoneAuthCancelPending();showPortraitScreen("screen-phone-auth");phoneAuthRender();}
-    function phoneAuthRequestCode(){
-      if(phoneAuth.busy||!phoneAuthValid())return;
-      const isResend=phoneAuthOnCode();
-      if(!isResend&&phoneAuth.sentKey===phoneAuthKey()){phoneAuthShowCode();return;}
-      const key=phoneAuthKey();if(phoneAuthLeft(key)>0)return;
-      const revision=++phoneAuth.revision, label=phoneAuthCC.code+" "+phoneAuthNational(), result=phoneAuth.sendResult;
-      const errorField=isResend?"errorCode":"errorNumber";
-      phoneAuth[errorField]="";phoneAuth.busy="challenge";phoneAuthRender();
-      gt4Open({scene:"login_signup",type:isResend?"resend":"initial",
-        onPass:()=>{
-          if(phoneAuth.revision!==revision)return;
-          phoneAuth.busy=isResend?"resend":"send";phoneAuthRender();
-          setTimeout(()=>{
-            if(phoneAuth.revision!==revision)return;
-            phoneAuth.busy="";
-            if(result!=="success"){
-              phoneAuth[errorField]=result;
-              if(result==="limited")phoneAuth.deadlines.set(key,Date.now()+60000);
-              phoneAuthRender();return;
-            }
-            phoneAuth.sentKey=key;phoneAuth.sentLabel=label;phoneAuth.challenge++;
-            phoneAuth.errorCode="";phoneAuth.errorNumber="";phoneAuth.reviewState="waiting";
-            phoneAuth.deadlines.set(key,Date.now()+60000);$("#pauth-code-input").value="";phoneAuthShowCode();
-          },650);
+    function phoneAuthRenderCountry() {
+      const code = $("#pauth-cc-code");
+      if (code) code.textContent = phoneAuthCC.code;
+      const flag = document.querySelector("#pauth-cc .pauth-flag");
+      if (flag) {
+        flag.innerHTML = phoneAuthCC.code === "+966"
+          ? '<img src="assets/login/flag-saudi.svg" alt="" />'
+          : `<span aria-hidden="true">${phoneAuthCC.flag}</span>`;
+      }
+    }
+    function openPhoneAuth() {
+      phoneAuthCancelPending();
+      phoneAuthOrigin = $("#screen-welcome.active") ? "screen-welcome" : "screen-login";
+      $("#v220-entry-phone-back").hidden = false;
+      enterPortrait();
+      showPortraitScreen("screen-phone-auth");
+      phoneAuthCC = window.DINO_REFERRAL?.phoneCountry() || LG_COUNTRIES.find((country) => country.code === "+966") || LG_COUNTRIES[0];
+      phoneAuthRenderCountry();
+      const phone = $("#pauth-phone-input"); if (phone) phone.value = "";
+      const code = $("#pauth-code-input"); if (code) { code.value = ""; code.disabled = true; }
+      phoneAuthSentNumber = "";
+      const getCode = $("#pauth-getcode");
+      if (getCode) {
+        delete getCode.dataset.counting;
+        delete getCode.dataset.verifying;
+        getCode.disabled = true;
+        getCode.textContent = "Get code";
+      }
+      const login = $("#pauth-login"); if (login) { login.disabled = false; login.textContent = "Log in"; }
+      $("#pauth-cc-menu")?.classList.remove("show");
+      phoneAuthRefreshLogin();
+    }
+    $("#v220-entry-phone-back").addEventListener("click", () => {
+      phoneAuthCancelPending();
+      v155EntryAuth = false;
+      showPortraitScreen(phoneAuthOrigin);
+    });
+    function phoneAuthFinishSend(number) {
+      phoneAuthSentNumber = number;
+      const code = $("#pauth-code-input");
+      if (code) { code.disabled = false; code.focus(); }
+      const btn = $("#pauth-getcode");
+      if (!btn) return;
+      delete btn.dataset.verifying;
+      btn.dataset.counting = "1";
+      btn.disabled = true;
+      phoneAuthResendLeft = 60;
+      btn.textContent = `${phoneAuthResendLeft}s`;
+      clearInterval(phoneAuthResendTimer);
+      phoneAuthResendTimer = setInterval(() => {
+        phoneAuthResendLeft -= 1;
+        if (phoneAuthResendLeft <= 0) {
+          clearInterval(phoneAuthResendTimer);
+          delete btn.dataset.counting;
+          btn.textContent = "Get code";
+          phoneAuthRefreshGetCode();
+        } else btn.textContent = `${phoneAuthResendLeft}s`;
+      }, 1000);
+      phoneAuthRefreshLogin();
+    }
+    function phoneAuthRequestCode() {
+      const btn = $("#pauth-getcode");
+      if (!btn || btn.disabled || phoneAuthDigits().length < 6) return;
+      const number = phoneAuthNumber();
+      const revision = phoneAuthRevision;
+      const requestType = phoneAuthSentNumber === number ? "resend" : "initial";
+      btn.disabled = true;
+      btn.dataset.verifying = "1";
+      btn.textContent = "Verifying…";
+      gt4Open({
+        scene: "login_signup",
+        type: requestType,
+        onPass: function () {
+          btn.textContent = "Sending…";
+          setTimeout(() => {
+            if (revision === phoneAuthRevision && phoneAuthVisible()) phoneAuthFinishSend(number);
+          }, 420);
         },
-        onCancel:()=>{if(phoneAuth.revision!==revision)return;phoneAuth.busy="";phoneAuthRender();}
+        onCancel: function () {
+          delete btn.dataset.verifying;
+          btn.textContent = "Get code";
+          phoneAuthRefreshGetCode();
+        },
       });
     }
-    $("#pauth-cc").addEventListener("click",()=>{const open=$("#pauth-cc-menu").classList.toggle("show");$("#pauth-cc").setAttribute("aria-expanded",String(open));});
-    $("#pauth-cc-menu").addEventListener("click",event=>{
-      const item=event.target.closest("[data-pauth-cc]");if(!item||phoneAuth.busy)return;
-      phoneAuthCC=phoneAuthCountries()[Number(item.dataset.pauthCc)];phoneAuth.errorNumber="";phoneAuth.errorCode="";$("#pauth-code-input").value="";phoneAuthCloseMenu();phoneAuthRender();
+    $("#pauth-cc")?.addEventListener("click", () => {
+      const menu = $("#pauth-cc-menu");
+      if (!menu) return;
+      menu.innerHTML = phoneAuthCountries().map((country, index) => `<button type="button" class="pauth-cc-item" data-pauth-cc="${index}">${country.flag} ${country.name}<b style="margin-left:auto">${country.code}</b></button>`).join("");
+      menu.classList.toggle("show");
     });
-    document.addEventListener("click",event=>{if(!event.target.closest(".pauth-field"))phoneAuthCloseMenu();});
-    $("#pauth-phone-input").addEventListener("input",event=>{
-      event.target.value=event.target.value.replace(/\D/g,"").slice(0,15);
-      $("#pauth-code-input").value="";phoneAuth.errorNumber="";phoneAuth.errorCode="";phoneAuthRender();
+    $("#pauth-cc-menu")?.addEventListener("click", (event) => {
+      const item = event.target.closest(".pauth-cc-item");
+      if (!item) return;
+      phoneAuthCC = phoneAuthCountries()[+item.dataset.pauthCc] || phoneAuthCC;
+      phoneAuthRenderCountry();
+      phoneAuthRefreshLogin();
+      $("#pauth-cc-menu")?.classList.remove("show");
     });
-    $("#pauth-phone-input").addEventListener("blur",()=>{if(phoneAuthDigits()&&!phoneAuthValid()){phoneAuth.errorNumber="invalidPhone";phoneAuthRender();}});
-    $("#pauth-phone-input").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();phoneAuthRequestCode();}});
-    $("#pauth-code-input").addEventListener("input",event=>{event.target.value=event.target.value.replace(/\D/g,"").slice(0,4);phoneAuth.errorCode="";phoneAuthRender();});
-    $("#pauth-code-input").addEventListener("paste",event=>{const value=(event.clipboardData?.getData("text")||"").replace(/\D/g,"");if(value.length===4){event.preventDefault();phoneAuth.errorCode="";phoneAuthSetCode(value);}});
-    ["focus","click","keyup"].forEach(name=>$("#pauth-code-input").addEventListener(name,phoneAuthRender));
-    $("#pauth-code-input").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();$("#pauth-login").click();}});
-    $("#pauth-getcode").addEventListener("click",phoneAuthRequestCode);
-    $("#pauth-resend").addEventListener("click",phoneAuthRequestCode);
-    $("#pauth-code-back").addEventListener("click",phoneAuthBackToNumber);
-    $("#pauth-change").addEventListener("click",phoneAuthBackToNumber);
-    $("#pauth-back").addEventListener("click",()=>{phoneAuthCancelPending();phoneAuthCloseMenu();v155EntryAuth=false;showPortraitScreen(phoneAuth.origin);});
-    $("#pauth-login").addEventListener("click",()=>{
-      if($("#pauth-login").disabled||phoneAuth.busy)return;
-      const revision=++phoneAuth.revision, result=phoneAuth.verifyResult;
-      phoneAuth.errorCode="";phoneAuth.busy="verify";phoneAuthRender();
-      setTimeout(()=>{
-        if(phoneAuth.revision!==revision)return;
-        phoneAuth.busy="";
-        if(result!=="success"){
-          phoneAuth.errorCode=result;
-          if(result==="invalid"||result==="expired")$("#pauth-code-input").value="";
-          phoneAuthRender();$("#pauth-code-input").focus();return;
+    $("#pauth-phone-input")?.addEventListener("input", (event) => {
+      event.target.value = event.target.value.replace(/\D/g, "").slice(0, 16);
+      phoneAuthRefreshGetCode();
+      phoneAuthRefreshLogin();
+    });
+    $("#pauth-code-input")?.addEventListener("input", (event) => {
+      event.target.value = event.target.value.replace(/\D/g, "").slice(0, 4);
+      phoneAuthRefreshLogin();
+    });
+    $("#pauth-getcode")?.addEventListener("click", phoneAuthRequestCode);
+    $("#pauth-login")?.addEventListener("click", () => {
+      const btn = $("#pauth-login");
+      if (!btn) return;
+      if (btn.dataset.ready !== "1") { $("#pauth-code-input")?.focus(); return; }
+      const number = phoneAuthSentNumber;
+      const revision = phoneAuthRevision;
+      btn.disabled = true;
+      btn.textContent = "Logging in…";
+      clearInterval(phoneAuthResendTimer);
+      setTimeout(() => {
+        if (revision === phoneAuthRevision && phoneAuthVisible() && btn.disabled) {
+          profile.contactPhone = number;
+          profile.phoneVerificationStatus = "verified";
+          onLoginSuccess(number,"Phone");
         }
-        profile.contactPhone=phoneAuth.sentLabel;profile.phoneVerificationStatus="verified";
-        phoneAuth.sentKey="";$("#pauth-code-input").value="";phoneAuthRender();onLoginSuccess(profile.contactPhone, "Phone");
-      },750);
+      }, 700);
     });
-    window.PHONE_AUTH={
-      jump(step="number"){
-        phoneAuthCancelPending();phoneAuth.sendResult="success";phoneAuth.verifyResult="success";
-        phoneAuth.origin="screen-welcome";enterPortrait();showPortraitScreen("screen-welcome");openPhoneAuth();
-        v155EntryAuth=true;profile.skipOnboarding=true;
-        if(step!=="number"){
-          $("#pauth-phone-input").value="531234567";phoneAuth.sentKey=phoneAuthKey();phoneAuth.sentLabel="+966 531234567";phoneAuth.challenge++;
-          phoneAuth.deadlines.set(phoneAuth.sentKey,step==="resend"?0:Date.now()+60000);phoneAuthShowCode();
-        }
-      },
-      autofill(code,challenge=phoneAuth.challenge){
-        if(!phoneAuthOnCode()||phoneAuth.busy||challenge!==phoneAuth.challenge||$("#pauth-code-input").value||!/^\d{4}$/.test(code))return false;
-        phoneAuth.errorCode="";phoneAuthSetCode(code);return true;
-      },
-      review(state){
-        phoneAuthCancelPending();phoneAuth.reviewState=state;phoneAuth.errorCode="";
-        if(state==="waiting"){phoneAuth.deadlines.set(phoneAuth.sentKey,Date.now()+60000);phoneAuthSetCode("");}
-        else if(state==="ready")phoneAuth.deadlines.set(phoneAuth.sentKey,0);
-        else if(state==="autofill")this.autofill("1234");
-        else {phoneAuth.errorCode=state;if(state!=="network")$("#pauth-code-input").value="";}
-        phoneAuthRender();
-      }
-    };
-    // Cancel pending callbacks when reviewers jump away, so stale requests cannot navigate.
-    new MutationObserver(()=>{if(phoneAuth.busy&&($("#wrap-portrait").style.display==="none"||(!$("#screen-phone-auth.active")&&!$("#screen-phone-code.active"))))phoneAuthCancelPending();}).observe($("#wrap-portrait"),{subtree:true,attributes:true,attributeFilter:["class","style"]});
-    setInterval(()=>{if($("#wrap-portrait").style.display!=="none"&&($("#screen-phone-auth.active")||phoneAuthOnCode()))phoneAuthRender();},1000);
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden)phoneAuthRender();});
 
     function lgRequestCode(scope, requestType) {
       const isResend = requestType === "resend";
@@ -13404,13 +13363,6 @@
       });
     }
 
-    function openPhoneLoginReview(startVerification) {
-      window.PHONE_AUTH.jump("number");
-      $("#pauth-phone-input").value = "531234567";
-      phoneAuthRender();
-      if (startVerification) setTimeout(phoneAuthRequestCode, 80);
-    }
-    function openPhoneLoginResendReview() { window.PHONE_AUTH.jump("resend"); }
     // Delegated clicks (works for both login screens, no duplicate IDs).
     document.addEventListener("click", (e) => {
       const t = e.target;
@@ -13424,7 +13376,7 @@
       const method = t.closest("[data-lg-method]");
       if (method) {
         const m = method.dataset.lgMethod;
-        if (m === "phone") { lgCloseAll(scope); openPhoneAuth("initial"); $("#pauth-phone-input")?.focus(); }
+        if (m === "phone") { lgCloseAll(scope); openPhoneAuth(); $("#pauth-phone-input")?.focus(); }
         else if (m === "facebook") lgOauth(scope, "Facebook");
         else if (m === "kakao") lgOauth(scope, "Kakao");
         return;
@@ -14580,8 +14532,6 @@
       fillClassTab();
       inclassResetVisuals();
       renderInclassTeacher();
-      // 上课页限时折扣入口：仅未付费显示；已付费（付费后的定级课）隐藏固定支付入口。
-      document.querySelectorAll(".cx-ic-vip").forEach(function (p) { p.style.display = profile.premiumUnlocked ? "none" : ""; });
       if (window.GAME) window.GAME.syncHud();
       enterLandscape();
       showLandScreen("screen-inclass-teach");
@@ -14873,7 +14823,6 @@
     }
     function showLessonReport() {
       renderLessonReport();
-      window.DINO_REFERRAL?.syncEntries();
       enterPortrait();
       showPortraitScreen("screen-lesson-report");
       const sh = $("#lr-scroll");
@@ -18421,6 +18370,7 @@
       return false;
     }
     function resolvePaywallConsultNextRoute() {
+      if (window.PARENT_JOURNEY?.checkoutPending()) return { type: VN_CONSULT_ROUTE.PARENT_CHECKOUT };
       if (cxStage === "v170_post_trial_paywall") {
         return { type: VN_CONSULT_ROUTE.GROUP_B_GUIDE };
       }
@@ -18431,10 +18381,9 @@
             : VN_CONSULT_ROUTE.CLASS_HOME,
         };
       }
-      if (cxStage === "pay2" || cxStage === "pay3") {
+      if (cxStage === "pay2") {
         return { type: VN_CONSULT_ROUTE.NEWCOMER_CLASS };
       }
-      if (cxStage === "pay-inclass") return { type: VN_CONSULT_ROUTE.INCLASS };
       if (cxStage === "pay-report") return { type: VN_CONSULT_ROUTE.CLASS_HOME };
       return {
         type: VN_CONSULT_ROUTE.RETURN_SCREEN,
@@ -18457,6 +18406,10 @@
       return false;
     }
     window.v170StartHomeGuide = startV170HomeGuide;
+    function finishPaywallExit(resume) {
+      if (maybeShowWinback("paywall_close")) return;
+      if (!window.DINO_REFERRAL?.maybeOpenPaywallReferral(resume)) resume();
+    }
     function continueAfterPaywallClose() {
       if (window.IP_ANIMATION?.isMembershipCheckout()) {
         if (maybeShowWinback("paywall_close")) return;
@@ -18467,9 +18420,13 @@
         demoState.v170PaywallExitRoute === "consult"
         && maybeOpenVnConsult(VN_CONSULT_EVENT.PAYWALL_DECLINED, resolvePaywallConsultNextRoute())
       ) return;
+      if (window.PARENT_JOURNEY?.checkoutPending()) {
+        finishPaywallExit(window.PARENT_JOURNEY.finishCheckoutExit);
+        return;
+      }
       if (cxStage === "v170_post_trial_paywall") {
         if (demoState.v170PaywallExitRoute === "winback" && maybeShowWinback("paywall_close")) return;
-        if (window.DINO_REFERRAL?.maybeShowPaywallExit(startV170HomeGuide)) return;
+        if (window.DINO_REFERRAL?.maybeOpenPaywallReferral(startV170HomeGuide)) return;
         startV170HomeGuide();
         return;
       }
@@ -18478,15 +18435,12 @@
         return;
       }
       if (cxStage === "pay2") { window.cxToFootball && window.cxToFootball(); return; }
-      if (cxStage === "pay3") { window.cxToFootball && window.cxToFootball(); return; }
-      if (cxStage === "pay-inclass") { cxStage = "football"; enterLandscape(); showLandScreen("screen-inclass-teach"); return; }
       if (cxStage === "pay-report") { cxStage = "paid"; enterLandscape(); showClassHome(); return; }
-      if (maybeShowWinback("paywall_close")) return;
-      if (window.DINO_REFERRAL?.maybeShowPaywallExit(closePaywallPortrait)) return;
-      closePaywallPortrait();
+      finishPaywallExit(closePaywallPortrait);
     }
     function finishVnConsult() {
       const nextRoute = vnConsultNextRoute;
+      if (nextRoute.type === VN_CONSULT_ROUTE.PARENT_CHECKOUT && window.PARENT_JOURNEY?.finishCheckoutExit()) return;
       if (nextRoute.type === VN_CONSULT_ROUTE.GROUP_B_GUIDE) {
         if (cxStage === "v170_post_trial_paywall") startV170HomeGuide();
         else window.cxToGuide && window.cxToGuide();
@@ -18496,12 +18450,6 @@
         window.cxToFootball
           ? window.cxToFootball()
           : (enterLandscape(), showClassHome());
-        return;
-      }
-      if (nextRoute.type === VN_CONSULT_ROUTE.INCLASS) {
-        cxStage = "football";
-        enterLandscape();
-        showLandScreen("screen-inclass-teach");
         return;
       }
       if (nextRoute.type === VN_CONSULT_ROUTE.RETURN_SCREEN) {
@@ -18765,6 +18713,7 @@
 
     function dismissWinback() { // reason: close (attribution only)
       stopWinbackCountdown();
+      if (winbackEntry === "paywall_close" && window.PARENT_JOURNEY?.finishCheckoutExit()) return;
       if (cxStage === "v170_post_trial_paywall") {
         startV170HomeGuide();
         return;
@@ -18810,6 +18759,7 @@
         return;
       }
       restorePurchase();
+      if (winbackEntry === "paywall_close" && window.PARENT_JOURNEY?.checkoutPending() && window.IP_ANIMATION?.finishMembershipCheckout()) return;
       if (cxStage === "v170_post_trial_paywall") {
         startV170HomeGuide();
         return;
@@ -20368,10 +20318,7 @@
       if (key.startsWith("referral")) return window.DINO_REFERRAL?.get(key);
       if (key === "profileLogin") return window.PROFILE_EXTRAS?.getLogin();
       if (key.startsWith("line")) return window.LINE_LOGIN?.get(key);
-      if (key === "phoneLocale") return phoneAuth.locale;
-      if (key === "phoneSendResult") return phoneAuth.sendResult;
-      if (key === "phoneVerifyResult") return phoneAuth.verifyResult;
-      if (key === "phonePageState") return phoneAuth.reviewState;
+      if (key === "pjPaywall" && window.DINO_REFERRAL?.paywallContext()) return window.DINO_REFERRAL.get(key);
       if (key.indexOf("pj") === 0) return window.PARENT_JOURNEY?.get(key);
       if (key.indexOf("promo") === 0) return window.PROMO_CODE?.getValue?.(key);
       if (key.indexOf("gp") === 0) return window.CLASS_PERMISSIONS?.getValue(key);
@@ -20425,6 +20372,8 @@
     context: function () {
       var lineContext = window.LINE_LOGIN?.context();
       if (lineContext) return lineContext;
+      var referralPaywallContext = window.DINO_REFERRAL?.paywallContext();
+      if (referralPaywallContext) return referralPaywallContext;
       var parentContext = window.PARENT_JOURNEY?.context();
       if (parentContext) {
         if (parentContext.keys.includes("pjBooking")) {
@@ -20480,7 +20429,7 @@
         if (id === "screen-radio-player") return ctx("Radio 播放页", ["membership"]);
         if (id === "screen-class" && typeof activeHubTab !== "undefined" && activeHubTab === "dino") return { label: "Dino 首页", pageKey: "dino_home", isCore: true, keys: ["v180Tier", "v210FreePlan", "v180HomeTask"] };
         if (id === "screen-profile-account") return { label: "Account information", isCore: true, keys: ["profileLogin"] };
-        if (id === "screen-class" && activeHubTab === "profile") return { label: "Profile", pageKey: "referral_profile", isCore: true, keys: ["profileLogin", "v155Platform", "referralMarket", "referralInviter", "referralLocale"] };
+        if (id === "screen-class" && activeHubTab === "profile") return { label: "Profile", pageKey: "referral_profile", isCore: true, keys: ["profileLogin", "v155Platform"] };
         if (id === "screen-class")       return ctx("Class 首页", ["classAccess", "v155KolScenario", "startLevel"]);
         if (id === "screen-teacher") return teacherFlowMode === "app" ? ctx("Class · 切换老师", []) : ctx("首次老师打招呼", []);
         return ctx("App 内", ["membership"]);
@@ -20499,8 +20448,7 @@
         ...onboardingContext, label: "越南 · 顾问电话咨询",
         pageKey: vnConsultHasPhone() ? "v220_consult" : "v220_consult_no_phone",
       };
-      if (pid === "screen-phone-auth") return {label:"输入手机号", pageKey:"phone_number", isCore:true, keys:["phoneLocale","phoneSendResult","v220AuthOutcome"]};
-      if (pid === "screen-phone-code") return {label:"输入验证码", pageKey:"phone_code", isCore:true, keys:["phoneLocale","phonePageState","phoneSendResult","phoneVerifyResult","v220AuthOutcome","v155OnboardingStatus"]};
+      if (pid === "screen-phone-auth") return { ...onboardingContext, label: "手机号登录" };
       if (pid === "screen-login") return { ...onboardingContext, label: "登录注册页" };
       if (pid === "screen-loading") return { ...onboardingContext, label: "Onboarding 加载页", keys: ["pjBooking"] };
       if (pid === "screen-bind-phone") return ctx("手机号绑定", []);
@@ -20511,7 +20459,7 @@
         }[pid];
         return { ...onboardingContext, label: "Onboarding · " + label, pageKey: "onboarding" };
       }
-      if (pid === "screen-paywall-pt") return window.DINO_REFERRAL?.paywallContext() || { label: "会员选择", pageKey: "membership_choice", isCore: true, keys: ["v180OfferTier", "v180Payment"] };
+      if (pid === "screen-paywall-pt") return { label: "会员选择", pageKey: "membership_choice", isCore: true, keys: ["v180OfferTier", "v180Payment"] };
       if (pid === "screen-winback")      return ctx("V1.8.0 · 限时优惠挽留页", ["v180OfferTier", "membership", "v155KolScenario"]);
       if (pid === "screen-vn-consult")   return ctx(
         "人工咨询预约",
@@ -20527,22 +20475,16 @@
     },
     groups: [
       {key:"profileLogin",label:"账号登录方式（演示）",options:[["guest","游客"],["phone","手机号"],["google","Google"],["apple","Apple · 隐藏邮箱"],["appleEmpty","Apple · 无邮箱"],["kakao","Kakao"],["facebook","Facebook"],["line","Line"]],apply:v=>window.PROFILE_EXTRAS.setLogin(v)},
-      {key:"referralMarket",label:"活动市场",options:[["vn","越南"],["th","泰国"],["other","其他地区"]],apply:v=>window.DINO_REFERRAL.set("referralMarket",v)},
-      {key:"referralLocale",label:"活动页语言",options:[["en","English"],["local","当地语言"]],apply:v=>window.DINO_REFERRAL.set("referralLocale",v)},
-      {key:"referralExit",label:"主动退出 · 对照场景",options:[["fallback","首次展示转介绍"],["advisor","顾问预约优先（越南）"],["winback","支付挽留优先"],["repeat","已展示过转介绍"],["disabled","当前市场活动已关闭"],["guest","未登录"],["paid","已有有效会员"]],apply:v=>window.DINO_REFERRAL.set("referralExit",v)},
-      {key:"referralInviter",label:"邀请人会员状态",options:[["account","跟随当前账号"],["member","有效 Pro"],["max","有效 Max"],["free","非会员"]],apply:v=>window.DINO_REFERRAL.set("referralInviter",v)},
-      {key:"referralVisitor",label:"好友注册情况",options:[["new","新用户"],["advert","接触过广告 · 无存量线索"],["existing","已有账号"],["lead","存量广告线索"],["self","自我邀请"],["duplicate","已经绑定"],["expired","邀请已过期"]],apply:v=>window.DINO_REFERRAL.set("referralVisitor",v)},
-      {key:"referralInstall",label:"好友设备上的 App",options:[["installed","已安装"],["missing","未安装 · 模拟下载后打开"]],apply:v=>window.DINO_REFERRAL.set("referralInstall",v)},
-      {key:"referralEvent",label:"已绑定好友 · 模拟业务事件",options:[["lesson","首课完课"],["late-lesson","逾期首课完课"],["waiting","订单待确认"],["order-1","1 个月订单确认"],["order-3","3 个月订单确认"],["order-6","6 个月订单确认"],["order-12","12 个月订单确认"],["late-order-3","逾期购买"],["refunded","订单退款"],["reset","清空邀请记录"]],apply:v=>window.DINO_REFERRAL.set("referralEvent",v)},
-      {key:"phoneLocale",label:"手机号页面语言",options:[["en","English"],["zh","简体中文"]],apply:v=>{phoneAuth.locale=v;phoneAuthRender();}},
-      {key:"phoneSendResult",label:"下次短信发送",options:[["success","成功"],["fail","发送失败"],["network","网络异常"],["limited","频率限制"]],apply:v=>{phoneAuth.sendResult=v;}},
-      {key:"phoneVerifyResult",label:"下次验证码校验 · 任意 4 位演示",options:[["success","成功"],["invalid","错误"],["expired","过期"],["network","网络异常"],["unavailable","账号受限"]],apply:v=>{phoneAuth.verifyResult=v;}},
-      {key:"phonePageState",label:"验证码页面状态",options:[["waiting","等待短信"],["ready","可重发"],["autofill","系统填码"],["invalid","验证码错误"],["expired","验证码过期"],["network","网络异常"]],apply:v=>{window.PHONE_AUTH.review(v);}},
+      {key:"referralExit",label:"主动退出 · 对照场景",options:[["fallback","直接进入邀请活动"],["advisor","顾问预约优先（越南）"],["winback","支付挽留优先"],["disabled","当前市场活动已关闭"],["guest","未登录"]],apply:v=>window.DINO_REFERRAL.set("referralExit",v)},
+      {key:"referralRewardExample",label:"奖励展示示例",options:[["both","首课＋购买 · 分档"],["fixed","首课＋购买 · 固定"],["trial","仅首课"],["purchase","仅购买"],["registration","仅注册 · 7 天"],["none","无奖励"]],apply:v=>window.DINO_REFERRAL.set("referralRewardExample",v)},
+      {key:"referralProgressExample",label:"邀请进度示例",options:[["empty","暂无邀请"],["multiple","多个好友"]],apply:v=>window.DINO_REFERRAL.set("referralProgressExample",v)},
       {key:"lineAccount",label:"LINE 对应的 Dino 账号",options:[["new","新用户"],["existing","已有账号 · 资料完整"],["incomplete","已有账号 · 待补资料"]],apply:v=>window.LINE_LOGIN.set("lineAccount",v)},
       {key:"lineRelation",label:"进入授权时的好友关系",options:[["none","尚未添加"],["friend","已是好友"],["blocked","已屏蔽"]],apply:v=>window.LINE_LOGIN.set("lineRelation",v)},
       {key:"lineEntry",label:"LINE 授权路径（模拟）",options:[["app","已安装 LINE"],["browser","浏览器登录"],["auto","复用已有授权"]],apply:v=>window.LINE_LOGIN.set("lineEntry",v)},
       {key:"lineOutcome",label:"下一次登录结果",options:[["success","成功"],["auth_error","LINE 授权失败"],["session_error","Dino 登录失败"],["unknown","好友状态查询失败"],["slow","等待返回 · 可取消"]],apply:v=>window.LINE_LOGIN.set("lineOutcome",v)},
-      {key:"pjPaywall",label:"支付页模板",options:[["a","A · 简洁"],["c","C · 会员权益"]],apply:v=>window.V220_TRIAL_PAYWALL_A.setVariant(v)},
+      {key:"pjPaywall",label:"支付页模板",options:[["a","A · 简洁"],["c","C · 会员权益"]],apply:v=>{
+        if (!window.DINO_REFERRAL?.switchReviewPaywall(v)) window.V220_TRIAL_PAYWALL_A.setVariant(v);
+      }},
       {key:"pjTrial",label:"月包试用资格",options:[["eligible","可领 3 天试用"],["ineligible","无试用资格"]],apply:v=>window.PARENT_JOURNEY.set("pjTrial",v)},
       {key:"pjLocale",label:"家长页语言",options:[["zh","简体中文"],["en","English"]],apply:v=>window.PARENT_JOURNEY.set("pjLocale",v)},
       {key:"pjMedia",label:"课堂片段",options:[["ready","可播放示意"],["loading","加载中"],["error","加载失败"]],apply:v=>window.PARENT_JOURNEY.set("pjMedia",v)},
@@ -20855,12 +20797,9 @@
     corePagesLabel: "V2.3.0 · 关键页面",
     corePages: [
       {key:"referral_profile",label:"转介绍 · Profile 入口",run:()=>window.DINO_REFERRAL.jump("profile")},
-      {key:"referral_report",label:"转介绍 · 正式课报告入口",run:()=>window.DINO_REFERRAL.jump("report")},
-      {key:"referral_paywall",label:"转介绍 · 退出支付页",run:()=>window.DINO_REFERRAL.jump("paywall")},
-      {key:"referral_activity",label:"转介绍 · 活动与奖励",run:()=>window.DINO_REFERRAL.jump("activity")},
+      {key:"referral_paywall",label:"转介绍 · 支付页退出进入活动",run:()=>window.DINO_REFERRAL.jump("paywall")},
+      {key:"referral_activity",label:"转介绍 · 邀请发起人活动页",run:()=>window.DINO_REFERRAL.jump("activity")},
       {key:"referral_invite",label:"转介绍 · 好友落地页",run:()=>window.DINO_REFERRAL.openLandingPreview()},
-      {key:"phone_number",label:"手机号登录 · 输入号码",run:()=>window.PHONE_AUTH.jump("number")},
-      {key:"phone_code",label:"手机号登录 · 输入验证码",run:()=>window.PHONE_AUTH.jump("code")},
     ],
     legacyJumps: [
       { label: "Class 首页",  run: withReviewProfile(function () { enterLandscape(); showClassHome(); }) },
@@ -21177,8 +21116,6 @@
     .cx-fb{position:absolute;inset:0;background:var(--sky-deep) center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;}
     .cx-fb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,44,198,.12),rgba(10,44,198,.86));}
     .cx-fb-top{position:absolute;top:46px;left:16px;right:16px;z-index:3;display:flex;justify-content:space-between;align-items:center;font-size:.68rem;}
-    .cx-fb-sub{position:absolute;top:84px;right:16px;z-index:4;background:#ea6c25;color:#fff;font-weight:700;font-size:.74rem;padding:8px 13px;border-radius:999px;box-shadow:0 8px 20px rgba(234,108,37,.42);animation:cxbob 2.4s ease-in-out infinite;}
-    @keyframes cxbob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
     .cx-fb-body{position:relative;z-index:3;padding:16px 18px calc(16px + env(safe-area-inset-bottom));}
     .cx-scrub{display:flex;gap:4px;margin:10px 0 8px;} .cx-scrub i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.25);} .cx-scrub i.on{background:#ea6c25;}
     .cx-parts{display:flex;justify-content:space-between;font-size:.6rem;color:rgba(255,255,255,.6);margin-bottom:12px;}
@@ -21425,7 +21362,6 @@
       '<div class="cx-fb" style="background-image:url(assets/quiz/quiz-bg.jpg)">'
       +'<div class="cx-fb-top"><span onclick="cxExitFootball()" style="background:rgba(255,255,255,.16);padding:5px 10px;border-radius:999px;cursor:pointer;">✕ Exit class</span>'
       +'<span style="background:rgba(255,255,255,.16);padding:5px 10px;border-radius:999px;">drag to explore</span></div>'
-      +'<div class="cx-fb-sub" onclick="cxPaywall(\'pay3\')">⚡ Subscribe</div>'
       +'<img src="assets/quiz/quiz-dino.png" style="position:absolute;right:14px;bottom:150px;width:92px;z-index:3;" onerror="this.style.display=\'none\'"/>'
       +'<div class="cx-fb-body"><span class="cx-newbadge">③ 新人引导课（新增，≠付费后定级体验课 · 课程与课中引导方案由 Rosa 输出）</span>'
       +'<div style="font-family:var(--display,Sora);font-weight:800;font-size:1.2rem;">Starter Class · with Max</div>'
@@ -21485,8 +21421,12 @@
     //  Paywall② 关闭一律直接进新人引导课，见 PRD 模块 8。）
     // ③ 新人引导课 = 真实「上课」页（与选老师→体验课一致，都是上课），走 openClassroomDemo。
     window.cxToFootball = function(){ cxStage = "football"; if(typeof openClassroomDemo==="function"){ openClassroomDemo("cx-football"); } else { enterPortrait(); showPortraitScreen("cx-football"); } };
-    window.cxPaywall = function(stage){ cxStage = stage; openPaywall("screen-class", "cx"); };
-    window.cxExitFootball = function(){ cxStage = "winback"; if(typeof openWinback==="function"){ openWinback("cx_football_exit", "cx", "screen-class"); } else { enterPortrait(); showPortraitScreen("screen-winback"); } };
+    window.cxExitFootball = function(){
+      cxStage = "home";
+      enterLandscape();
+      showClassHome();
+      if (window.cxEnsureFootballCard) window.cxEnsureFootballCard();
+    };
     window.cxToLeveltest = function(){ cxStage = "paid"; try{ profile.premiumUnlocked = true; if(!profile.nextBillingDate) profile.nextBillingDate = "Aug 1, 2026"; }catch(e){} if(typeof refreshUnlockState==="function") refreshUnlockState(); enterPortrait(); showPortraitScreen("cx-leveltest"); var lnm = (typeof getDisplayName === "function" && getDisplayName()) || "your child"; var lt = document.getElementById("cx-lt-h1"); if(lt) lt.innerHTML = "Time for " + lnm + "'s<br/>placement class"; var ls = document.getElementById("cx-lt-sub"); if(ls) ls.textContent = "A short real class that measures " + lnm + "'s exact level and produces a personalised report. This sets the real course plan."; };
     window.cxToReport = function(){ window.__cxPlacementDone = true; try{ trialReportMode = "trial"; trialReportBackMode = "home"; profile.trialTakenLevelId = null; }catch(e){} if(typeof showTrialReport==="function") showTrialReport(); };
     // 定级 intro 左上角返回：回 App 主页 Class Tab（会员权益不受影响），本周列表常驻定级课卡可随时重进；
@@ -21554,8 +21494,6 @@
       +'.cx-oauth-continue{width:100%;height:46px;border:0;border-radius:12px;background:#111;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer;}'
       +'.cx-oauth-continue.g{background:#1a73e8;}'
       +'.cx-oauth-cancel{width:100%;height:38px;border:0;background:transparent;color:#8b9a90;font-weight:600;font-size:.86rem;cursor:pointer;margin-top:4px;}'
-      +'.cx-ic-vip{position:absolute;left:14px;bottom:14px;z-index:40;background:linear-gradient(180deg,#ffb45c,#ea6c25);color:#fff;font-weight:800;font-size:.72rem;padding:8px 13px;border-radius:999px;box-shadow:0 8px 20px rgba(234,108,37,.45);cursor:pointer;display:flex;gap:6px;align-items:center;white-space:nowrap;border:0;}'
-      +'.cx-ic-vip .t{font-variant-numeric:tabular-nums;background:rgba(0,0,0,.22);border-radius:6px;padding:1px 6px;}'
       +'.cx-report-unlock{margin-top:10px;width:100%;height:48px;border-radius:14px;background:#fff;color:#ea6c25;border:1.5px dashed #ea6c25;font-weight:700;font-size:.9rem;cursor:pointer;}'
       // ② 登录 mock 授权改为「从下往上」的抽屉式弹窗
       +'.cx-oauth{align-items:flex-end;}'
@@ -21573,12 +21511,11 @@
       +'#screen-welcome #btn-get-started{background:linear-gradient(0deg,#FF821C,#FCC24F) !important;box-shadow:0 2px 0 #EF6A1D !important;color:#fff !important;border:0 !important;}'
       +'#screen-welcome #btn-has-account-welcome{color:rgba(255,255,255,.72) !important;}#screen-welcome #btn-has-account-welcome .btn-text-link{color:#FFF837 !important;}'
       +'#screen-welcome .carousel-dots i.is-active,#screen-welcome .carousel-dots i.on,#screen-welcome .carousel-dots .active{background:#7AD1FF !important;}'
-      // ⑦（部分）上课页：老师稍微小一点 + 支付入口移到右上角金币左边
+      // ⑦（部分）上课页：老师稍微小一点
       // 老师尺寸在三张上课页(teach/pt/quiz)统一：此前只压了 teach 页，pt/quiz 仍是 94% 导致「大小不一致」。
       // 且老师贴屏幕底部（flex align-items:flex-end），不再半身悬浮在上方（对齐一堂好课 Figma）。
       +'.inclass .ic-teacher{height:100% !important;display:flex;align-items:flex-end;bottom:0 !important;}'
       +'.inclass .ic-teacher-img{max-height:66% !important;object-position:left bottom;align-self:flex-end;}'
-      +'.cx-ic-vip{top:12px !important;right:86px !important;left:auto !important;bottom:auto !important;}'
       // ② 抽屉挂在手机容器内：改 absolute（相对手机定位 + 手机 overflow 裁剪），宽度=手机宽度
       +'.cx-oauth{position:absolute !important;}'
       // ① 合并页：价值页底部登录按钮（蓝底白按钮 / Apple 白按钮）
@@ -21679,16 +21616,6 @@
     // 首启页由主状态机统一渲染：A/B 共用蓝色价值视觉，底部行动区按实验组分流。
     window.cxMockOAuth = mockOAuth;
     renderExperimentWelcome();
-
-    // ⑦ 上课页会员入口（只说明限时折扣，不做倒计时），点击进 Paywall。
-    // 是否显示看是否已付费：已付费（如付费后的定级课）隐藏，未付费（免费新人引导课）显示——由 openClassroomDemo 同步。
-    ["screen-inclass-teach","screen-inclass-pt","screen-inclass-quiz"].forEach(function(id){
-      var scr = document.getElementById(id); if(!scr || scr.querySelector(".cx-ic-vip")) return;
-      var pill = document.createElement("button"); pill.className = "cx-ic-vip";
-      pill.innerHTML = '🔥 Limited −60% offer · Unlock';
-      pill.onclick = function(){ cxStage = "pay-inclass"; if(typeof openPaywall==="function") openPaywall("screen-inclass-teach", "cx_inclass"); };
-      scr.appendChild(pill);
-    });
 
     // ⑦b Hub 会员入口：非会员在四个主 Tab 常驻钻石入口；Class 紧邻 More lessons，其余沿用顶部位置。
     //     已付费自动隐藏；跟随 setHubTab / 购买状态同步（syncHubVip）。
@@ -24892,6 +24819,10 @@
     };
     var v170DismissWinback = dismissWinback;
     dismissWinback = function (reason) {
+      if (winbackEntry === "paywall_close" && window.PARENT_JOURNEY?.checkoutPending()) {
+        v170DismissWinback(reason);
+        return;
+      }
       if (window.IP_ANIMATION?.finishMembershipCheckout()) return;
       if (profile.v180WinbackReturnsToPaywall) {
         profile.v180WinbackReturnsToPaywall = false;
@@ -26135,7 +26066,6 @@
   .inclass.gp-enabled{background:var(--sky-deep) url('assets/v200/permissions/classroom-bg.png') center/cover!important;color:var(--ink-on-dark)}
   .gp-enabled::before{background:linear-gradient(90deg,rgba(10,44,198,.22),transparent 70%)!important}
   .gp-enabled button{font-family:var(--font)}
-  .gp-guiding .cx-ic-vip{display:none!important}
   .gp-enabled .ic-teacher{left:1%;height:92%!important;width:26%;z-index:3}
   .gp-enabled .ic-teacher-img{width:100%;height:100%;max-height:94%!important;object-fit:contain;object-position:center bottom!important}
   .gp-enabled .ic-back{width:44px;height:44px;z-index:12;color:var(--sky-deep)}
@@ -26379,17 +26309,13 @@
 
 
 <style>
-/* Keep Demo-only tools outside the two phone-auth screens on narrow devices. */
+/* Keep Demo-only tools outside phone sign-in on narrow devices. */
 @media(max-width:600px){
-  body:has(#wrap-portrait:not([style*="display: none"]) :is(#screen-phone-auth,#screen-phone-code).active) #dfb-fab { display:none !important; }
-  body:has(#wrap-portrait:not([style*="display: none"]) :is(#screen-phone-auth,#screen-phone-code).active) .device-wrap.portrait { margin-top:36px; }
-  body:has(#wrap-portrait:not([style*="display: none"]) :is(#screen-phone-auth,#screen-phone-code).active) .device.portrait { height:min(800px,calc(100dvh - 112px)); max-height:calc(100dvh - 112px); }
+  body:has(#wrap-portrait:not([style*="display: none"]) #screen-phone-auth.active) #dfb-fab { display:none !important; }
+  body:has(#wrap-portrait:not([style*="display: none"]) #screen-phone-auth.active) .device-wrap.portrait { margin-top:36px; }
+  body:has(#wrap-portrait:not([style*="display: none"]) #screen-phone-auth.active) .device.portrait { height:min(800px,calc(100dvh - 112px)); max-height:calc(100dvh - 112px); }
 }
 </style>
-<script>
-// Direct review links; run after the existing V2.3.0 boot sequence.
-window.addEventListener("load",()=>{const step=new URLSearchParams(location.search).get("phoneAuth");if(["number","code","resend"].includes(step))setTimeout(()=>window.PHONE_AUTH.jump(step),120);});
-</script>
 
 <script id="v220-teacher-baseline-module">
 (() => {
@@ -26782,7 +26708,11 @@ window.V220_EXPLORE_RESOURCES = Object.freeze([
  function act(a){if(a==='reviewPrev'||a==='reviewNext'){reviewGoTo((m.reviewIndex||0)+(a==='reviewNext'?1:-1));return;}if(a==='otherDates'){openDateDrawer();return;}if(a==='scheduleDay')return;if(a==='reserve'){if(m.earlyBooking)show('earlySchedule');return;}if(a==='decideLater'){show('preview');return;}if(['quickDate','quickTime'].includes(a)){return;}if(m.busy&&['save','back'].includes(a)){if(a==='back'){clearTimeout(job);m.busy=false;back();}return;}if(a==='start')start();else if(a==='checkout'){m.introScroll=root.querySelector('.pj-scroll')?.scrollTop||0;stop();m.checkout=true;cxStage=null;openPaywall('screen-class','parent_course_preview');profile.selectedPlan='monthly';window.v220RefreshParentPaywall?.();}else if(a==='save')save();else if(a==='play')play();else if(a==='retryMedia'){m.media='ready';show('preview');}else if(a==='allow'||a==='deny'){m.permission=a==='allow'?'granted':'denied';show('saved');}else if(a==='back')back();else if(a==='home'||a==='skip')home();else if(a==='cancel'){m.reminder=null;persist();syncBanner();}else {if(a==='plan')m.intro='plan';persist();show(a);}}
  root.addEventListener('click',e=>{const b=e.target.closest('[data-pj]');if(b)act(b.dataset.pj);});
  const oldPicker=openTeacherPicker;openTeacherPicker=function(mode){if(mode==='app')return oldPicker.apply(this,arguments);m.stage='pending';m.active=true;show('entry');};
- window.addEventListener('click',e=>{if(m.checkout&&e.target.closest?.('#btn-pwpt-back')){e.preventDefault();e.stopImmediatePropagation();finishToHome();}},true);
+ function finishCheckoutExit() {
+  if (!m.checkout) return false;
+  finishToHome();
+  return true;
+ }
  const oldReport=showTrialReport;showTrialReport=function(){if(m.active&&profile.trialReportShown){m.stage='completed';m.reminder=null;persist();syncBanner();}return oldReport.apply(this,arguments);};
  const oldFinish=window.IP_ANIMATION?.finishMembershipCheckout;if(window.IP_ANIMATION){window.IP_ANIMATION.finishMembershipCheckout=function(){if(!m.checkout)return oldFinish?.apply(this,arguments)||false;m.checkout=false;m.account=profile.premiumUnlocked?'paid':'free';if(m.trialActivated){profile.effectiveAccessEnd=new Date(Date.now()+3*86400000).toISOString();profile.nextBillingDate=new Intl.DateTimeFormat(m.locale==='en'?'en-US':'zh-CN',{dateStyle:'medium'}).format(new Date(profile.effectiveAccessEnd));}persist();if(m.account==='paid')finishToHome();else show('plan');return true;};}
  // The existing paywall/back handlers call the checkout hook; preserve their payment and cancellation logic.
@@ -26796,7 +26726,7 @@ window.V220_EXPLORE_RESOURCES = Object.freeze([
   const note=document.querySelector('#screen-paywall-pt .pwpt-cancel-note');if(note){note.textContent=trial?txt('前 3 天免费，之后按所选月包价格自动续订；可在商店取消。','Free for 3 days, then auto-renews at the selected monthly price. Cancel in the store.'):txt('按所选套餐价格订阅，可在商店管理续订。','Subscribe at the selected plan price. Manage renewal in the store.');}
  }
  function decorateCheckout(overlay){if(!m.checkout||!monthlyTrialAvailable()||profile.selectedPlan!=='monthly')return;const price=document.querySelector('#pwpt-plans [data-v180-cycle="monthly"] .pwpt-plan-price');const charge=overlay.querySelector('.v155-checkout-total b');if(charge)charge.textContent='0 · 3-day free trial';const heading=overlay.querySelector('h3');if(heading)heading.textContent='Confirm 3-day free trial';const note=document.createElement('p');note.className='v155-checkout-renewal';note.textContent='Auto-renews monthly after 3 days: '+(price?.innerText||'');overlay.querySelector('.v155-checkout-confirm').before(note);}
- window.PARENT_JOURNEY={continueFree:()=>{if(profile.trialReportShown)finishToHome();else start();},decoratePaywall,decorateCheckout,captureTrial:cycle=>{m.trialActivated=m.checkout&&monthlyTrialAvailable()&&cycle==='monthly';},needsTrialCard:()=>m.active&&!profile.trialReportShown,open:page=>{window.demoStatePanel?.beforeJump?.();seedReviewProfile();profile.hasStartedClass=false;profile.teacherId='max';if(page==='previewAfter'){profile.hasStartedClass=true;profile.trialReportShown=true;profile.trialInProgress=false;profile.trialTakenLevelId=profile.placementLevelId||profile.currentLevelId;profile.placementLevelId=firstTrialAssessedLevelId(profile.trialTakenLevelId);page='preview';}show(page||'entry');window.demoStatePanel?.panel.classList.remove('open');},context:()=>m.checkout?{label:'3-day trial · '+(window.V220_PAYWALL_VARIANT==='c'?'C':'A'),pageKey:window.V220_PAYWALL_VARIANT==='c'?'trial_paywall_c':'trial_paywall_a',isCore:true,keys:['pjPaywall','pjTrial','v180Payment']}:m.active&&(root.classList.contains('active')&&getComputedStyle(document.getElementById('wrap-portrait')).display!=='none')?{label:'家长链路 · '+(m.page==='preview'?'学习计划':m.page),pageKey:'parent_journey',isCore:m.page!=='preview',keys:m.page==='preview'?[]:(m.page==='entry'?['pjBooking']:[]).concat(['pjLocale','pjTrial'],['schedule','earlySchedule'].includes(m.page)?['pjSave','pjNotify']:[],['pjProgress'])}:null,get:key=>({pjPaywall:window.V220_PAYWALL_VARIANT||'a',pjTrial:m.trialEligible?'eligible':'ineligible',pjBooking:m.earlyBooking?'on':'off',pjLocale:m.locale,pjMedia:m.media,pjSave:m.save,pjNotify:m.permission==='granted'?'granted':'unknown',pjProgress:trialStage()})[key],set:(key,v)=>{
+ window.PARENT_JOURNEY={finishCheckoutExit,openCheckoutReview:()=>{m.trialEligible=true;m.trialActivated=false;act('checkout');},resetCheckoutReview:()=>{m.checkout=false;},continueFree:()=>{if(profile.trialReportShown)finishToHome();else start();},decoratePaywall,decorateCheckout,captureTrial:cycle=>{m.trialActivated=m.checkout&&monthlyTrialAvailable()&&cycle==='monthly';},needsTrialCard:()=>m.active&&!profile.trialReportShown,open:page=>{window.demoStatePanel?.beforeJump?.();seedReviewProfile();profile.hasStartedClass=false;profile.teacherId='max';if(page==='previewAfter'){profile.hasStartedClass=true;profile.trialReportShown=true;profile.trialInProgress=false;profile.trialTakenLevelId=profile.placementLevelId||profile.currentLevelId;profile.placementLevelId=firstTrialAssessedLevelId(profile.trialTakenLevelId);page='preview';}show(page||'entry');window.demoStatePanel?.panel.classList.remove('open');},context:()=>m.checkout&&document.getElementById('screen-paywall-pt').classList.contains('active')?{label:'3-day trial · '+(window.V220_PAYWALL_VARIANT==='c'?'C':'A'),pageKey:window.V220_PAYWALL_VARIANT==='c'?'trial_paywall_c':'trial_paywall_a',isCore:true,keys:['pjPaywall','pjTrial','v180Payment']}:m.active&&(root.classList.contains('active')&&getComputedStyle(document.getElementById('wrap-portrait')).display!=='none')?{label:'家长链路 · '+(m.page==='preview'?'学习计划':m.page),pageKey:'parent_journey',isCore:m.page!=='preview',keys:m.page==='preview'?[]:(m.page==='entry'?['pjBooking']:[]).concat(['pjLocale','pjTrial'],['schedule','earlySchedule'].includes(m.page)?['pjSave','pjNotify']:[],['pjProgress'])}:null,get:key=>({pjPaywall:window.V220_PAYWALL_VARIANT||'a',pjTrial:m.trialEligible?'eligible':'ineligible',pjBooking:m.earlyBooking?'on':'off',pjLocale:m.locale,pjMedia:m.media,pjSave:m.save,pjNotify:m.permission==='granted'?'granted':'unknown',pjProgress:trialStage()})[key],set:(key,v)=>{
   if(key==='pjBooking'){
    m.earlyBooking=v==='on';
    const reserve=root.querySelector('[data-pj="reserve"]');
@@ -28065,165 +27995,192 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   const page = document.getElementById("screen-dino-referral");
   const scroll = document.getElementById("referral-scroll");
   const footer = document.getElementById("referral-foot");
+  const rulesLink = document.getElementById("referral-rules-link");
   const landing = document.getElementById("screen-referral-landing");
   const landingScroll = document.getElementById("referral-landing-scroll");
   const landingActions = document.getElementById("referral-landing-actions");
-  const entryContext = document.getElementById("referral-entry-context");
   const profileEntry = document.getElementById("btn-profile-invite");
   const profileRewardTag = document.getElementById("profile-invite-reward");
-  const profileHistory = document.getElementById("btn-profile-invite-history");
-  const reportEntry = document.getElementById("referral-report-entry");
-  const feedback = document.getElementById("referral-login-feedback");
   const paywall = document.getElementById("screen-paywall-pt");
-  const exitLayer = document.createElement("div");
-  exitLayer.id = "referral-paywall-exit";
-  exitLayer.className = "referral-exit-layer";
-  exitLayer.hidden = true;
-  paywall.parentElement.append(exitLayer);
   const query = new URLSearchParams(location.search);
-  const markets = {vn:"Việt Nam", th:"ประเทศไทย", other:"Other"};
+  const markets = {vn:"Vietnam", th:"Thailand", kr:"South Korea", other:"Other"};
   const phoneCountries = {vn:{code:"+84",flag:"🇻🇳",name:"Vietnam"},th:{code:"+66",flag:"🇹🇭",name:"Thailand"}};
-  const activeMarket = Object.hasOwn(markets, query.get("referralMarket")) ? query.get("referralMarket") : "vn";
-  const rewards = [1, 3, 6, 12];
-  const localizedCopy = {
-    en:{title:"Earn membership time", intro:"Invite another family to try Dino AI.", share:"Come learn English with Dino AI! Use my invitation to get started.", detail:"Your friend needs a new account. Each friend can join through one invitation."},
-    vn:{title:"Nhận thêm thời gian thành viên", intro:"Mời gia đình bạn bè trải nghiệm Dino AI.", share:"Bé nhà mình đang học tiếng Anh với Dino AI. Nếu bạn muốn cho bé thử một buổi học, đăng ký qua link mời của mình nhé!", detail:"Bạn bè cần đăng ký tài khoản mới. Mỗi người chỉ có thể tham gia qua một lời mời."},
-    th:{title:"รับวันสมาชิกเพิ่ม", intro:"ชวนครอบครัวเพื่อนมาลองใช้ Dino AI", share:"ลูกเราเรียนภาษาอังกฤษกับ Dino AI อยู่ ถ้าอยากให้ลูกลองเรียนสักคลาส สมัครผ่านลิงก์นี้ได้เลยนะ", detail:"เพื่อนต้องสมัครบัญชีใหม่และเข้าร่วมได้ผ่านคำเชิญเดียว"}
+  const marketParam = query.get("referralMarket");
+  const activeMarket = Object.hasOwn(markets, marketParam) ? marketParam : "vn";
+  const recipientMarketParam = query.get("referralRecipientMarket");
+  const recipientMarketFixture = Object.hasOwn(markets, recipientMarketParam) ? recipientMarketParam : null;
+  const campaignCopy = {
+    title:"Invite friends, earn Dino AI membership",
+    rewardSummaries:{
+      registration:"Earn {duration} for each friend who signs up through your link.",
+      trial:"Earn {duration} for each friend who signs up through your link and finishes their first trial lesson.",
+      purchase:"Earn {duration} for each friend who signs up through your link and buys a membership.",
+      trialOrPurchase:"Earn {duration} for each friend who signs up through your link and either finishes their first trial lesson or buys a membership."
+    },
+    extraRewardTime:"extra Dino AI membership time",
+    intro:"Share your link to invite a friend to learn with Dino AI.",
+    share:"Come learn English with Dino AI! Use my invitation to get started."
   };
-  const exitCopy = {
-    en:{title:"Invite friends, learn together",body:"Earn extra membership time when a friend meets the offer requirements.",open:"View invite activity",dismiss:"Not now"},
-    vn:{title:"Mời bạn cùng học",body:"Khi bạn bè đáp ứng điều kiện của chương trình, bạn sẽ nhận thêm thời gian thành viên.",open:"Xem hoạt động mời bạn bè",dismiss:"Để sau"},
-    th:{title:"ชวนเพื่อนมาเรียนด้วยกัน",body:"เมื่อเพื่อนทำตามเงื่อนไขของกิจกรรม คุณจะได้รับวันสมาชิกเพิ่ม",open:"ดูกิจกรรมชวนเพื่อน",dismiss:"ไว้ทีหลัง"}
+  const defaultRuleCopy = {
+    title:"Activity rules", who:"Who can join", registered:"Registered Dino AI users can send an invitation.",
+    friend:"Your friend must create a new account through your link. Each friend can accept only one invitation.",
+    deviceLimit:"Only one referred account per device can earn rewards in each activity.",
+    rewards:"Rewards", registration:"Registration reward", signup:"Friend signs up through your link",
+    order:"Your friend can sign up and complete another reward requirement in either order after accepting your invitation.",
+    trial:"Friend finishes their first trial lesson", lessonDeadline:"Finish within {duration} of accepting the invitation.",
+    purchase:"Friend pays for and activates a membership", purchaseDeadline:"Buy within {duration} of accepting the invitation.",
+    defaultAward:"Default reward for paid plans", plan:"{months}-month plan",
+    confirm:"Your friend’s first confirmed paid order must activate a membership. They can buy in the app or with an advisor.",
+    tierTitle:"How membership time is added", tier:"If your Max membership is active when the reward is issued, you get extra Max time. Otherwise, you get Pro time.",
+    multiple:"You can earn each reward your friend qualifies for.",
+    dates:"Activity dates", start:"Starts", end:"Ends",
+    campaignNote:"Friends can still open your link after the activity ends. To earn a reward, your friend must meet all of its requirements while the activity is running.",
+    faqTitle:"Questions and answers"
   };
-  const activityCopy = {
-    en:{upTo:"Up to",trial:"Friend finishes their first trial lesson",purchase:"Friend buys an eligible plan",plan:n=>`${n}-month plan`,dates:"Activity dates",start:"Starts",end:"Ends",valid:"Invitation link validity",who:"Who can join",registered:"Registered Dino AI users can send an invitation.",member:"Dino AI users with an active membership can send an invitation.",tierTitle:"How membership time is added",tier:"If your Max membership is active when the reward is issued, you get extra Max time. Otherwise, you get Pro time.",both:"You can earn both rewards if your friend meets both conditions.",confirm:"The order must be confirmed, paid and eligible."},
-    vn:{upTo:"Tối đa",trial:"Bạn bè hoàn thành buổi học thử đầu tiên",purchase:"Bạn bè mua gói đủ điều kiện",plan:n=>`Gói ${n} tháng`,dates:"Thời gian hoạt động",start:"Bắt đầu",end:"Kết thúc",valid:"Thời hạn của liên kết mời",who:"Ai có thể tham gia",registered:"Người dùng đã đăng ký Dino AI có thể gửi lời mời.",member:"Người dùng Dino AI có gói thành viên còn hiệu lực có thể gửi lời mời.",tierTitle:"Cách cộng thời gian thành viên",tier:"Nếu gói Max của bạn còn hiệu lực khi nhận thưởng, bạn sẽ được cộng thời gian Max. Trong các trường hợp khác, bạn sẽ được cộng thời gian Pro.",both:"Bạn có thể nhận cả hai phần thưởng nếu bạn bè đáp ứng cả hai điều kiện.",confirm:"Đơn hàng phải được xác nhận, đã thanh toán và đủ điều kiện."},
-    th:{upTo:"สูงสุด",trial:"เพื่อนเรียนทดลองครั้งแรกจบ",purchase:"เพื่อนซื้อแพ็กเกจที่เข้าเงื่อนไข",plan:n=>`แพ็กเกจ ${n} เดือน`,dates:"ระยะเวลากิจกรรม",start:"เริ่ม",end:"สิ้นสุด",valid:"อายุลิงก์คำเชิญ",who:"ใครเข้าร่วมได้บ้าง",registered:"ผู้ใช้ที่สมัครบัญชี Dino AI แล้วสามารถส่งคำเชิญได้",member:"ผู้ใช้ Dino AI ที่มีสมาชิกที่ยังใช้งานได้สามารถส่งคำเชิญได้",tierTitle:"วิธีเพิ่มวันสมาชิก",tier:"หากสมาชิก Max ยังใช้งานได้ในวันที่ได้รับรางวัล ระบบจะเพิ่มเวลาให้ Max กรณีอื่นจะได้รับเวลา Pro",both:"คุณรับรางวัลได้ทั้งสองแบบเมื่อเพื่อนทำครบทั้งสองเงื่อนไข",confirm:"คำสั่งซื้อต้องได้รับการยืนยัน ชำระเงินแล้ว และเข้าเงื่อนไข"}
+  const rewardExamples = {
+    both:{}, fixed:{purchaseOverrides:{}}, trial:{purchaseEnabled:false},
+    purchase:{trialEnabled:false},
+    none:{trialEnabled:false,purchaseEnabled:false}
   };
-  const shareUi = {
-    en:{message:"Invitation message",copied:"Invitation copied.",failed:"Couldn’t copy automatically. Select and copy the invitation."},
-    vn:{message:"Nội dung lời mời",copied:"Đã sao chép lời mời.",failed:"Không thể tự động sao chép. Hãy chọn và sao chép lời mời."},
-    th:{message:"ข้อความคำเชิญ",copied:"คัดลอกคำเชิญแล้ว",failed:"คัดลอกอัตโนมัติไม่ได้ โปรดเลือกและคัดลอกข้อความคำเชิญ"}
+  const progressExamples = {
+    empty:[],
+    multiple:[
+      {friend:5,ineligible:true},
+      {friend:4},
+      {friend:3,nickname:"Milo",completedTrial:true},
+      {friend:2,nickname:"Luna",purchasePlan:6},
+      {friend:1,nickname:"Sunny",avatarKey:"learner",completedTrial:true,purchasePlan:12}
+    ]
   };
-  const profileRewardCopy = {
-    English: ["Earn membership", "en"],
-    Vietnamese: ["Thêm ngày hội viên", "vi"],
-    Thai: ["วันสมาชิกเพิ่ม", "th"],
-    "Chinese (Simplified)": ["送会员", "zh-Hans"],
-    "Chinese (Traditional)": ["送會員", "zh-Hant"],
-    Korean: ["멤버십 받기", "ko"],
-    Spanish: ["Gana membresía", "es"],
-    Arabic: ["عضوية إضافية", "ar"]
-  };
-  const paywallCases = ["fallback","advisor","winback","repeat","disabled","guest","paid"];
+  const referralAvatars = {learner:"assets/profile/avatar.png"};
+  const paywallCases = ["fallback","advisor","winback","disabled","guest","paid"];
   const recipientCopy = {
-    en:{previewTitle:"Dino AI · Try an English lesson for kids", previewDescription:"Help your child listen and speak English with an AI teacher.", landingTitle:"You’re invited to try Dino AI", landingDescription:"Try an English lesson with an AI teacher. Your child will listen and practice speaking through interactive activities.", tag:"English for kids",listen:"Listening",speak:"Speaking",open:"Open Dino AI",download:"Download Dino AI",login:"Already have an account? Log in",invalidTitle:"This invitation isn’t available",invalidDescription:"You can still get started with Dino AI.",continue:"Continue to Dino AI",back:"Back to the invitation",installTitle:"Get Dino AI",installDetail:"Simulated install. Open the app to continue with the same invitation.",carried:"Your invitation is ready. Create a new account to accept it.",linked:"Invitation linked.",ineligible:"This account isn’t eligible for the invitation."},
-    vn:{previewTitle:"Dino AI · Học thử tiếng Anh cho bé", previewDescription:"Cho bé luyện nghe và nói tiếng Anh với giáo viên AI.", landingTitle:"Bạn được mời trải nghiệm Dino AI", landingDescription:"Cho bé thử một buổi học tiếng Anh với giáo viên AI. Bé được nghe và luyện nói qua các hoạt động tương tác.", tag:"Tiếng Anh cho bé",listen:"Luyện nghe",speak:"Luyện nói",open:"Mở ứng dụng Dino AI",download:"Tải Dino AI",login:"Đã có tài khoản? Đăng nhập",invalidTitle:"Lời mời không còn hiệu lực",invalidDescription:"Bạn vẫn có thể bắt đầu sử dụng Dino AI.",continue:"Tiếp tục đến Dino AI",back:"Quay lại lời mời",installTitle:"Tải Dino AI",installDetail:"Mô phỏng cài đặt. Mở ứng dụng để tiếp tục với lời mời này.",carried:"Lời mời đã được lưu. Hãy tạo tài khoản mới để nhận lời mời.",linked:"Đã liên kết lời mời.",ineligible:"Tài khoản này không đủ điều kiện nhận lời mời."},
-    th:{previewTitle:"Dino AI · ทดลองเรียนภาษาอังกฤษสำหรับเด็ก", previewDescription:"ให้ลูกฝึกฟังและพูดภาษาอังกฤษกับครู AI", landingTitle:"คุณได้รับคำเชิญให้ลอง Dino AI", landingDescription:"ให้ลูกลองเรียนภาษาอังกฤษกับครู AI ผ่านกิจกรรมฟังและฝึกพูดแบบโต้ตอบ", tag:"ภาษาอังกฤษสำหรับเด็ก",listen:"ฝึกฟัง",speak:"ฝึกพูด",open:"เปิดแอป Dino AI",download:"ดาวน์โหลด Dino AI",login:"มีบัญชีอยู่แล้ว? เข้าสู่ระบบ",invalidTitle:"ไม่สามารถใช้คำเชิญนี้ได้",invalidDescription:"คุณยังเริ่มใช้งาน Dino AI ได้ตามปกติ",continue:"ไปที่ Dino AI",back:"กลับไปยังคำเชิญ",installTitle:"ดาวน์โหลด Dino AI",installDetail:"การติดตั้งจำลอง เปิดแอปเพื่อดำเนินการต่อด้วยคำเชิญเดิม",carried:"บันทึกคำเชิญแล้ว สร้างบัญชีใหม่เพื่อรับคำเชิญนี้",linked:"เชื่อมคำเชิญแล้ว",ineligible:"บัญชีนี้ไม่เข้าเงื่อนไขคำเชิญ"}
+    previewTitle:"Dino AI · Try an English lesson for kids",
+    previewDescription:"Help your child listen and speak English with an AI teacher.",
+    invitationNotice:"A friend invited you to try Dino AI.",
+    landingTitle:"A personal AI English teacher for every child",
+    landingDescription:"A structured English learning program for children aged 4–13",
+    lessonPreview:"Lesson preview. An AI teacher introduces a word, the child repeats it, then practices with a quiz.",
+    listenAndRepeat:"Listen and repeat",
+    primary:"Get started with Dino AI"
   };
-  const labels = {
-    en:{nav:"Invite friends", back:"Back", share:"Share invitation", copy:"Copy link", copied:"Invitation link copied.", copyFail:"Couldn’t copy. Select and copy this link.", rules:"How rewards work", terms:"Activity rules", trial:"Friend completes their first trial lesson", buy:"Friend makes an eligible purchase", progress:"Your invitations", empty:"No friends have joined yet. Share your invitation to get started.", statusWait:"Not yet", statusAdded:"Added", statusCheck:"Checking order", statusIneligible:"Doesn’t qualify", statusSigned:"Friend joined", statusDefault:"Added to your membership", invited:"You’re invited to Dino AI", invitedDetail:"Learn English through interactive lessons. Create a new account to accept this invitation.", unavailable:"This invitation isn’t available", unavailableDetail:"You can still get started with Dino AI.", already:"Already have an account? Log in", start:"Create an account", continue:"Continue to Dino AI", invitedOk:"Invitation linked.", invitedNo:"This account isn’t eligible for the invitation.", report:"Invite a friend", reportSub:"Share Dino AI with another family."},
-    vn:{nav:"Mời bạn bè", back:"Quay lại", share:"Chia sẻ lời mời", copy:"Sao chép liên kết", copied:"Đã sao chép liên kết mời.", copyFail:"Không thể tự sao chép. Hãy chọn và sao chép liên kết.", rules:"Cách nhận thưởng", terms:"Thể lệ hoạt động", trial:"Bạn hoàn thành buổi học thử đầu tiên", buy:"Bạn mua gói đủ điều kiện", progress:"Lời mời của bạn", empty:"Chưa có bạn nào tham gia. Hãy chia sẻ lời mời để bắt đầu.", statusWait:"Chưa hoàn thành", statusAdded:"Đã cộng", statusCheck:"Đang xác nhận đơn hàng", statusIneligible:"Không đủ điều kiện", statusSigned:"Bạn đã tham gia", statusDefault:"Đã cộng vào tài khoản thành viên", invited:"Bạn được mời đến Dino AI", invitedDetail:"Học tiếng Anh qua các bài học tương tác. Tạo tài khoản mới để nhận lời mời.", unavailable:"Lời mời không khả dụng", unavailableDetail:"Bạn vẫn có thể bắt đầu với Dino AI.", already:"Đã có tài khoản? Đăng nhập", start:"Tạo tài khoản", continue:"Tiếp tục đến Dino AI", invitedOk:"Đã liên kết lời mời.", invitedNo:"Tài khoản này không đủ điều kiện nhận lời mời.", report:"Mời bạn bè", reportSub:"Chia sẻ Dino AI cùng gia đình bạn bè."},
-    th:{nav:"ชวนเพื่อน", back:"ย้อนกลับ", share:"แชร์คำเชิญ", copy:"คัดลอกลิงก์", copied:"คัดลอกลิงก์แล้ว", copyFail:"คัดลอกไม่สำเร็จ โปรดเลือกลิงก์และคัดลอก", rules:"วิธีรับรางวัล", terms:"กติกากิจกรรม", trial:"เพื่อนเรียนทดลองครั้งแรกจบ", buy:"เพื่อนซื้อแพ็กเกจที่เข้าเงื่อนไข", progress:"คำเชิญของคุณ", empty:"ยังไม่มีเพื่อนเข้าร่วม ลองแชร์คำเชิญของคุณ", statusWait:"ยังไม่สำเร็จ", statusAdded:"เพิ่มแล้ว", statusCheck:"กำลังตรวจสอบคำสั่งซื้อ", statusIneligible:"ไม่เข้าเงื่อนไข", statusSigned:"เพื่อนเข้าร่วมแล้ว", statusDefault:"เพิ่มเวลาในสมาชิกของคุณแล้ว", invited:"คุณได้รับคำเชิญเข้า Dino AI", invitedDetail:"เรียนภาษาอังกฤษผ่านบทเรียนแบบโต้ตอบ สร้างบัญชีใหม่เพื่อรับคำเชิญ", unavailable:"ไม่สามารถใช้คำเชิญนี้ได้", unavailableDetail:"คุณยังเริ่มใช้งาน Dino AI ได้ตามปกติ", already:"มีบัญชีแล้วใช่ไหม เข้าสู่ระบบ", start:"สร้างบัญชี", continue:"ไปที่ Dino AI", invitedOk:"เชื่อมคำเชิญแล้ว", invitedNo:"บัญชีนี้ไม่เข้าเงื่อนไขคำเชิญ", report:"ชวนเพื่อน", reportSub:"แชร์ Dino AI ให้ครอบครัวเพื่อน"}
-  };
-  const fallback = key => labels.en[key];
-  const t = key => labels[state.locale]?.[key] ?? fallback(key);
+  const labels = {nav:"Refer a Friend", back:"Back", share:"Share link", signup:"Sign-up", trial:"First trial lesson", buy:"Membership purchase", progress:"Your invitations", empty:"When a friend joins Dino AI through your link, you’ll see their progress here.", conditionPending:"Not completed", conditionCompleted:"Completed", ineligible:"Not eligible for rewards", duplicateDevice:"This device has already been used for a referral in this activity."};
+  const t = key => labels[key];
   const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
+  const campaignOverrides = {
+    kr:{registrationEnabled:true, registrationDays:7, trialEnabled:false, purchaseEnabled:false, rewardExample:"registration"}
+  };
   const makeCampaign = market => ({
-    id:"dino-referral-v230-" + market, enabled:market !== "other", begin:"", end:"", inviter:"existing", inviteDays:30, trialDays:14, lessonDeadline:30, purchaseDeadline:60,
-    purchaseMode:"first-paid", purchaseRewards:{1:0,3:1,6:2,12:3},
-    copy:{en:{...localizedCopy.en},[market === "th" ? "th" : "vn"]:{...localizedCopy[market === "th" ? "th" : "vn"]}}
+    enabled:market !== "other", begin:"", end:"",
+    registrationEnabled:false, registrationDays:0,
+    trialEnabled:true, trialDays:14, lessonDeadline:30,
+    purchaseEnabled:true, purchaseDeadline:60, purchaseDefaultMonths:1, purchaseOverrides:{3:1,6:2,12:3},
+    copy:campaignCopy, ...campaignOverrides[market]
   });
   const campaigns = Object.fromEntries(Object.keys(markets).map(m => [m, makeCampaign(m)]));
-  const boundRecords = {};
+  const closedHistory = query.get("referralHistory") === "closed" && activeMarket !== "other"
+    ? {market:activeMarket, campaign:makeCampaign(activeMarket), tier:"Pro", records:progressExamples.multiple}
+    : null;
   const invitationLinks = new Map();
-  const marketLocale = market => market === "vn" || market === "th" ? market : "en";
-  const htmlLocale = locale => ({vn:"vi",th:"th",en:"en"})[locale] || "en";
   const state = {
-    market:activeMarket, locale:query.get("referralLocale") === "local" ? marketLocale(activeMarket) : "en", source:"profile", view:"activity",
-    visitor:"new", inviter:"account", install:query.get("referralInstall")==="missing" ? "missing" : "installed", event:"none", marketOverride:query.has("referralMarket") || query.has("referral"),
-    pending:null, inviteTimestamp:null, inviteToken:null, landingStage:"landing", authReturn:false,
-    paywallReview:false, exitCase:paywallCases.includes(query.get("referralExit")) ? query.get("referralExit") : "fallback"
+    market:activeMarket, source:"profile", view:"activity",
+    marketOverride:query.has("referralMarket") || query.has("referral"),
+    inviteMarket:activeMarket, inviteTimestamp:null, inviteToken:null, authReturn:false,
+    paywallReview:false, reviewTemplate:null, progressPreview:"empty",
+    exitCase:paywallCases.includes(query.get("referralExit")) ? query.get("referralExit") : "fallback"
   };
   let focusReturn = null;
   let activityOffset = 0;
   let paywallResume = null;
-  const paywallExposures = new Set();
-  let reportOffset = 0;
-  let feedbackTimeout;
-  const info = {
-    en:{ended:"This activity has ended",friend:"Friend",reward:"My rewards",faq:"Questions and answers",answer:"Rewards appear once the qualifying activity is confirmed.",open:"Open Dino AI",download:"Download Dino AI"},
-    vn:{ended:"Hoạt động đã kết thúc",friend:"Bạn",reward:"Phần thưởng của tôi",faq:"Câu hỏi thường gặp",answer:"Phần thưởng sẽ hiển thị khi hoàn thành điều kiện.",open:"Mở Dino AI",download:"Tải Dino AI"},
-    th:{ended:"กิจกรรมสิ้นสุดแล้ว",friend:"เพื่อน",reward:"รางวัลของฉัน",faq:"คำถามที่พบบ่อย",answer:"รางวัลจะแสดงเมื่อยืนยันว่าทำครบตามเงื่อนไข",open:"เปิด Dino AI",download:"ดาวน์โหลด Dino AI"}
-  };
-  const activityInfo = key => (info[state.locale] || info.en)[key];
-  const recordsFor = (market=state.market) => boundRecords[market] || [];
+  let previousRewardMarket = activeMarket === "th" ? "th" : "vn";
   const currentAccountId = () => window.PROFILE_EXTRAS?.getAccountId();
-  const profileRecords = () => currentAccountId() ? recordsFor() : [];
 
-  function copy(campaign=campaigns[state.market]) {
-    return campaign.copy[state.locale] || campaign.copy.en;
+  function receiver(key, sourceMarket) {
+    return campaigns[sourceMarket]?.copy?.[key]?.trim() || recipientCopy[key];
   }
-  function receiver(key,locale=marketLocale(state.market)) {
-    const configured = campaigns[state.market].copy[locale]?.[key]?.trim();
-    return configured || recipientCopy[locale][key];
+  function campaignIsInWindow(campaign, timestamp) {
+    return (!campaign.begin || timestamp >= Date.parse(campaign.begin)) &&
+      (!campaign.end || timestamp < Date.parse(campaign.end));
   }
   function campaignIsActive(campaign) {
+    if (closedHistory && campaign === campaigns[closedHistory.market]) return false;
     if (state.paywallReview && state.exitCase === "disabled" && campaign === campaigns[state.market]) return false;
-    const now = Date.now();
-    return campaign.enabled && (!campaign.begin || now >= Date.parse(campaign.begin)) &&
-      (!campaign.end || now < Date.parse(campaign.end));
+    return campaign.enabled && campaignIsInWindow(campaign, Date.now());
   }
   function inviterIsEligible(campaign) {
-    if (!currentAccountId() || !campaignIsActive(campaign)) return false;
-    if (campaign.inviter === "existing") return true;
-    return ["member","max"].includes(state.inviter) || (state.inviter === "account" && profile.premiumUnlocked);
+    return Boolean(currentAccountId()) && campaignIsActive(campaign);
+  }
+  function hasRegistrationReward(rules) {
+    return rules.registrationEnabled && rules.registrationDays > 0;
+  }
+  function hasTrialReward(rules) {
+    return rules.trialEnabled && rules.trialDays > 0;
+  }
+  function hasPurchaseReward(rules) {
+    return rules.purchaseEnabled && rules.purchaseDefaultMonths > 0;
+  }
+  function hasAnyReward(rules) {
+    return hasRegistrationReward(rules) || hasTrialReward(rules) || hasPurchaseReward(rules);
+  }
+  function inviterHasRewards(campaign) {
+    return inviterIsEligible(campaign) && hasAnyReward(campaign);
+  }
+  function inviterRewardTier() {
+    return profile.premiumUnlocked && profile.membershipTier === "max" ? "Max" : "Pro";
+  }
+  function purchaseOverrides(rules) {
+    return Object.entries(rules.purchaseOverrides).filter(([,amount])=>amount>0);
   }
   function syncEntries() {
     if (!state.marketOverride) state.market = Object.hasOwn(markets,demoState.marketRoute) ? demoState.marketRoute : "other";
-    const campaign = campaigns[state.market];
-    const visible = inviterIsEligible(campaign);
-    profileRewardTag.hidden = !visible || !(campaign.trialDays > 0 || rewards.some(plan => campaign.purchaseRewards[plan] > 0));
-    if (!profileRewardTag.hidden) {
-      const appLanguage = document.getElementById("profile-language-value").textContent;
-      const previewLanguage = {vn:"Vietnamese",th:"Thai"}[state.locale];
-      const tagLanguage = appLanguage === "English" && previewLanguage ? previewLanguage : appLanguage;
-      const [message, language] = profileRewardCopy[tagLanguage] || profileRewardCopy.English;
-      profileRewardTag.lang = language;
-      profileRewardTag.textContent = message;
-    }
-    profileHistory.hidden = visible || profileRecords().length === 0;
-    profileHistory.textContent = ({en:"Invitation history",vn:"Lịch sử lời mời",th:"ประวัติคำเชิญ"})[state.locale];
-    reportEntry.hidden = !visible || themeReportOpen;
-    const title = reportEntry.querySelector("strong");
-    const summary = reportEntry.querySelector("small");
-    title.textContent = t("report");
-    summary.textContent = t("reportSub");
+    profileRewardTag.hidden = !inviterHasRewards(campaigns[state.market]);
   }
   function time(amount, unit) {
-    if (state.locale === "vn") return unit === "month" ? `${amount} tháng` : `${amount} ngày`;
-    if (state.locale === "th") return unit === "month" ? `${amount} เดือน` : `${amount} วัน`;
     return `${amount} ${unit}${amount === 1 ? "" : "s"}`;
   }
   function rewardAmount(amount, unit) {
     return "+" + time(amount, unit);
   }
-  function term(key, days) {
-    const terms = {
-      en:{lesson:`Finish within ${days} days of joining.`,purchase:`Buy within ${days} days of joining.`,firstPaid:"The first paid order must be for a plan shown above.",firstEligible:"Rewards apply to the first purchase of a plan shown above."},
-      vn:{lesson:`Hoàn thành trong vòng ${days} ngày kể từ khi đăng ký.`,purchase:`Mua trong vòng ${days} ngày kể từ khi đăng ký.`,firstPaid:"Đơn thanh toán đầu tiên phải là một gói được liệt kê ở trên.",firstEligible:"Thưởng cho lần mua đầu tiên một trong các gói ở trên."},
-      th:{lesson:`เรียนให้จบภายใน ${days} วันหลังจากสมัคร`,purchase:`ซื้อภายใน ${days} วันหลังจากสมัคร`,firstPaid:"คำสั่งซื้อที่ชำระเงินครั้งแรกต้องเป็นแพ็กเกจด้านบน",firstEligible:"รับรางวัลเมื่อซื้อแพ็กเกจด้านบนเป็นครั้งแรก"}
-    };
-    return (terms[state.locale] || terms.en)[key];
+  function campaignRewardSummary(campaign) {
+    const hasRegistration = hasRegistrationReward(campaign);
+    const hasTrial = hasTrialReward(campaign);
+    const hasPurchase = hasPurchaseReward(campaign);
+    const durations = [];
+    const addDays = amount => durations.push({amount, unit:"day", minDays:amount, maxDays:amount});
+    const addMonths = amount => durations.push({amount, unit:"month", minDays:amount * 28, maxDays:amount * 31});
+    if (hasRegistration) addDays(campaign.registrationDays);
+    if (hasTrial) addDays(campaign.trialDays);
+    if (hasPurchase) {
+      addMonths(campaign.purchaseDefaultMonths);
+      purchaseOverrides(campaign).forEach(([,amount]) => addMonths(amount));
+    }
+    // Calendar months have a variable length. Compare mixed units only when the ordering is certain.
+    const minimum = durations.find(reward => durations.every(other => reward.unit === other.unit
+      ? reward.amount <= other.amount
+      : reward.maxDays <= other.minDays));
+    let duration = campaign.copy.extraRewardTime?.trim() || campaignCopy.extraRewardTime;
+    if (minimum) {
+      const {amount, unit} = minimum;
+      const hasDifferentRewards = durations.some(reward => reward.amount !== amount || reward.unit !== unit);
+      duration = hasDifferentRewards ? `${amount}+ ${unit}s` : time(amount, unit);
+    }
+    let key = "purchase";
+    if (hasTrial) key = hasPurchase ? "trialOrPurchase" : "trial";
+    if (hasRegistration) key = "registration";
+    const configured = campaign.copy.rewardSummaries?.[key];
+    const template = configured?.includes("{duration}") ? configured : campaignCopy.rewardSummaries[key];
+    return template.replaceAll("{duration}", duration);
   }
-  function inviterLink() {
-    const saved=invitationLinks.get(state.market);
-    if (saved && Date.now()-saved.issuedAt < campaigns[state.market].inviteDays*864e5) return saved.url;
-    const issuedAt=Date.now();
+  function inviterLink(withRewards) {
     const url = new URL(location.href);
     url.search = "";
     url.hash = "";
     url.searchParams.set("referral", "invite");
+    if (!withRewards) return url.href;
+
+    const issuedAt = Date.now();
+    const saved = invitationLinks.get(state.market);
+    if (saved && saved.issuedAt <= issuedAt && campaignIsInWindow(campaigns[state.market], saved.issuedAt)) return saved.url;
     url.searchParams.set("referralMarket", state.market);
     url.searchParams.set("invite", "dino-demo-" + state.market);
     url.searchParams.set("inviteAt", String(issuedAt));
@@ -28240,109 +28197,134 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function rewardRow(name, value, variant="", note="") {
     return `<li><span><b>${safe(name)}</b>${note ? "<small>" + safe(note) + "</small>" : ""}</span><span class="referral-badge ${variant}">${safe(value)}</span></li>`;
   }
-  function awardDetail(amount, unit, membership, stamp) {
-    const locale = {en:"en",vn:"vi",th:"th"}[state.locale] || "en";
-    const date = new Intl.DateTimeFormat(locale,{month:"short",day:"numeric"}).format(stamp);
-    return `${rewardAmount(amount,unit)} ${membership} · ${date}`;
+  function awardDetail(amount, unit, membership) {
+    return `${rewardAmount(amount,unit)} ${membership}`;
   }
-  function offer(amount, condition) {
-    return `<li class="referral-offer"><strong>${safe(amount)}</strong><span>${safe(condition)}</span></li>`;
+  function rewardConditionRow(name,completed,detail) {
+    const status = t(completed ? "conditionCompleted" : "conditionPending");
+    return rewardRow(name,status,completed ? "is-complete" : "",detail);
   }
-  function renderProgress(record) {
+  function renderRewardRows(record, campaign, tier) {
     const rows = [];
-    if (record.rules.trialDays > 0) rows.push(rewardRow(t("trial"), record.lessonReward ? t("statusAdded") : record.lessonExpired ? t("statusIneligible") : t("statusWait"), record.lessonReward ? "is-complete" : record.lessonExpired ? "is-invalid" : "", record.lessonReward ? awardDetail(record.lessonReward,"day",record.lessonTier,record.lessonAt) : ""));
-    if (rewards.some(plan=>record.rules.purchaseRewards[plan] > 0)) {
-      const status = record.orderReward ? "statusAdded" : record.order === "checking" ? "statusCheck" : record.order === "ineligible" ? "statusIneligible" : "statusWait";
-      rows.push(rewardRow(t("buy"), t(status), record.orderReward ? "is-complete" : status === "statusIneligible" ? "is-invalid" : "", record.orderReward ? awardDetail(record.orderReward,"month",record.purchaseTier,record.purchaseAt) : ""));
+    if (hasRegistrationReward(campaign)) {
+      rows.push(rewardConditionRow(t("signup"),true,awardDetail(campaign.registrationDays,"day",tier)));
     }
-    return `<div class="referral-history"><h3>${safe(activityInfo("friend"))} ${record.friend}</h3><p>${safe(t("statusSigned"))}</p><ul class="referral-rewards">${rows.join("")}</ul></div>`;
+    if (hasTrialReward(campaign)) {
+      const detail = record.completedTrial ? awardDetail(campaign.trialDays,"day",tier) : "";
+      rows.push(rewardConditionRow(t("trial"),record.completedTrial,detail));
+    }
+    if (hasPurchaseReward(campaign)) {
+      const override = campaign.purchaseOverrides[record.purchasePlan];
+      const months = override > 0 ? override : campaign.purchaseDefaultMonths;
+      const detail = record.purchasePlan ? awardDetail(months,"month",tier) : "";
+      rows.push(rewardConditionRow(t("buy"),Boolean(record.purchasePlan),detail));
+    }
+    return `<ul class="referral-rewards">${rows.join("")}</ul>`;
+  }
+  function renderProgress(record, campaign, tier) {
+    const name = record.nickname || `Friend ${record.friend}`;
+    const avatar = Object.hasOwn(referralAvatars,record.avatarKey)
+      ? `<img class="referral-friend-avatar" src="${referralAvatars[record.avatarKey]}" alt="" width="34" height="34" />`
+      : '<span class="referral-friend-avatar referral-friend-avatar--default" aria-hidden="true"></span>';
+    const details = record.ineligible ? `<div class="referral-ineligible">
+      <span class="referral-badge">${safe(t("ineligible"))}</span>
+      <p>${safe(t("duplicateDevice"))}</p>
+    </div>` : renderRewardRows(record, campaign, tier);
+    return `<div class="referral-history">
+      <div class="referral-history-head">${avatar}<h3>${safe(name)}</h3></div>
+      ${details}
+    </div>`;
   }
   function renderActivity() {
     const campaign = campaigns[state.market];
-    const records = profileRecords();
-    const allowed = inviterIsEligible(campaign);
-    const content = copy(campaign);
-    const words = activityCopy[state.locale];
-    const purchaseAwards = rewards.map(plan=>campaign.purchaseRewards[plan]).filter(amount=>amount>0);
-    const highestPurchase = Math.max(0,...purchaseAwards);
-    const variablePurchase = new Set(purchaseAwards).size > 1;
-    const hasRewards = campaign.trialDays > 0 || highestPurchase > 0;
-    const unavailableTitle = records.length && !campaignIsActive(campaign) ? activityInfo("ended") : t("unavailable");
-    const title = allowed ? hasRewards ? content.title : t("nav") : unavailableTitle;
-    const trialReward = campaign.trialDays > 0 ? offer(rewardAmount(campaign.trialDays,"day"),words.trial) : "";
-    const purchaseReward = highestPurchase > 0 ? offer(`${variablePurchase ? words.upTo + " " : ""}${rewardAmount(highestPurchase,"month")}`,words.purchase) : "";
-    scroll.innerHTML = renderHero(allowed && hasRewards) + `<div class="referral-main">
+    const withRewards = inviterHasRewards(campaign);
+    const pastProgress = closedHistory?.market === state.market && currentAccountId() ? closedHistory : null;
+    const progress = withRewards ? {campaign, tier:inviterRewardTier(), records:progressExamples[state.progressPreview]} : pastProgress;
+    const title = withRewards ? campaign.copy.title : t("nav");
+    const introduction = withRewards ? campaignRewardSummary(campaign) : campaignCopy.intro;
+    const introductionClass = withRewards ? "referral-reward-summary" : "referral-inviter-intro";
+    rulesLink.hidden = !withRewards;
+    scroll.innerHTML = renderHero(withRewards) + `<div class="referral-main">
       <section class="referral-card referral-intro referral-inviter"><h1 id="referral-heading">${safe(title)}</h1>
-        ${allowed && hasRewards ? `<ul class="referral-offers">${trialReward}${purchaseReward}</ul>` : ""}
-        ${allowed ? `<p class="referral-inviter-intro">${safe(content.intro)}</p><button type="button" id="referral-rules-link" class="referral-rules-link" data-referral-action="rules"><span>${safe(t("terms"))}</span><span aria-hidden="true">›</span></button>` : ""}
+        <p class="${introductionClass}">${safe(introduction)}</p>
       </section>
-      ${allowed || records.length ? `<section class="referral-card" id="referral-progress"><h2>${safe(t("progress"))}</h2>${records.length ? [...records].reverse().map(renderProgress).join("") : `<p>${safe(t("empty"))}</p>`}</section>` : ""}
+      ${progress ? `<section class="referral-card" id="referral-progress"><h2>${safe(t("progress"))}</h2>${progress.records.length ? progress.records.map(record=>renderProgress(record,progress.campaign,progress.tier)).join("") : `<p>${safe(t("empty"))}</p>`}</section>` : ""}
       </div>`;
-    footer.hidden = !allowed;
-    footer.innerHTML = allowed ? button("share",t("share")) +
-      `<p class="referral-status" id="referral-share-status" role="status" hidden></p><textarea id="referral-share-fallback" lang="${htmlLocale(marketLocale(state.market))}" aria-label="${safe(shareUi[state.locale].message)}" readonly hidden></textarea>` : "";
+    footer.hidden = false;
+    footer.innerHTML = button("share",t("share"));
   }
   function renderRules() {
+    rulesLink.hidden = true;
     const campaign = campaigns[state.market];
-    const content = copy(campaign);
-    const words = activityCopy[state.locale];
-    const dateFormat = new Intl.DateTimeFormat(htmlLocale(state.locale),{dateStyle:"medium",timeStyle:"short"});
+    const words = {...defaultRuleCopy,...campaign.copy.rules};
+    const dateFormat = new Intl.DateTimeFormat("en",{dateStyle:"medium",timeStyle:"short"});
     const dates = [[words.start,campaign.begin],[words.end,campaign.end]].filter(([,value])=>Number.isFinite(Date.parse(value)));
-    const purchasePlans = rewards.filter(plan=>campaign.purchaseRewards[plan]>0);
-    const hasTrial = campaign.trialDays > 0;
-    const hasPurchase = purchasePlans.length > 0;
-    scroll.innerHTML = `<div class="referral-main">
-      <section class="referral-card"><h1 id="referral-heading">${safe(t("terms"))}</h1><h2>${safe(words.who)}</h2>
-        <p>${safe(campaign.inviter === "member" ? words.member : words.registered)}</p><p class="referral-rule-note">${safe(content.detail)}</p></section>
-      ${hasTrial ? `<section class="referral-card"><h2>${safe(words.trial)}</h2><ul class="referral-rewards">${rewardRow(term("lesson",campaign.lessonDeadline),rewardAmount(campaign.trialDays,"day"),"is-reward")}</ul></section>` : ""}
-      ${hasPurchase ? `<section class="referral-card"><h2>${safe(words.purchase)}</h2><ul class="referral-rewards">${purchasePlans.map(plan=>rewardRow(words.plan(plan),rewardAmount(campaign.purchaseRewards[plan],"month"),"is-reward")).join("")}</ul>
-        <p class="referral-rule-note">${safe(term(campaign.purchaseMode === "first-eligible" ? "firstEligible" : "firstPaid"))}</p><p class="referral-rule-note">${safe(term("purchase",campaign.purchaseDeadline))} ${safe(words.confirm)}</p></section>` : ""}
-      ${hasTrial || hasPurchase ? `<section class="referral-card"><h2>${safe(words.tierTitle)}</h2><p>${safe(words.tier)}</p>${hasTrial && hasPurchase ? `<p class="referral-rule-note">${safe(words.both)}</p>` : ""}</section>` : ""}
-      <section class="referral-card"><h2>${safe(dates.length ? words.dates : words.valid)}</h2>
-        ${dates.length ? `<dl class="referral-rule-dates">
+    const hasRegistration = hasRegistrationReward(campaign);
+    const hasTrial = hasTrialReward(campaign);
+    const hasPurchase = hasPurchaseReward(campaign);
+    const rewardCount = [hasRegistration,hasTrial,hasPurchase].filter(Boolean).length;
+    const lessonDeadline = campaign.lessonDeadline > 0 ? words.lessonDeadline.replaceAll("{duration}",time(campaign.lessonDeadline,"day")) : "";
+    const purchaseDeadline = campaign.purchaseDeadline > 0 ? words.purchaseDeadline.replaceAll("{duration}",time(campaign.purchaseDeadline,"day")) : "";
+    scroll.innerHTML = `<article class="referral-rules-document">
+      <h1 id="referral-heading">${safe(words.title)}</h1>
+      <section><h2>${safe(words.who)}</h2><p>${safe(words.registered)}</p><p>${safe(words.friend)}</p><p>${safe(words.deviceLimit)}</p></section>
+      ${rewardCount ? `<section><h2>${safe(words.rewards)}</h2>
+        ${hasTrial || hasPurchase ? `<p>${safe(words.order)}</p>` : ""}
+        ${hasRegistration ? `<h3>${safe(words.registration)}</h3>
+          <p><strong data-rule-reward>${safe(rewardAmount(campaign.registrationDays,"day"))}</strong> · ${safe(words.signup)}</p>` : ""}
+        ${hasTrial ? `<h3>${safe(words.trial)}</h3>
+          <p><strong data-rule-reward>${safe(rewardAmount(campaign.trialDays,"day"))}</strong>${lessonDeadline ? ` · ${safe(lessonDeadline)}` : ""}</p>` : ""}
+        ${hasPurchase ? `<h3>${safe(words.purchase)}</h3>
+          <p>${safe(purchaseDeadline ? `${purchaseDeadline} ${words.confirm}` : words.confirm)}</p>
+          <ul>
+            <li>${safe(words.defaultAward)} · <strong data-rule-reward>${safe(rewardAmount(campaign.purchaseDefaultMonths,"month"))}</strong></li>
+            ${purchaseOverrides(campaign).map(([plan,amount])=>`<li>${safe(words.plan.replaceAll("{months}",plan))} · <strong data-rule-reward>${safe(rewardAmount(amount,"month"))}</strong></li>`).join("")}
+          </ul>` : ""}
+        ${rewardCount > 1 ? `<p>${safe(words.multiple)}</p>` : ""}
+      </section>
+      <section><h2>${safe(words.tierTitle)}</h2><p>${safe(words.tier)}</p></section>` : ""}
+      <section><h2>${safe(words.dates)}</h2>
+        ${dates.length ? `<dl>
           ${dates.map(([label,value])=>`<div><dt>${safe(label)}</dt><dd><time datetime="${safe(value)}">${safe(dateFormat.format(new Date(value)))}</time></dd></div>`).join("")}
-          <div><dt>${safe(words.valid)}</dt><dd>${safe(time(campaign.inviteDays,"day"))}</dd></div>
-        </dl>` : `<p>${safe(time(campaign.inviteDays,"day"))}</p>`}</section>
-      ${content.faq || hasTrial || hasPurchase ? `<section class="referral-card"><h2>${safe(activityInfo("faq"))}</h2><p>${safe(content.faq || activityInfo("answer"))}</p></section>` : ""}
-      </div>`;
+        </dl>` : ""}
+        <p>${safe(words.campaignNote)}</p></section>
+      ${words.faq?.trim() ? `<section><h2>${safe(words.faqTitle)}</h2><p>${safe(words.faq)}</p></section>` : ""}
+      </article>`;
     footer.hidden = true;
     footer.replaceChildren();
   }
-  function inviteIsAvailable() {
-    const campaign = campaigns[state.market];
-    if (!campaignIsActive(campaign) || recordsFor().length && state.visitor === "duplicate") return false;
-    if (state.inviteToken && state.inviteToken !== "dino-demo-" + state.market) return false;
-    const timestamp = state.inviteTimestamp;
-    const isExpired = timestamp && Date.now() - timestamp >= campaign.inviteDays * 864e5;
-    return state.visitor !== "expired" && !isExpired;
+  function invitationIsValid(market, token, issuedAt) {
+    if (!Object.hasOwn(campaigns, market) || market === "other" || token !== "dino-demo-" + market) return false;
+    return Number.isFinite(issuedAt) && issuedAt > 0 && issuedAt <= Date.now() && campaignIsInWindow(campaigns[market], issuedAt);
   }
   function renderLanding() {
-    const available = inviteIsAvailable();
-    const installed = state.install !== "missing";
-    const simulatedInstall = available && state.landingStage === "install";
-    landing.lang=htmlLocale(marketLocale(state.market));
-    const back=document.getElementById("referral-landing-back");
-    back.hidden=!simulatedInstall;
-    back.setAttribute("aria-label",receiver("back"));
-    const headline=receiver(available ? simulatedInstall ? "installTitle" : "landingTitle" : "invalidTitle");
-    const detail=receiver(available ? simulatedInstall ? "installDetail" : "landingDescription" : "invalidDescription");
-    landingScroll.innerHTML=`${available ? '<img class="referral-site-hero" src="assets/referral/referral-landing.webp" width="1180" height="590" alt="" />' : ""}
-      <article class="referral-site-article">
-        ${available&&!simulatedInstall ? `<span class="referral-site-tag">${safe(receiver("tag"))}</span>` : ""}
-        <h1 id="referral-landing-title">${safe(headline).replaceAll("Dino AI",'<span class="referral-landing-brand">Dino AI</span>')}</h1><p>${safe(detail)}</p>
-        ${available&&!simulatedInstall ? `<div class="referral-site-steps">
-          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0v4a2 2 0 0 1-2 2h-2v-6h4M3 12h4v6H5a2 2 0 0 1-2-2v-4"/></svg>${safe(receiver("listen"))}</div>
-          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>${safe(receiver("speak"))}</div>
-        </div>` : ""}
-      </article>`;
-    landingActions.innerHTML=button(available ? installed||simulatedInstall ? "accept" : "install" : "ordinary",available ? receiver(installed||simulatedInstall ? "open" : "download") : receiver("continue"),"referral-site-primary")+
-      (!simulatedInstall ? button("ordinaryLogin",receiver("login"),"referral-site-secondary") : "");
+    const recognized = invitationIsValid(state.inviteMarket, state.inviteToken, state.inviteTimestamp);
+    const sourceMarket = recognized ? state.inviteMarket : null;
+    const copy = key => receiver(key, sourceMarket);
+    const description = safe(copy("landingDescription")).replace("4–13",'<span class="referral-site-age">4–13</span>');
+    const classroom = document.querySelector("#screen-study-plan .sp2-class").cloneNode(true);
+    classroom.classList.add("referral-site-classroom");
+    classroom.setAttribute("aria-hidden","true");
+    classroom.querySelector(".sp2-cls-mic").textContent = copy("listenAndRepeat");
+    landing.lang = "en";
+    landingScroll.innerHTML = `<article class="referral-site-page">
+      <div class="referral-site-intro">
+        ${recognized ? `<p class="referral-site-invited">${safe(copy("invitationNotice"))}</p>` : ""}
+        <h1 id="referral-landing-title">${safe(copy("landingTitle"))}</h1>
+        <p class="referral-site-lede">${description}</p>
+      </div>
+      <section class="referral-site-stage" aria-label="${safe(copy("lessonPreview"))}">
+        ${classroom.outerHTML}
+      </section>
+    </article>`;
+    landingActions.innerHTML = button("get-started",copy("primary"),"referral-site-primary");
   }
   function buildSharePayload() {
-    const local=marketLocale(state.market);
-    const url=inviterLink();
-    const text=campaigns[state.market].copy[local]?.share || campaigns[state.market].copy.en.share;
-    return {title:receiver("previewTitle",local),text,url};
+    const campaign = campaigns[state.market];
+    const withRewards = inviterHasRewards(campaign);
+    const title = withRewards ? receiver("previewTitle",state.market) : recipientCopy.previewTitle;
+    const text = withRewards ? campaign.copy.share : campaignCopy.share;
+    return {title,text,url:inviterLink(withRewards)};
   }
   function render(keepPosition=false) {
     if (state.view === "invite") {
@@ -28351,94 +28333,29 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       landingScroll.scrollTop=keepPosition ? offset : 0;
       return;
     }
-    if (state.view === "rules" && !inviterIsEligible(campaigns[state.market])) state.view = "activity";
+    if (state.view === "rules" && !inviterHasRewards(campaigns[state.market])) state.view = "activity";
     const offset = scroll.scrollTop;
-    page.lang = htmlLocale(state.locale);
+    page.lang = "en";
     document.getElementById("referral-back").setAttribute("aria-label",t("back"));
     document.getElementById("referral-nav-title").textContent = t("nav");
     if (state.view === "activity") renderActivity();
     if (state.view === "rules") renderRules();
     scroll.scrollTop = keepPosition ? offset : 0;
   }
-  function paywallLocale() {
-    if (state.paywallReview) return state.locale;
-    const appLanguage = document.querySelector("#language-sheet .lang-option.is-selected")?.dataset.lang;
-    return ({Vietnamese:"vn",Thai:"th","Tiếng Việt":"vn","ไทย":"th"})[appLanguage] || "en";
-  }
-  function paywallExposureKey(campaign) {
-    const account = currentAccountId();
-    return account ? `dino-paywall-referral:${campaign.id}:${account}` : "";
-  }
-  function paywallExposure(key, mark) {
-    if (mark !== undefined) {
-      if (mark) paywallExposures.add(key);
-      else paywallExposures.delete(key);
-    }
-    try {
-      if (mark === true) localStorage.setItem(key,"1");
-      if (mark === false) localStorage.removeItem(key);
-      return paywallExposures.has(key) || localStorage.getItem(key) === "1";
-    } catch {
-      return paywallExposures.has(key);
-    }
-  }
-  function hidePaywallExit() {
-    if (exitLayer.hidden) return;
-    exitLayer.hidden = true;
-    exitLayer.replaceChildren();
-    paywall.inert = false;
-  }
   function resumePaywallExit() {
     const resume = paywallResume;
     paywallResume = null;
-    hidePaywallExit();
     resume?.();
     window.demoStatePanel?.render();
   }
-  function renderPaywallExit() {
-    const locale = paywallLocale();
-    const {title,body,open,dismiss} = exitCopy[locale];
-    exitLayer.lang = htmlLocale(locale);
-    exitLayer.innerHTML = `<section class="referral-exit-card" role="dialog" aria-modal="true" aria-labelledby="referral-exit-title" aria-describedby="referral-exit-body">
-      ${renderHero()}<div class="referral-exit-copy"><h2 id="referral-exit-title">${safe(title)}</h2>
-      <p id="referral-exit-body">${safe(body)}</p><button type="button" data-referral-exit="open">${safe(open)}</button>
-      <button type="button" data-referral-exit="dismiss">${safe(dismiss)}</button></div></section>`;
-    exitLayer.querySelector('[data-referral-exit="open"]').focus({preventScroll:true});
-  }
-  function maybeShowPaywallExit(resume) {
-    if (!exitLayer.hidden) return true;
-    if (!paywall.classList.contains("active") || isPaidMembership() || document.querySelector("#v155-checkout-overlay.show")) return false;
+  function maybeOpenPaywallReferral(resume) {
+    if (!paywall.classList.contains("active") || document.getElementById("wrap-portrait").style.display === "none" || document.querySelector("#v155-checkout-overlay.show")) return false;
     syncEntries();
-    const campaign = campaigns[state.market];
-    if (!inviterIsEligible(campaign)) return false;
-    const key = paywallExposureKey(campaign);
-    if (paywallExposure(key)) return false;
+    if (!inviterIsEligible(campaigns[state.market])) return false;
     paywallResume = resume;
-    paywall.inert = true;
-    exitLayer.hidden = false;
-    renderPaywallExit();
-    paywallExposure(key,true);
-    window.demoStatePanel?.render();
+    show("activity","paywall-exit");
     return true;
   }
-  exitLayer.addEventListener("click",event => {
-    const action = event.target.closest("[data-referral-exit]")?.dataset.referralExit;
-    if (action === "dismiss") resumePaywallExit();
-    if (action === "open") {
-      state.locale = paywallLocale();
-      hidePaywallExit();
-      show("activity","paywall-exit");
-    }
-  });
-  exitLayer.addEventListener("keydown",event => {
-    if (event.key === "Escape") { event.preventDefault(); resumePaywallExit(); }
-    if (event.key !== "Tab") return;
-    const [first,last] = exitLayer.querySelectorAll("button");
-    if ((event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
-      event.preventDefault();
-      (event.shiftKey ? last : first).focus();
-    }
-  });
   function show(view, source=state.source) {
     state.view = view;
     state.source = source;
@@ -28454,147 +28371,49 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     if (state.view === "rules") {
       show("activity");
       scroll.scrollTop = activityOffset;
-      document.getElementById("referral-rules-link")?.focus({preventScroll:true});
+      rulesLink.focus({preventScroll:true});
       return;
     }
+    state.progressPreview = "empty";
     if (state.source === "paywall-exit") { resumePaywallExit(); return; }
-    if (state.source === "report") {
-      enterPortrait();
-      showPortraitScreen("screen-lesson-report");
-      document.getElementById("lr-scroll").scrollTop = reportOffset;
-    } else {
-      enterLandscape();
-      showClassHome();
-      setHubTab("profile");
-    }
+    enterLandscape();
+    showClassHome();
+    setHubTab("profile");
     focusReturn?.focus({preventScroll:true});
     window.demoStatePanel?.render();
   }
-  function launchRegistration(withInvite, existing=false) {
-    const market = state.market;
-    state.pending = withInvite && inviteIsAvailable() ? {market} : null;
-    const knownAccount = ["existing","lead","duplicate"].includes(state.visitor);
-    startV220ConsultReview(market === "vn" ? "vn" : "other","success", existing || withInvite && knownAccount ? "login" : "signup");
-    if (existing || state.visitor === "existing") demoState.v155OnboardingStatus = "complete";
+  function launchRegistration() {
+    const recipientMarket = recipientMarketFixture || demoState.marketRoute;
     state.authReturn=true;
-    entryContext.lang=htmlLocale(marketLocale(market));
-    entryContext.hidden=false;
-    const contextText=document.getElementById("referral-entry-context-text");
-    contextText.textContent=state.pending ? receiver("carried") : "";
-    contextText.hidden=!state.pending;
-    document.getElementById("referral-entry-back").textContent=receiver("back");
+    startV220ConsultReview(recipientMarket,"success","signup");
   }
-  function flash(message) {
-    clearTimeout(feedbackTimeout);
-    feedback.textContent = message;
-    feedback.hidden = false;
-    feedbackTimeout = setTimeout(() => {feedback.hidden=true;}, 4200);
+  function finishEntry() {
+    if (!state.authReturn) return;
+    state.authReturn = false;
+    state.marketOverride = false;
+    syncEntries();
   }
-  function register(newRegistration) {
-    entryContext.hidden=true;
-    state.authReturn=false;
-    if (!state.pending) return;
-    const {market} = state.pending;
-    state.pending = null;
-    const campaign = campaigns[market];
-    const qualifies = newRegistration && ["new","advert"].includes(state.visitor) && campaignIsActive(campaign);
-    if (qualifies) {
-      const records = boundRecords[market] ||= [];
-      records.push({source:"REFERRAL", friend:records.length+1, boundAt:Date.now(), rules:{trialDays:campaign.trialDays,lessonDeadline:campaign.lessonDeadline,purchaseDeadline:campaign.purchaseDeadline,purchaseMode:campaign.purchaseMode,purchaseRewards:{...campaign.purchaseRewards}}, paid:false, order:"none",lessonReward:0,lessonExpired:false,orderReward:0});
-    }
-    flash(receiver(qualifies ? "linked" : "ineligible",marketLocale(market)));
-  }
-  function applyEvent(event) {
-    state.event = event;
-    if (event === "reset") {
-      delete boundRecords[state.market];
-      state.event = "none";
-      return;
-    }
-    const record = recordsFor().at(-1);
-    if (!record) return;
-    const tier = state.inviter === "max" || (state.inviter === "account" && profile.premiumUnlocked && profile.membershipTier === "max") ? "Max" : "Pro";
-    const elapsed = (Date.now() - record.boundAt) / 864e5;
-    if (event === "lesson" || event === "late-lesson") {
-      if (record.lessonReward || record.lessonExpired) return;
-      if (event === "late-lesson" || elapsed > record.rules.lessonDeadline) record.lessonExpired = true;
-      else {
-        record.lessonReward = record.rules.trialDays;
-        record.lessonTier = tier;
-        record.lessonAt = Date.now();
-      }
-    }
-    if (event === "waiting" && !record.orderReward) record.order = "checking";
-    if (event === "refunded") record.order = record.orderReward ? "refunded" : "ineligible";
-    if (/^(late-)?order-/.test(event) && !record.orderReward) {
-      const amount = record.rules.purchaseRewards[Number(event.split("-").at(-1))];
-      const eligible = !event.startsWith("late-") && elapsed <= record.rules.purchaseDeadline &&
-        amount && (!record.paid || record.rules.purchaseMode === "first-eligible");
-      record.paid = true;
-      record.order = eligible ? "added" : "ineligible";
-      if (eligible) {
-        record.orderReward = amount;
-        record.purchaseTier = tier;
-        record.purchaseAt = Date.now();
-      }
-    }
-  }
-  function isCurrentShareButton(shareButton) {
-    return shareButton.isConnected && page.classList.contains("active") &&
-      document.getElementById("wrap-portrait").style.display !== "none";
-  }
-  async function copyInvitation(text, shareButton) {
-    const status = document.getElementById("referral-share-status");
-    const field = document.getElementById("referral-share-fallback");
-    if (!status || !field) return;
-    const words = shareUi[state.locale];
-    let didCopy = false;
+  async function shareInvitation() {
+    const payload = buildSharePayload();
     try {
-      await navigator.clipboard.writeText(text);
-      didCopy = true;
+      if (typeof navigator.share === "function" && (!navigator.canShare || navigator.canShare(payload))) {
+        await navigator.share(payload);
+        return;
+      }
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(`${payload.text}\n${payload.url}`);
+      showPayToast("Invitation copied");
     } catch {
-      if (!isCurrentShareButton(shareButton)) return;
-      field.value = text; field.hidden = false; field.focus(); field.select();
-      try { didCopy = document.execCommand("copy"); } catch {}
+      showPayToast("Couldn't share the link. Try again.");
     }
-    if (!isCurrentShareButton(shareButton)) return;
-    if (didCopy) {
-      if (document.activeElement === field) shareButton.focus();
-      field.hidden = true;
-    }
-    status.hidden = false;
-    status.textContent = didCopy ? words.copied : words.failed;
-  }
-  async function shareInvitation(shareButton) {
-    if (!inviterIsEligible(campaigns[state.market])) return;
-    const payload=buildSharePayload();
-    if (navigator.share) {
-      try { await navigator.share({title:payload.title,text:payload.text,url:payload.url}); return; }
-      catch (error) { if (error.name === "AbortError") return; }
-    }
-    if (!isCurrentShareButton(shareButton)) return;
-    copyInvitation(payload.text+"\n"+payload.url,shareButton);
   }
   profileEntry.addEventListener("click",() => {
     syncEntries();
-    if (!inviterIsEligible(campaigns[state.market])) {
-      alert("Demo: opens invite friends flow.");
-      return;
-    }
     focusReturn = profileEntry;
     show("activity","profile");
-  });
-  profileHistory.addEventListener("click",() => {
-    syncEntries();
-    if (profileHistory.hidden) return;
-    focusReturn = profileHistory;
-    show("activity","profile");
-  });
-  reportEntry.addEventListener("click",() => {
-    if (reportEntry.hidden) return;
-    focusReturn = reportEntry;
-    reportOffset = document.getElementById("lr-scroll").scrollTop;
-    show("activity","report");
   });
   document.getElementById("referral-back").addEventListener("click", returnToSource);
   page.addEventListener("keydown",event => {
@@ -28602,21 +28421,9 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     event.preventDefault();
     returnToSource();
   });
-  document.getElementById("referral-landing-back").addEventListener("click",()=>{
-    if (state.landingStage==="install") { state.landingStage="landing"; show("invite"); }
-  });
-  document.getElementById("referral-entry-back").addEventListener("click",()=>{
-    if (!state.authReturn) return;
-    state.authReturn=false;
-    state.pending=null;
-    entryContext.hidden=true;
-    state.landingStage="landing";
-    show("invite");
-  });
   page.addEventListener("click",event => {
-    const control = event.target.closest("[data-referral-action]");
-    const action = control?.dataset.referralAction;
-    if (action === "share") shareInvitation(control);
+    const action = event.target.closest("[data-referral-action]")?.dataset.referralAction;
+    if (action === "share") shareInvitation();
     if (action === "rules") {
       activityOffset = scroll.scrollTop;
       show("rules");
@@ -28624,13 +28431,9 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   });
   landing.addEventListener("click",event => {
     const action=event.target.closest("[data-referral-action]")?.dataset.referralAction;
-    if (action === "install") { state.landingStage="install"; show("invite"); }
-    if (action === "accept") launchRegistration(true);
-    if (action === "ordinary") launchRegistration(false);
-    if (action === "ordinaryLogin") launchRegistration(false,true);
+    if (action === "get-started") launchRegistration();
   });
   function openPaywallReview() {
-    hidePaywallExit();
     paywallResume = null;
     state.paywallReview = true;
     const advisor = state.exitCase === "advisor" && state.market === "vn";
@@ -28644,95 +28447,128 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     cxStage = "";
     seedReviewProfile();
     window.PROFILE_EXTRAS?.setLogin("google");
-    paywallExposure(paywallExposureKey(campaigns[state.market]),state.exitCase === "repeat");
     if (state.exitCase === "guest") window.PROFILE_EXTRAS?.setLogin("guest");
     setMembershipReviewState(state.exitCase === "paid" ? "subscription" : "free");
     enterLandscape();
     showClassHome();
     setHubTab("profile");
-    openPaywall("screen-class","membership_entry");
+    if (state.reviewTemplate) {
+      window.V220_TRIAL_PAYWALL_A.setVariant(state.reviewTemplate);
+      window.PARENT_JOURNEY.openCheckoutReview();
+    } else {
+      window.PARENT_JOURNEY?.resetCheckoutReview();
+      openPaywall("screen-class","membership_entry");
+    }
+  }
+  function switchReviewPaywall(variant) {
+    if (!paywallContext()) return false;
+    state.reviewTemplate = variant;
+    openPaywallReview();
+    return true;
   }
   function paywallContext() {
-    if (!state.paywallReview && exitLayer.hidden) return null;
-    return {label:"转介绍 · 退出支付页",pageKey:"referral_paywall",isCore:true,
-      keys:["referralMarket","referralLocale","referralExit","v180Payment"],
-      note:"点击支付页左上角返回。预约或支付挽留实际出现时，不再展示转介绍。切换对照场景会重新开始演示。"};
+    if (!state.paywallReview || !paywall.classList.contains("active") || document.getElementById("wrap-portrait").style.display === "none") return null;
+    const template = state.reviewTemplate?.toUpperCase() || "基础";
+    return {label:"转介绍 · 支付页退出进入活动 · " + template,pageKey:"referral_paywall",isCore:true,
+      keys:["pjPaywall","referralExit","v180Payment"],
+      note:"点击左上角返回。顾问预约和支付挽留都未触发时，符合资格的账号直接进入邀请活动页。通过关键页面入口可回到基础支付页。"};
   }
-  const fields = {referralMarket:"market",referralLocale:"locale",referralVisitor:"visitor",referralInviter:"inviter",referralInstall:"install",referralEvent:"event",referralExit:"exitCase"};
-  function set(key,value) {
-    if (key === "referralEvent") applyEvent(value);
-    else if (fields[key]) state[fields[key]] = value;
-    if (key === "referralMarket") {
+  const fields = {referralMarket:"market",referralExit:"exitCase"};
+  function selectRewardExample(value) {
+    const isRegistration = value === "registration";
+    if (!isRegistration && !Object.hasOwn(rewardExamples,value)) return;
+    if (state.market === "vn" || state.market === "th") previousRewardMarket = state.market;
+    const market = isRegistration ? "kr" : state.market === "kr" ? previousRewardMarket : state.market;
+    if (market !== state.market) {
+      state.market = state.inviteMarket = market;
       state.marketOverride = true;
-      state.inviteToken = null;
-      state.inviteTimestamp = null;
-      state.landingStage="landing";
-      if (state.locale !== "en") state.locale = marketLocale(value);
+      demoState.marketRoute = market;
     }
-    if (key === "referralLocale") state.locale = value === "local" ? marketLocale(state.market) : "en";
+    if (isRegistration) return;
+    const {registrationEnabled,registrationDays,trialEnabled,purchaseEnabled,purchaseOverrides} = {...makeCampaign(market),...rewardExamples[value]};
+    Object.assign(campaigns[market],{registrationEnabled,registrationDays,trialEnabled,purchaseEnabled,purchaseOverrides,rewardExample:value});
+  }
+  function set(key,value) {
+    if (key === "referralProgressExample" && Object.hasOwn(progressExamples,value)) state.progressPreview = value;
+    else if (key === "referralRewardExample") selectRewardExample(value);
+    else if (fields[key]) state[fields[key]] = value;
+    if (key === "referralMarket") state.marketOverride = true;
     if (key === "referralExit" || (key === "referralMarket" && state.paywallReview && paywall.classList.contains("active"))) {
       openPaywallReview();
       return;
     }
-    if (key === "referralLocale" && !exitLayer.hidden) renderPaywallExit();
     syncEntries();
     if ((page.classList.contains("active") || landing.classList.contains("active")) && document.getElementById("wrap-portrait").style.display !== "none") {
-      render(true);
-      if (key === "referralEvent") document.getElementById("referral-progress")?.scrollIntoView({block:"nearest"});
+      render(key !== "referralRewardExample");
+      if (key === "referralProgressExample") {
+        const progress = document.getElementById("referral-progress");
+        if (progress) {
+          scroll.scrollTop += progress.getBoundingClientRect().top - scroll.getBoundingClientRect().top;
+          const heading = progress.querySelector("h2");
+          heading.tabIndex = -1;
+          heading.focus({preventScroll:true});
+        }
+      }
+      if (key === "referralRewardExample" || key === "referralProgressExample") window.demoStatePanel?.render();
     }
   }
   function jump(scope) {
     state.marketOverride = true;
     if (scope === "paywall") {
-      state.locale = query.get("referralLocale") === "en" ? "en" : marketLocale(state.market);
+      state.reviewTemplate = null;
       openPaywallReview();
     }
     if (scope === "profile") { seedReviewProfile(); enterLandscape(); showClassHome(); setHubTab("profile"); }
-    if (scope === "report") { seedReviewProfile(); themeReportOpen = false; showLessonReport(); requestAnimationFrame(()=>reportEntry.scrollIntoView({block:"end"})); }
-    if (scope === "activity") { seedReviewProfile(); show("activity","profile"); }
+    if (scope === "activity") {
+      seedReviewProfile();
+      show("activity","profile");
+    }
     if (scope === "rules") { seedReviewProfile(); activityOffset = 0; show("rules","profile"); }
-    if (scope === "invite") { state.landingStage="landing"; show("invite","profile"); }
+    if (scope === "invite") show("invite","profile");
     syncEntries();
   }
+  function readInvitation(params) {
+    state.inviteMarket = params.get("referralMarket");
+    state.inviteToken = params.get("invite");
+    state.inviteTimestamp = params.has("inviteAt") ? Number(params.get("inviteAt")) : null;
+  }
   function openLandingPreview() {
-    const marketsToPreview = [state.market, "vn", "th"];
-    const activeMarket = marketsToPreview.find(market => campaignIsActive(campaigns[market]));
-    if (activeMarket) state.market = activeMarket;
-    if (state.locale !== "en") state.locale = marketLocale(state.market);
-    state.visitor = "new";
-    state.install = "installed";
-    state.inviteToken = null;
-    state.inviteTimestamp = null;
+    const shareUrl = new URL(inviterLink(inviterHasRewards(campaigns[state.market])));
+    readInvitation(shareUrl.searchParams);
     jump("invite");
   }
   function context() {
-    const keys = ["referralMarket"];
-    if (["activity","rules"].includes(state.view)) keys.push("referralLocale");
-    if (state.view === "activity") keys.push("referralInviter","referralEvent");
-    if (state.view === "invite") keys.push("referralVisitor","referralInstall");
-    return {label:({activity:"转介绍 · 邀请与进度",rules:"转介绍 · 活动规则",invite:"转介绍 · 好友落地页"})[state.view],pageKey:"referral_" + (state.view === "rules" ? "activity" : state.view),isCore:true,keys,
-      note:state.view === "activity" ? "演示数据。请从「转介绍 · 好友落地页」完成新注册，再在这里模拟首课、支付或退款。已绑定邀请沿用绑定时的奖励规则。" : ""};
+    const keys = [];
+    const isActivity = state.view === "activity";
+    if (isActivity && inviterHasRewards(campaigns[state.market])) keys.push("referralProgressExample");
+    if (isActivity || state.view === "rules") keys.push("referralRewardExample");
+    const pageKey = state.view === "invite" ? "referral_invite" : "referral_activity";
+    return {label:({activity:"转介绍 · 邀请发起人活动页",rules:"转介绍 · 活动规则",invite:"转介绍 · 好友落地页"})[state.view],pageKey,isCore:true,keys,
+      statesFirst:isActivity};
   }
   window.DINO_REFERRAL = {
-    set,jump,openLandingPreview,register,context,paywallContext,maybeShowPaywallExit,syncEntries,leave:()=>{
-      state.pending=null;state.authReturn=false;entryContext.hidden=true;feedback.hidden=true;
+    set,jump,openLandingPreview,finishEntry,context,paywallContext,switchReviewPaywall,maybeOpenPaywallReferral,syncEntries,leave:()=>{
+      state.authReturn=false;
+      state.progressPreview="empty";
       activityOffset=0;
-      hidePaywallExit();paywallResume=null;state.paywallReview=false;
+      if (state.paywallReview && state.reviewTemplate) window.PARENT_JOURNEY?.resetCheckoutReview();
+      paywallResume=null;state.paywallReview=false;state.reviewTemplate=null;
     },
-    phoneCountry:()=>phoneCountries[state.pending?.market],
-    get:key=>key === "referralLocale" ? state.locale === "en" ? "en" : "local" : state[fields[key]],
-    snapshot:()=>({market:state.market,view:state.view,visitor:state.visitor,record:recordsFor().at(-1) || null,records:recordsFor()})
+    phoneCountries:()=>state.authReturn ? Object.values(phoneCountries) : null,
+    phoneCountry:()=>state.authReturn ? (demoState.marketRoute === "kr" ? LG_COUNTRIES.find(country=>country.code === "+82") : phoneCountries[demoState.marketRoute]) : undefined,
+    get(key) {
+      if (key === "pjPaywall") return state.reviewTemplate;
+      if (key === "referralProgressExample") return state.progressPreview;
+      if (key === "referralRewardExample") return campaigns[state.market].rewardExample || "both";
+      return state[fields[key]];
+    }
   };
   window.addEventListener("load",() => {
     syncEntries();
     const requestedScope = query.get("referral");
     const scope = ["config","share"].includes(requestedScope) ? "activity" : requestedScope;
-    if (scope === "invite") {
-      state.inviteToken = query.get("invite");
-      const timestamp = Number(query.get("inviteAt"));
-      state.inviteTimestamp = Number.isFinite(timestamp) && timestamp > 0 ? timestamp : null;
-    }
-    if (["profile","report","activity","rules","invite","paywall"].includes(scope)) setTimeout(()=>jump(scope),180);
+    if (scope === "invite") readInvitation(query);
+    if (["profile","activity","rules","invite","paywall"].includes(scope)) setTimeout(()=>jump(scope),180);
   },{once:true});
 })();
 </script>
