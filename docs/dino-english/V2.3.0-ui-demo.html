@@ -9038,8 +9038,6 @@
   .referral-rewards small { display:block; font-size:12px; color:#525e71; margin-top:3px; }
   .referral-badge { max-width:52%; padding:7px 9px; text-align:center; border-radius:14px; color:#584082; background:#eee6ff; white-space:normal; font-size:12px; font-weight:800; line-height:1.25; }
   .referral-badge.is-complete { color:#195c4d; background:#ddf7ee; }
-  .referral-ineligible { display:grid; justify-items:start; gap:6px; padding-top:2px; }
-  .referral-ineligible .referral-badge { max-width:100%; }
   .referral-foot { background:#f6f5ff; box-shadow:0 -4px 16px #4c44a219; padding:12px 16px max(16px,env(safe-area-inset-bottom)); display:grid; gap:8px; flex:none; }
   #device-portrait:has(#screen-dino-referral.active) > #portrait-toast {
     bottom:calc(72px + max(16px,env(safe-area-inset-bottom))); width:max-content;
@@ -28066,7 +28064,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     listenAndRepeat:"Listen and repeat",
     primary:"Get started with Dino AI"
   };
-  const labels = {nav:"Refer a Friend", back:"Back", share:"Share link", signup:"Sign-up", trial:"First trial lesson", buy:"Membership purchase", progress:"Your invitations", empty:"When a friend joins Dino AI through your link, you’ll see their progress here.", conditionPending:"Not completed", conditionCompleted:"Completed", ineligible:"Not eligible for rewards", duplicateDevice:"This device has already been used for a referral in this activity."};
+  const labels = {nav:"Refer a Friend", back:"Back", share:"Share link", signup:"Sign-up", trial:"First trial lesson", buy:"Membership purchase", progress:"Your invitations", empty:"Eligible invitations will appear here.", conditionPending:"Not completed", conditionCompleted:"Completed"};
   const t = key => labels[key];
   const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
   const campaignOverrides = {
@@ -28228,13 +28226,9 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const avatar = Object.hasOwn(referralAvatars,record.avatarKey)
       ? `<img class="referral-friend-avatar" src="${referralAvatars[record.avatarKey]}" alt="" width="34" height="34" />`
       : '<span class="referral-friend-avatar referral-friend-avatar--default" aria-hidden="true"></span>';
-    const details = record.ineligible ? `<div class="referral-ineligible">
-      <span class="referral-badge">${safe(t("ineligible"))}</span>
-      <p>${safe(t("duplicateDevice"))}</p>
-    </div>` : renderRewardRows(record, campaign, tier);
     return `<div class="referral-history">
       <div class="referral-history-head">${avatar}<h3>${safe(record.nickname)}</h3></div>
-      ${details}
+      ${renderRewardRows(record, campaign, tier)}
     </div>`;
   }
   function renderActivity() {
@@ -28243,6 +28237,10 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const withRewards = inviterHasRewards(campaign);
     const pastProgress = closedHistory?.market === state.market && currentAccountId() ? closedHistory : null;
     const progress = withRewards ? {campaign, tier:inviterRewardTier(), records:progressExamples[state.progressPreview]} : pastProgress;
+    const records = progress?.records.filter(record => !record.ineligible) ?? [];
+    const progressContent = records.length
+      ? records.map(record => renderProgress(record,progress.campaign,progress.tier)).join("")
+      : `<p>${safe(t("empty"))}</p>`;
     const title = withRewards ? campaignCopy.title : t("nav");
     const introduction = withRewards ? campaignRewardSummary(campaign) : campaignCopy.intro;
     const introductionClass = withRewards ? "referral-reward-summary" : "referral-inviter-intro";
@@ -28251,7 +28249,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       <section class="referral-card referral-intro referral-inviter"><h1 id="referral-heading">${safe(title)}</h1>
         <p class="${introductionClass}">${safe(introduction)}</p>
       </section>
-      ${progress ? `<section class="referral-card" id="referral-progress"><h2>${safe(t("progress"))}</h2>${progress.records.length ? progress.records.map(record=>renderProgress(record,progress.campaign,progress.tier)).join("") : `<p>${safe(t("empty"))}</p>`}</section>` : ""}
+      ${withRewards || records.length ? `<section class="referral-card" id="referral-progress"><h2>${safe(t("progress"))}</h2>${progressContent}</section>` : ""}
       </div>`;
     footer.hidden = false;
     footer.innerHTML = button("share",t("share"));
