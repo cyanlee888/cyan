@@ -20476,7 +20476,7 @@
     groups: [
       {key:"profileLogin",label:"账号登录方式（演示）",options:[["guest","游客"],["phone","手机号"],["google","Google"],["apple","Apple · 隐藏邮箱"],["appleEmpty","Apple · 无邮箱"],["kakao","Kakao"],["facebook","Facebook"],["line","Line"]],apply:v=>window.PROFILE_EXTRAS.setLogin(v)},
       {key:"referralExit",label:"主动退出 · 对照场景",options:[["fallback","直接进入邀请活动"],["advisor","顾问预约优先（越南、马来西亚）"],["winback","支付挽留优先"],["disabled","当前市场活动已关闭"],["guest","未登录"]],apply:v=>window.DINO_REFERRAL.set("referralExit",v)},
-      {key:"referralRewardExample",label:"奖励展示示例",options:[["both","首课＋购买 · 分档"],["fixed","首课＋购买 · 固定"],["trial","仅首课"],["purchase","仅购买"],["registration","仅注册 · 7 天"],["none","无奖励"]],apply:v=>window.DINO_REFERRAL.set("referralRewardExample",v)},
+      {key:"referralRewardExample",label:"奖励展示示例",options:[["both","首课＋购买 · 分档"],["fixed","首课＋购买 · 固定"],["trial","仅首课"],["purchase","仅购买"],["koreaTrial","韩国 · 注册＋首课 · 7 天"],["none","无奖励"]],apply:v=>window.DINO_REFERRAL.set("referralRewardExample",v)},
       {key:"referralProgressExample",label:"邀请进度示例",options:[["empty","暂无邀请"],["multiple","多个好友"]],apply:v=>window.DINO_REFERRAL.set("referralProgressExample",v)},
       {key:"lineAccount",label:"LINE 对应的 Dino 账号",options:[["new","新用户"],["existing","已有账号 · 资料完整"],["incomplete","已有账号 · 待补资料"]],apply:v=>window.LINE_LOGIN.set("lineAccount",v)},
       {key:"lineRelation",label:"进入授权时的好友关系",options:[["none","尚未添加"],["friend","已是好友"],["blocked","已屏蔽"]],apply:v=>window.LINE_LOGIN.set("lineRelation",v)},
@@ -28068,7 +28068,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   const t = key => labels[key];
   const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
   const campaignOverrides = {
-    kr:{registrationEnabled:true, registrationDays:7, trialEnabled:false, purchaseEnabled:false, rewardExample:"registration"}
+    kr:{trialDays:7, lessonDeadline:0, purchaseEnabled:false, rewardExample:"koreaTrial"}
   };
   const makeCampaign = market => ({
     enabled:market !== "other", begin:"", end:"",
@@ -28474,16 +28474,16 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   const fields = {referralMarket:"market",referralExit:"exitCase"};
   function selectRewardExample(value) {
-    const isRegistration = value === "registration";
-    if (!isRegistration && !Object.hasOwn(rewardExamples,value)) return;
+    const isKoreanTrial = value === "koreaTrial";
+    if (!isKoreanTrial && !Object.hasOwn(rewardExamples,value)) return;
     if (state.market !== "kr" && state.market !== "other") previousRewardMarket = state.market;
-    const market = isRegistration ? "kr" : state.market === "kr" ? previousRewardMarket : state.market;
+    const market = isKoreanTrial ? "kr" : state.market === "kr" ? previousRewardMarket : state.market;
     if (market !== state.market) {
       state.market = state.inviteMarket = market;
       state.marketOverride = true;
       demoState.marketRoute = market;
     }
-    if (isRegistration) return;
+    if (isKoreanTrial) return;
     const {registrationEnabled,registrationDays,trialEnabled,purchaseEnabled,purchaseOverrides} = {...makeCampaign(market),...rewardExamples[value]};
     Object.assign(campaigns[market],{registrationEnabled,registrationDays,trialEnabled,purchaseEnabled,purchaseOverrides,rewardExample:value});
   }
