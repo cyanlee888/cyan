@@ -8980,7 +8980,8 @@
   #referral-heading:focus { outline:none; }
   body:has(#wrap-portrait:not([style*="display: none"]) #screen-dino-referral.active) #dfb-fab { display:none !important; }
   .referral-nav { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; padding:6px 16px; align-items:center; gap:8px; min-height:56px; background:#eff7ff; flex:none; }
-  .referral-nav strong { font:700 17px/1.2 var(--display); text-align:center; overflow-wrap:anywhere; }
+  #referral-nav-title { font:700 17px/1.2 var(--display); text-align:center; overflow-wrap:anywhere; }
+  #referral-nav-title h1 { margin:0; font:inherit; }
   .referral-back { width:44px; height:44px; border:1px solid #dce5ff; border-radius:100%; background:linear-gradient(#fff,#eeefff); color:#223780; cursor:pointer; }
   .referral-back svg { width:20px; height:20px; vertical-align:middle; }
   #screen-dino-referral .referral-nav-rules {
@@ -9004,7 +9005,6 @@
   .referral-inviter .referral-inviter-intro { margin-top:12px; }
   .referral-scroll:has(> .referral-rules-document) { background:#fff; }
   .referral-rules-document { padding:20px 20px 28px; color:#253044; font:400 14px/1.55 var(--font); overflow-wrap:anywhere; }
-  .referral-rules-document h1 { margin:0 0 18px; font:800 23px/1.25 var(--font); }
   .referral-rules-document h2 { margin:0 0 7px; font:800 16px/1.35 var(--font); }
   .referral-rules-document h3 { margin:14px 0 4px; font:700 14px/1.4 var(--font); }
   .referral-rules-document p,.referral-rules-document dl { margin:0 0 7px; }
@@ -9796,7 +9796,7 @@
           <button class="referral-back" type="button" id="referral-back" aria-label="Back">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m14 5-7 7 7 7"/></svg>
           </button>
-          <strong id="referral-nav-title">Refer a Friend</strong>
+          <div id="referral-nav-title">Refer a Friend</div>
           <button class="referral-nav-rules" type="button" id="referral-rules-link" data-referral-action="rules" aria-label="Activity rules" hidden>Rules</button>
         </header>
         <div class="referral-scroll" id="referral-scroll"></div>
@@ -27994,6 +27994,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 (() => {
   const page = document.getElementById("screen-dino-referral");
   const scroll = document.getElementById("referral-scroll");
+  const navTitle = document.getElementById("referral-nav-title");
   const footer = document.getElementById("referral-foot");
   const rulesLink = document.getElementById("referral-rules-link");
   const landing = document.getElementById("screen-referral-landing");
@@ -28237,6 +28238,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     </div>`;
   }
   function renderActivity() {
+    navTitle.textContent = t("nav");
     const campaign = campaigns[state.market];
     const withRewards = inviterHasRewards(campaign);
     const pastProgress = closedHistory?.market === state.market && currentAccountId() ? closedHistory : null;
@@ -28267,7 +28269,6 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const lessonDeadline = campaign.lessonDeadline > 0 ? words.lessonDeadline.replaceAll("{duration}",time(campaign.lessonDeadline,"day")) : "";
     const purchaseDeadline = campaign.purchaseDeadline > 0 ? words.purchaseDeadline.replaceAll("{duration}",time(campaign.purchaseDeadline,"day")) : "";
     scroll.innerHTML = `<article class="referral-rules-document">
-      <h1 id="referral-heading">${safe(words.title)}</h1>
       <section><h2>${safe(words.who)}</h2><p>${safe(words.registered)}</p><p>${safe(words.friend)}</p><p>${safe(words.deviceLimit)}</p></section>
       ${rewardCount ? `<section><h2>${safe(words.rewards)}</h2>
         ${hasTrial || hasPurchase ? `<p>${safe(words.order)}</p>` : ""}
@@ -28291,6 +28292,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
         <p>${safe(words.campaignNote)}</p></section>
       ${words.faq?.trim() ? `<section><h2>${safe(words.faqTitle)}</h2><p>${safe(words.faq)}</p></section>` : ""}
       </article>`;
+    navTitle.innerHTML = `<h1 id="referral-heading">${safe(words.title)}</h1>`;
     footer.hidden = true;
     footer.replaceChildren();
   }
@@ -28338,7 +28340,6 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const offset = scroll.scrollTop;
     page.lang = "en";
     document.getElementById("referral-back").setAttribute("aria-label",t("back"));
-    document.getElementById("referral-nav-title").textContent = t("nav");
     if (state.view === "activity") renderActivity();
     if (state.view === "rules") renderRules();
     scroll.scrollTop = keepPosition ? offset : 0;
