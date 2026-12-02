@@ -28082,6 +28082,8 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     ? {market:activeMarket, campaign:makeCampaign(activeMarket), tier:"Pro", records:progressExamples.multiple}
     : null;
   const invitationLinks = new Map();
+  const paywallReferralCooldownMs = 24 * 60 * 60 * 1000;
+  const paywallReferralShownAt = new Map();
   const state = {
     market:activeMarket, source:"profile", view:"activity",
     marketOverride:query.has("referralMarket") || query.has("referral"),
@@ -28107,8 +28109,8 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     if (state.paywallReview && state.exitCase === "disabled" && campaign === campaigns[state.market]) return false;
     return campaign.enabled && campaignIsInWindow(campaign, Date.now());
   }
-  function inviterIsEligible(campaign) {
-    return Boolean(currentAccountId()) && campaignIsActive(campaign);
+  function inviterIsEligible(campaign, accountId = currentAccountId()) {
+    return Boolean(accountId) && campaignIsActive(campaign);
   }
   function hasRegistrationReward(rules) {
     return rules.registrationEnabled && rules.registrationDays > 0;
@@ -28347,12 +28349,27 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     resume?.();
     window.demoStatePanel?.render();
   }
+  function lastPaywallReferralShownAt(key) {
+    const memoryTime = paywallReferralShownAt.get(key) ?? -Infinity;
+    try {
+      const value = localStorage.getItem(key);
+      const storedTime = value === null ? NaN : Number(value);
+      if (Number.isFinite(storedTime)) return Math.max(memoryTime, storedTime);
+    } catch {}
+    return memoryTime;
+  }
   function maybeOpenPaywallReferral(resume) {
     if (!paywall.classList.contains("active") || document.getElementById("wrap-portrait").style.display === "none" || document.querySelector("#v155-checkout-overlay.show")) return false;
     syncEntries();
-    if (!inviterIsEligible(campaigns[state.market])) return false;
+    const accountId = currentAccountId();
+    if (!inviterIsEligible(campaigns[state.market],accountId)) return false;
+    const key = `dino-v230-paywall-referral:${accountId}`;
+    if (Date.now() - lastPaywallReferralShownAt(key) < paywallReferralCooldownMs) return false;
     paywallResume = resume;
     show("activity","paywall-exit");
+    const shownAt = Date.now();
+    paywallReferralShownAt.set(key,shownAt);
+    try { localStorage.setItem(key,String(shownAt)); } catch {}
     return true;
   }
   function show(view, source=state.source) {
@@ -28470,7 +28487,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const template = state.reviewTemplate?.toUpperCase() || "基础";
     return {label:"转介绍 · 支付页退出进入活动 · " + template,pageKey:"referral_paywall",isCore:true,
       keys:["pjPaywall","referralExit","v180Payment"],
-      note:"点击左上角返回。顾问预约和支付挽留都未触发时，符合资格的账号直接进入邀请活动页。通过关键页面入口可回到基础支付页。"};
+      note:"点击左上角返回。顾问预约、支付挽留优先。符合活动资格的同一账号在基础页和 A、C 共用 24 小时展示记录。通过关键页面入口可回到基础支付页。"};
   }
   const fields = {referralMarket:"market",referralExit:"exitCase"};
   function selectRewardExample(value) {
