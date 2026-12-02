@@ -28012,13 +28012,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   const recipientMarketFixture = Object.hasOwn(markets, recipientMarketParam) ? recipientMarketParam : null;
   const campaignCopy = {
     title:"Invite friends, earn Dino AI membership",
-    rewardSummaries:{
-      registration:"Earn {duration} for each friend who signs up through your link.",
-      trial:"Earn {duration} for each friend who signs up through your link and finishes their first trial lesson.",
-      purchase:"Earn {duration} for each friend who signs up through your link and buys a membership.",
-      trialOrPurchase:"Earn {duration} for each friend who signs up through your link and either finishes their first trial lesson or buys a membership."
-    },
-    extraRewardTime:"extra Dino AI membership time",
+    rewardSummary:"Earn 14+ days for each friend who signs up through your link and either finishes their first trial lesson or buys a membership.",
     intro:"Share your link to invite a friend to learn with Dino AI.",
     share:"Come learn English with Dino AI! Use my invitation to get started."
   };
@@ -28039,8 +28033,9 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     faqTitle:"Questions and answers"
   };
   const rewardExamples = {
-    both:{}, fixed:{purchaseOverrides:{}}, trial:{purchaseEnabled:false},
-    purchase:{trialEnabled:false},
+    both:{}, fixed:{purchaseOverrides:{}},
+    trial:{purchaseEnabled:false,rewardSummary:"Earn 14 days for each friend who signs up through your link and finishes their first trial lesson."},
+    purchase:{trialEnabled:false,rewardSummary:"Earn 1+ months for each friend who signs up through your link and buys a membership."},
     none:{trialEnabled:false,purchaseEnabled:false}
   };
   const progressExamples = {
@@ -28069,14 +28064,17 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   const t = key => labels[key];
   const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
   const campaignOverrides = {
-    kr:{trialDays:7, lessonDeadline:0, purchaseEnabled:false, rewardExample:"koreaTrial"}
+    kr:{trialDays:7, lessonDeadline:0, purchaseEnabled:false, rewardExample:"koreaTrial", copy:{
+      rewardSummary:"Earn 7 days for each friend who signs up through your link and finishes their first trial lesson."
+    }}
   };
   const makeCampaign = market => ({
     enabled:market !== "other", begin:"", end:"",
     registrationEnabled:false, registrationDays:0,
     trialEnabled:true, trialDays:14, lessonDeadline:30,
     purchaseEnabled:true, purchaseDeadline:60, purchaseDefaultMonths:1, purchaseOverrides:{3:1,6:2,12:3},
-    copy:campaignCopy, ...campaignOverrides[market]
+    ...campaignOverrides[market],
+    copy:{...campaignCopy,...campaignOverrides[market]?.copy}
   });
   const campaigns = Object.fromEntries(Object.keys(markets).map(m => [m, makeCampaign(m)]));
   const closedHistory = query.get("referralHistory") === "closed" && activeMarket !== "other"
@@ -28143,36 +28141,6 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   function rewardAmount(amount, unit) {
     return "+" + time(amount, unit);
-  }
-  function campaignRewardSummary(campaign) {
-    const hasRegistration = hasRegistrationReward(campaign);
-    const hasTrial = hasTrialReward(campaign);
-    const hasPurchase = hasPurchaseReward(campaign);
-    const durations = [];
-    const addDays = amount => durations.push({amount, unit:"day", minDays:amount, maxDays:amount});
-    const addMonths = amount => durations.push({amount, unit:"month", minDays:amount * 28, maxDays:amount * 31});
-    if (hasRegistration) addDays(campaign.registrationDays);
-    if (hasTrial) addDays(campaign.trialDays);
-    if (hasPurchase) {
-      addMonths(campaign.purchaseDefaultMonths);
-      purchaseOverrides(campaign).forEach(([,amount]) => addMonths(amount));
-    }
-    // Calendar months have a variable length. Compare mixed units only when the ordering is certain.
-    const minimum = durations.find(reward => durations.every(other => reward.unit === other.unit
-      ? reward.amount <= other.amount
-      : reward.maxDays <= other.minDays));
-    let duration = campaign.copy.extraRewardTime?.trim() || campaignCopy.extraRewardTime;
-    if (minimum) {
-      const {amount, unit} = minimum;
-      const hasDifferentRewards = durations.some(reward => reward.amount !== amount || reward.unit !== unit);
-      duration = hasDifferentRewards ? `${amount}+ ${unit}s` : time(amount, unit);
-    }
-    let key = "purchase";
-    if (hasTrial) key = hasPurchase ? "trialOrPurchase" : "trial";
-    if (hasRegistration) key = "registration";
-    const configured = campaign.copy.rewardSummaries?.[key];
-    const template = configured?.includes("{duration}") ? configured : campaignCopy.rewardSummaries[key];
-    return template.replaceAll("{duration}", duration);
   }
   function inviterLink(withRewards) {
     const url = new URL(location.href);
@@ -28244,7 +28212,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const pastProgress = closedHistory?.market === state.market && currentAccountId() ? closedHistory : null;
     const progress = withRewards ? {campaign, tier:inviterRewardTier(), records:progressExamples[state.progressPreview]} : pastProgress;
     const title = withRewards ? campaign.copy.title : t("nav");
-    const introduction = withRewards ? campaignRewardSummary(campaign) : campaignCopy.intro;
+    const introduction = withRewards ? campaign.copy.rewardSummary : campaignCopy.intro;
     const introductionClass = withRewards ? "referral-reward-summary" : "referral-inviter-intro";
     rulesLink.hidden = !withRewards;
     scroll.innerHTML = renderHero(withRewards) + `<div class="referral-main">
@@ -28502,8 +28470,12 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       demoState.marketRoute = market;
     }
     if (isKoreanTrial) return;
-    const {registrationEnabled,registrationDays,trialEnabled,purchaseEnabled,purchaseOverrides} = {...makeCampaign(market),...rewardExamples[value]};
-    Object.assign(campaigns[market],{registrationEnabled,registrationDays,trialEnabled,purchaseEnabled,purchaseOverrides,rewardExample:value});
+    const baseline = makeCampaign(market);
+    const example = rewardExamples[value];
+    const {registrationEnabled,registrationDays,trialEnabled,purchaseEnabled,purchaseOverrides} = {...baseline,...example};
+    const campaign = campaigns[market];
+    Object.assign(campaign,{registrationEnabled,registrationDays,trialEnabled,purchaseEnabled,purchaseOverrides,rewardExample:value});
+    campaign.copy.rewardSummary = example.rewardSummary ?? baseline.copy.rewardSummary;
   }
   function set(key,value) {
     if (key === "referralProgressExample" && Object.hasOwn(progressExamples,value)) state.progressPreview = value;
