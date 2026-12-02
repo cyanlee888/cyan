@@ -28995,6 +28995,9 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   const status=document.getElementById("lr-share-png-status");
   let resetStatus;
   const font="Nunito Sans, system-ui, sans-serif";
+  function reportIsActive() {
+    return screen.classList.contains("active") && document.getElementById("wrap-portrait").style.display !== "none";
+  }
   function wrap(ctx,text,maxWidth) {
     const rows=[];
     let current="";
@@ -29055,24 +29058,37 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     status.hidden=false;
     resetStatus=setTimeout(()=>{status.hidden=true;},3500);
   }
-  button.addEventListener("click",()=>{
-    if (!screen.classList.contains("active")) return;
-    const canvas=buildReportImage();
-    if (!canvas) {showStatus("Couldn’t prepare the report image.");return;}
-    canvas.toBlob(async blob=>{
-      if (!blob) {showStatus("Couldn’t prepare the report image.");return;}
-      const file=new File([blob],"Dino-AI-Lesson-Report.png",{type:"image/png"});
-      if (navigator.canShare?.({files:[file]})) {
-        try {await navigator.share({files:[file]});return;}
-        catch (error) {if (error.name==="AbortError") return;}
+  function buildReportFile() {
+    const prefix = "data:image/png;base64,";
+    const png = buildReportImage()?.toDataURL("image/png");
+    if (!png?.startsWith(prefix)) return null;
+    const data = Uint8Array.from(atob(png.slice(prefix.length)), char=>char.charCodeAt(0));
+    return new File([data],"Dino-AI-Lesson-Report.png",{type:"image/png"});
+  }
+  function downloadReport(file) {
+    const objectUrl = URL.createObjectURL(file);
+    const link=Object.assign(document.createElement("a"),{href:objectUrl,download:file.name});
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);
+  }
+  button.addEventListener("click",async ()=>{
+    if (!reportIsActive()) return;
+    const file = buildReportFile();
+    if (!file) {showStatus("Couldn’t prepare the report image.");return;}
+    const payload = {files:[file]};
+    try {
+      if (navigator.share && navigator.canShare?.(payload)) {
+        await navigator.share(payload);
+        return;
       }
-      const link=Object.assign(document.createElement("a"),{href:URL.createObjectURL(blob),download:file.name});
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
-      showStatus("Report PNG saved.");
-    },"image/png");
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+    }
+    if (!reportIsActive()) return;
+    downloadReport(file);
+    showStatus("Report PNG download requested.");
   });
 })();
 </script>
