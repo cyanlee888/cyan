@@ -20475,7 +20475,7 @@
     },
     groups: [
       {key:"profileLogin",label:"账号登录方式（演示）",options:[["guest","游客"],["phone","手机号"],["google","Google"],["apple","Apple · 隐藏邮箱"],["appleEmpty","Apple · 无邮箱"],["kakao","Kakao"],["facebook","Facebook"],["line","Line"]],apply:v=>window.PROFILE_EXTRAS.setLogin(v)},
-      {key:"referralExit",label:"主动退出 · 对照场景",options:[["fallback","直接进入邀请活动"],["advisor","顾问预约优先（越南）"],["winback","支付挽留优先"],["disabled","当前市场活动已关闭"],["guest","未登录"]],apply:v=>window.DINO_REFERRAL.set("referralExit",v)},
+      {key:"referralExit",label:"主动退出 · 对照场景",options:[["fallback","直接进入邀请活动"],["advisor","顾问预约优先（越南、马来西亚）"],["winback","支付挽留优先"],["disabled","当前市场活动已关闭"],["guest","未登录"]],apply:v=>window.DINO_REFERRAL.set("referralExit",v)},
       {key:"referralRewardExample",label:"奖励展示示例",options:[["both","首课＋购买 · 分档"],["fixed","首课＋购买 · 固定"],["trial","仅首课"],["purchase","仅购买"],["registration","仅注册 · 7 天"],["none","无奖励"]],apply:v=>window.DINO_REFERRAL.set("referralRewardExample",v)},
       {key:"referralProgressExample",label:"邀请进度示例",options:[["empty","暂无邀请"],["multiple","多个好友"]],apply:v=>window.DINO_REFERRAL.set("referralProgressExample",v)},
       {key:"lineAccount",label:"LINE 对应的 Dino 账号",options:[["new","新用户"],["existing","已有账号 · 资料完整"],["incomplete","已有账号 · 待补资料"]],apply:v=>window.LINE_LOGIN.set("lineAccount",v)},
@@ -28003,8 +28003,8 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   const profileRewardTag = document.getElementById("profile-invite-reward");
   const paywall = document.getElementById("screen-paywall-pt");
   const query = new URLSearchParams(location.search);
-  const markets = {vn:"Vietnam", th:"Thailand", kr:"South Korea", other:"Other"};
-  const phoneCountries = {vn:{code:"+84",flag:"🇻🇳",name:"Vietnam"},th:{code:"+66",flag:"🇹🇭",name:"Thailand"}};
+  const markets = {vn:"Vietnam", th:"Thailand", my:"Malaysia", kr:"South Korea", other:"Other"};
+  const phoneCountries = {vn:{code:"+84",flag:"🇻🇳",name:"Vietnam"},th:{code:"+66",flag:"🇹🇭",name:"Thailand"},my:{code:"+60",flag:"🇲🇾",name:"Malaysia"}};
   const marketParam = query.get("referralMarket");
   const activeMarket = Object.hasOwn(markets, marketParam) ? marketParam : "vn";
   const recipientMarketParam = query.get("referralRecipientMarket");
@@ -28045,11 +28045,11 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   const progressExamples = {
     empty:[],
     multiple:[
-      {friend:5,ineligible:true},
-      {friend:4},
-      {friend:3,nickname:"Milo",completedTrial:true},
-      {friend:2,nickname:"Luna",purchasePlan:6},
-      {friend:1,nickname:"Sunny",avatarKey:"learner",completedTrial:true,purchasePlan:12}
+      {nickname:"Nova",ineligible:true},
+      {nickname:"Pip"},
+      {nickname:"Milo",completedTrial:true},
+      {nickname:"Luna",purchasePlan:6},
+      {nickname:"Sunny",avatarKey:"learner",completedTrial:true,purchasePlan:12}
     ]
   };
   const referralAvatars = {learner:"assets/profile/avatar.png"};
@@ -28092,7 +28092,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   let focusReturn = null;
   let activityOffset = 0;
   let paywallResume = null;
-  let previousRewardMarket = activeMarket === "th" ? "th" : "vn";
+  let previousRewardMarket = activeMarket === "kr" || activeMarket === "other" ? "vn" : activeMarket;
   const currentAccountId = () => window.PROFILE_EXTRAS?.getAccountId();
 
   function receiver(key, sourceMarket) {
@@ -28222,7 +28222,6 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     return `<ul class="referral-rewards">${rows.join("")}</ul>`;
   }
   function renderProgress(record, campaign, tier) {
-    const name = record.nickname || `Friend ${record.friend}`;
     const avatar = Object.hasOwn(referralAvatars,record.avatarKey)
       ? `<img class="referral-friend-avatar" src="${referralAvatars[record.avatarKey]}" alt="" width="34" height="34" />`
       : '<span class="referral-friend-avatar referral-friend-avatar--default" aria-hidden="true"></span>';
@@ -28231,7 +28230,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       <p>${safe(t("duplicateDevice"))}</p>
     </div>` : renderRewardRows(record, campaign, tier);
     return `<div class="referral-history">
-      <div class="referral-history-head">${avatar}<h3>${safe(name)}</h3></div>
+      <div class="referral-history-head">${avatar}<h3>${safe(record.nickname)}</h3></div>
       ${details}
     </div>`;
   }
@@ -28436,7 +28435,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function openPaywallReview() {
     paywallResume = null;
     state.paywallReview = true;
-    const advisor = state.exitCase === "advisor" && state.market === "vn";
+    const advisor = state.exitCase === "advisor" && CONSULT_MARKETS.includes(state.market);
     demoState.marketRoute = state.market;
     demoState.v170PaywallExitRoute = advisor ? "consult" : "winback";
     demoState.vnConsultState = advisor ? VN_CONSULT_STATE.UNSEEN : VN_CONSULT_STATE.STOPPED;
@@ -28477,7 +28476,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function selectRewardExample(value) {
     const isRegistration = value === "registration";
     if (!isRegistration && !Object.hasOwn(rewardExamples,value)) return;
-    if (state.market === "vn" || state.market === "th") previousRewardMarket = state.market;
+    if (state.market !== "kr" && state.market !== "other") previousRewardMarket = state.market;
     const market = isRegistration ? "kr" : state.market === "kr" ? previousRewardMarket : state.market;
     if (market !== state.market) {
       state.market = state.inviteMarket = market;
