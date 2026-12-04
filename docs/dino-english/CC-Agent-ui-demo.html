@@ -29345,7 +29345,10 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 .cc-chat .cc-history-toggle{grid-auto-flow:column;gap:5px;padding:0 10px;font-size:12px}
 .cc-history-toggle svg{width:16px;height:16px}
 .cc-chat :is(.cc-history-toggle[aria-expanded="true"],.cc-mute-toggle[aria-pressed="true"]){background:#eef0ff;color:#252952}
-.cc-chat .cc-mute-toggle{padding:0}
+.cc-chat .cc-mute-toggle{
+  position:absolute;z-index:2;right:0;bottom:0;padding:0;
+  background:#252952;border-color:#e3e3ffb3;box-shadow:0 3px 12px #0d123d73
+}
 .cc-mute-toggle:not([aria-pressed="true"]) .cc-sound-off,
 .cc-mute-toggle[aria-pressed="true"] .cc-sound-on{display:none}
 .cc-voice-stage{flex:none;display:grid;justify-items:center;padding:8px 16px 12px}
@@ -29382,7 +29385,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   transform-origin:50% 74%;animation:cc-avatar-consider 2.7s cubic-bezier(.4,0,.2,1) infinite
 }
 .cc-thinking-dots{
-  display:none;position:absolute;inset-inline-end:-9px;bottom:8%;z-index:1;align-items:center;gap:5px;
+  display:none;position:absolute;inset-inline-end:-9px;top:7%;z-index:1;align-items:center;gap:5px;
   padding:8px 9px;border:1px solid #c1c4fc9c;border-radius:999px;background:#29265f;
   box-shadow:0 4px 14px #12143766;color:#e9e7ff;pointer-events:none
 }
@@ -29555,13 +29558,6 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     </button>
     <div class="cc-chat-identity"><h1 id="cc-title">Teacher Max</h1><p id="cc-advisor-subtitle">AI course advisor</p></div>
     <div class="cc-chat-actions">
-      <button type="button" class="cc-mute-toggle" data-cc-mute aria-label="Mute Max" aria-pressed="false" title="Mute Max">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M11 5 6 9H3v6h3l5 4Z"/>
-          <path class="cc-sound-on" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
-          <path class="cc-sound-off" d="m16 9 5 6m0-6-5 6"/>
-        </svg>
-      </button>
       <button type="button" class="cc-history-toggle" data-cc-transcript-toggle aria-label="History" aria-controls="cc-transcript" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9"/></svg><span class="cc-history-label">History</span>
       </button>
@@ -29577,6 +29573,13 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     <div class="cc-voice-avatar">
       <div class="cc-voice-portrait"><img class="cc-portrait" alt=""></div>
       <span class="cc-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <button type="button" class="cc-mute-toggle" data-cc-mute aria-label="Mute Max" aria-pressed="false" title="Mute Max">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4Z"/>
+          <path class="cc-sound-on" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+          <path class="cc-sound-off" d="m16 9 5 6m0-6-5 6"/>
+        </svg>
+      </button>
     </div>
   </div>
   <div class="cc-thread" id="cc-transcript" role="log" aria-label="Conversation" aria-live="polite"></div>
@@ -30866,7 +30869,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     invitation();
   }
   function canInvite(){
-    return demoState.marketRoute==='other'&&!state.invited&&!history.state?.ccInviteShown&&!profile.premiumUnlocked;
+    return !state.invited&&!history.state?.ccInviteShown&&!profile.premiumUnlocked;
   }
   function queueInvitation(){
     if(!canInvite())return false;
