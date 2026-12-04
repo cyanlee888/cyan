@@ -194,7 +194,11 @@
     }
 
     reducedMotion.addEventListener('change', stop);
-    return {prepare, play, stop};
+    return {prepare, play, stop, destroy() {
+      stop();
+      reducedMotion.removeEventListener('change', stop);
+      canvas.remove();
+    }};
   }
 
   function mountAdvisorPortrait(stage, portrait) {
@@ -205,7 +209,14 @@
     return {...motion, prepare() {
       if (!poster.src) poster.src = 'assets/cc-advisor/max-advisor-rest.webp';
       return motion.prepare();
+    }, destroy() {
+      poster.onload = null;
+      motion.destroy();
     }};
+  }
+
+  function mountInvitePortrait(stage) {
+    return mountTeacherMotion(stage, {className:'cc-invite-motion', asset:'max-class-speech.webp', width:288, height:340});
   }
 
   function containedTeacherBounds(image, bottomAligned = false) {
@@ -455,5 +466,5 @@
     sync();
   }
 
-  window.CCVariantB = {start, previewIntro, mountClassCue, mountAdvisorPortrait};
+  window.CCVariantB = {start, previewIntro, mountClassCue, mountAdvisorPortrait, mountInvitePortrait};
 })();

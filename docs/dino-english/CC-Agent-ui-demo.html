@@ -18013,6 +18013,7 @@ const ccPreviewStorage = {
     }
 
     function openPaywall(returnScreen, triggerSource) {
+      window.ccAdvisor?.setPaymentHelp(null);
       delete document.getElementById("screen-paywall-pt").dataset.ccResumeCycle;
       paywallReturnScreen = returnScreen || activeLandScreen() || "screen-class";
       paywallTrigger = triggerSource || "course";
@@ -18433,11 +18434,7 @@ const ccPreviewStorage = {
         && cxStage === "v170_post_trial_paywall" && paywallTrigger === "study_plan";
     }
     function startV170HomeGuide() {
-      const maxGuide = usesMaxPostTrialGuide();
-      if (maxGuide) {
-        profile.v180PlanRevealSeen = true;
-        $("#v180-plan-reveal")?.classList.remove("show");
-      }
+      const options = window.ccAdvisor?.prepareHomeGuide();
       if (profile.homeGuideShown) {
         cxStage = "home";
         showDinoHome();
@@ -18445,7 +18442,6 @@ const ccPreviewStorage = {
       }
       cxStage = "home_guide";
       if (window.v160StartHomeGuide) {
-        const options = maxGuide ? window.ccAdvisor?.postTrialGuideOptions() : undefined;
         if (!options) profile.homeGuideShown = true;
         window.v160StartHomeGuide(0, options);
         return true;
@@ -21387,9 +21383,10 @@ const ccPreviewStorage = {
     // fromDot 仅用于评审时直达指定模块介绍。
     var COACH_DOT_START = [0, 1, 2, 3];
     window.cxStartCoach = function(fromDot, options){
+      var guideOptions = options || window.ccAdvisor?.prepareHomeGuide();
       cxStage = "guide"; enterLandscape(); showClassHome();
       buildCoach(); coachClearTimers(); coachBusy = false;
-      coachOptions = options || null;
+      coachOptions = guideOptions || null;
       var withMax = coachOptions?.teacher === "max";
       coachEl.dataset.teacher = withMax ? "max" : "dino";
       document.getElementById("cx-tip-dino").src = withMax ? "assets/v220/parent-journey/max-wave.png" : "assets/dino-mascot.png";
@@ -22053,6 +22050,7 @@ const ccPreviewStorage = {
     .v155-checkout-sheet button{width:100%;border:0;border-radius:14px;padding:12px;font:800 .78rem var(--font);cursor:pointer}
     .v155-checkout-confirm{color:#fff;background:#1457c4}
     .v155-checkout-cancel{margin-top:7px;color:#607187;background:#edf1f5}
+    body:has(#v155-checkout-overlay.show) #dfb-fab{display:none!important}
   </style>
   <script>
   (function(){
@@ -22471,12 +22469,17 @@ const ccPreviewStorage = {
       var data = planData();
       var storeName = currentStoreName();
       if(!overlay) return;
+      window.ccAdvisor?.setPaymentHelp(null);
       overlay.innerHTML = '<div class="v155-checkout-sheet"><div class="v155-checkout-brand">'+storeName+' · Secure checkout</div>'+
         (data.isKol ? '<span class="v155-checkout-offer">✓ '+data.badge+'</span>' : '')+
         '<h3>Confirm subscription</h3><p>'+data.name+' for '+reviewName()+"'s Dino AI plan. You can manage renewal in "+currentStoreReference()+'.</p><div class="v155-checkout-total"><span>Charge today</span><b>'+data.chargeToday+'</b></div>'+
         (data.isKol ? '<p class="v155-checkout-renewal">'+data.renewalCopy+' after the offer period. Cancel anytime.</p>' : '')+
         '<button type="button" class="v155-checkout-confirm">Confirm subscription</button><button type="button" class="v155-checkout-cancel">Cancel</button></div>';
-      $(".v155-checkout-cancel", overlay).onclick = function(){ overlay.classList.remove("show"); demoState.v155PaymentResult = "cancel"; paymentHasResult = true; renderPaywall(); };
+      $(".v155-checkout-cancel", overlay).onclick = function(){
+        overlay.classList.remove("show"); demoState.v155PaymentResult = "cancel"; paymentHasResult = true;
+        renderPaywall();
+        window.ccAdvisor?.setPaymentHelp("cancel");
+      };
       $(".v155-checkout-confirm", overlay).onclick = function(e){
         var btn = e.currentTarget;
         btn.disabled = true;
@@ -22500,6 +22503,7 @@ const ccPreviewStorage = {
           } else {
             paymentHasResult = true;
             renderPaywall();
+            window.ccAdvisor?.setPaymentHelp(demoState.v155PaymentResult);
           }
         }, 780);
       };
@@ -24734,6 +24738,7 @@ const ccPreviewStorage = {
       var overlay = document.getElementById("v155-checkout-overlay");
       var selected = availablePrices().find(function (item) { return item.id === profile.selectedPlan; }) || availablePrices()[0];
       if (!overlay || !selected) return;
+      window.ccAdvisor?.setPaymentHelp(null);
       var storeName = demoState.v155Platform === "ios" ? "App Store" : "Google Play";
       var storeReference = demoState.v155Platform === "ios" ? "the App Store" : "Google Play";
       overlay.innerHTML =
@@ -24749,6 +24754,7 @@ const ccPreviewStorage = {
       window.PARENT_JOURNEY?.decorateCheckout(overlay);
     }
     function handleV180PaymentCancel() {
+      window.ccAdvisor?.setPaymentHelp("cancel");
       if (window.PARENT_JOURNEY?.checkoutPending()) {
         profile.v180PurchaseTierPending = "";
         profile.v180WinbackReturnsToPaywall = false;
@@ -24771,6 +24777,7 @@ const ccPreviewStorage = {
     function activateSelectedMembership() {
       var result = demoState.v180PaymentResult || "success";
       if (result === "fail") {
+        window.ccAdvisor?.setPaymentHelp("fail");
         showPayToast("Payment failed. Please try again.");
         return;
       }
@@ -24778,6 +24785,7 @@ const ccPreviewStorage = {
         handleV180PaymentCancel();
         return;
       }
+      if (result !== "success") return;
       var nextTier = selectedOfferTier();
       var cycle = profile.selectedPlan;
       window.PARENT_JOURNEY?.captureTrial(cycle);
@@ -26389,7 +26397,21 @@ const ccPreviewStorage = {
   function returnSettings(granted){const p=m.pending;if(!m.active||!p||p.type!=='settings'||p.epoch!==m.epoch)return;m.pending=null;if(granted)m[p.kind==='mic'?'mic':'camera']='granted';if(p.kind==='mic'){granted?prepareMic():recoverMic();}else {if(granted)openCamera(m.returnPhase||'listening');else closeCameraGuide(m.returnPhase);}}
   function showCameraGuide(source){m.cameraSource=source;m.returnPhase=m.phase;phase(['new','unknown'].includes(m.camera)?'camera-cue':'camera-recover');speak('cameraSpeech');}
   function cameraToggle(){if(m.pending||!m.active||['camera-cue','camera-recover'].includes(m.phase))return;if(m.cameraOn){m.cameraPreferredOn=false;m.cameraOn=false;render();return;}if(m.camera==='granted'){openCamera(m.phase);return;}showCameraGuide('manual');}
-  function exit(){cancel();clearTimeout(icPtTimer);window.IC_GUIDE?.close();if(themeCourseRun){themeCourseRun=false;themeEvent.user='inprogress';renderThemeEventCard();}showClassHome();}
+  function exit(){
+    cancel();
+    clearTimeout(icPtTimer);
+    window.IC_GUIDE?.close();
+    if(themeCourseRun){
+      themeCourseRun=false;
+      themeEvent.user='inprogress';
+      renderThemeEventCard();
+    }else if(window.ccAdvisor&&!profile.homeGuideShown&&!profile.premiumUnlocked&&
+      inclassIsTrial&&profile.trialInProgress&&!profile.trialReportShown){
+      startV170HomeGuide();
+      return;
+    }
+    showClassHome();
+  }
   function answer(){if(m.phase!=='listening'||m.pending||m.mic!=='granted')return;profile.classGuideCompleted=true;phase('answered');document.getElementById('ic-answer-btn').click();}
   // Tap the lesson scene to simulate the learner's spoken response in this Demo.
   document.getElementById('screen-inclass-teach').addEventListener('click',e=>{
@@ -29259,11 +29281,14 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
   align-items:center;gap:6%;width:min(100%,670px);margin:auto;
 }
-.cc-invite-figure {height:clamp(78px,80cqh,315px);display:grid;place-items:center}
-.cc-invite-teacher {
+.cc-invite-figure {position:relative;height:clamp(78px,80cqh,315px);display:grid;place-items:center}
+.cc-invite-teacher,.cc-invite-motion {
   display:block;width:100%;height:100%;min-height:0;
   object-fit:contain;filter:drop-shadow(0 10px 12px #43336b36);
 }
+.cc-invite-motion {position:absolute;inset:0;visibility:hidden;pointer-events:none}
+.cc-invite-figure[data-cc-motion-playing] .cc-invite-teacher {visibility:hidden}
+.cc-invite-figure[data-cc-motion-playing] .cc-invite-motion {visibility:visible}
 .cc-invite-content {max-width:365px}
 .cc-invite-title {margin:0;color:#2b2453;font:800 clamp(24px,4.5cqw,39px)/1.1 var(--display),system-ui,sans-serif;letter-spacing:-.025em}
 .cc-invite-copy {margin:12px 0 20px;color:#4d4263;font:550 16px/1.45 system-ui,sans-serif}
@@ -29275,7 +29300,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 .cc-invitation .cc-x {color:#584669;background:transparent;padding:9px}
 .cc-invitation button:focus-visible {outline:3px solid #6955ad;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){
-  .cc-invite-teacher {animation:ccTeacherHello .40s cubic-bezier(.22,.74,.3,1) both}
+  .cc-invite-figure {animation:ccTeacherHello .40s cubic-bezier(.22,.74,.3,1) both}
   .cc-invite-content {animation:ccInviteEnter .32s ease-out both}
 }
 @keyframes ccTeacherHello {from{opacity:0;transform:translate(-14px,10px) rotate(-3deg)}to{opacity:1;transform:none}}
@@ -29305,18 +29330,24 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 #cc-chat.screen.active{display:flex;flex-direction:column}
 #cc-chat[hidden]{display:none!important}
 .cc-chat-head{display:flex;align-items:center;gap:11px;flex:none;padding:14px 16px 8px}
+.cc-chat-head[hidden]{display:none}
 .cc-chat-head h1{margin:0;font:700 21px/1.2 var(--display);color:#fff}
 .cc-chat-head p{margin:3px 0 0;color:#d2d6fa;font-size:12px;line-height:1.35}
-.cc-chat :is(.cc-back,.cc-history-toggle){
+.cc-chat-identity{flex:1;min-width:0}
+.cc-chat-actions{display:flex;align-items:center;gap:6px;flex:none}
+.cc-chat :is(.cc-back,.cc-history-toggle,.cc-mute-toggle){
   min-width:44px;min-height:44px;display:grid;place-items:center;flex:none;
   color:#fff;background:#eef0ff17;border:1px solid #f0efff38;border-radius:24px
 }
-.cc-back svg,.cc-history-toggle svg,.cc-compose svg{
+.cc-back svg,.cc-history-toggle svg,.cc-mute-toggle svg,.cc-compose svg{
   width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round
 }
-.cc-chat .cc-history-toggle{margin-left:auto;grid-auto-flow:column;gap:5px;padding:0 10px;font-size:12px}
+.cc-chat .cc-history-toggle{grid-auto-flow:column;gap:5px;padding:0 10px;font-size:12px}
 .cc-history-toggle svg{width:16px;height:16px}
-.cc-chat .cc-history-toggle[aria-expanded="true"]{background:#eef0ff;color:#252952}
+.cc-chat :is(.cc-history-toggle[aria-expanded="true"],.cc-mute-toggle[aria-pressed="true"]){background:#eef0ff;color:#252952}
+.cc-chat .cc-mute-toggle{padding:0}
+.cc-mute-toggle:not([aria-pressed="true"]) .cc-sound-off,
+.cc-mute-toggle[aria-pressed="true"] .cc-sound-on{display:none}
 .cc-voice-stage{flex:none;display:grid;justify-items:center;padding:8px 16px 12px}
 .cc-voice-avatar{position:relative}
 .cc-voice-portrait{
@@ -29426,7 +29457,9 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   min-width:44px;min-height:44px
 }
 .cc-compose .cc-send:disabled{opacity:.55}
-#cc-chat[data-cc-transcript="open"] .cc-voice-stage{display:none}
+#cc-chat[data-cc-transcript="open"]{background:#171c39}
+#cc-chat[data-cc-transcript="open"] :is(.cc-voice-stage,.cc-foot,.cc-actions,.cc-line.advisor[data-cc-model-transient]){display:none}
+.cc-history-head{padding-bottom:12px;border-bottom:1px solid #dee1ff27}
 #cc-chat[data-cc-transcript="open"] .cc-thread{padding-top:14px}
 #cc-chat[data-cc-transcript="open"] .cc-line:is(.advisor,.parent){
   max-width:90%;width:fit-content;padding:9px 12px;margin:0 0 10px;border-radius:17px 17px 17px 5px;background:#313863
@@ -29486,7 +29519,10 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 .cc-chat button:focus-visible,.cc-review :focus-visible,.cc-fab:focus-visible{outline:3px solid #8cbeff;outline-offset:2px}
 @media(max-width:600px){body:has(#cc-chat.active) #dfb-fab{display:none!important}}
 @media(max-width:360px){
+  .cc-chat-head{gap:8px;padding-inline:12px}
   .cc-chat-head h1{font-size:18px}
+  .cc-chat .cc-history-toggle{padding:0}
+  .cc-history-label{display:none}
   .cc-voice-portrait{width:clamp(96px,20vh,136px)}
 }
 @media(max-height:580px){
@@ -29517,10 +29553,25 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     <button type="button" class="cc-back" aria-label="Back">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
     </button>
-    <div><h1 id="cc-title">Teacher Max</h1><p id="cc-advisor-subtitle">AI course advisor</p></div>
-    <button type="button" class="cc-history-toggle" data-cc-transcript-toggle aria-controls="cc-transcript" aria-expanded="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9"/></svg>History
+    <div class="cc-chat-identity"><h1 id="cc-title">Teacher Max</h1><p id="cc-advisor-subtitle">AI course advisor</p></div>
+    <div class="cc-chat-actions">
+      <button type="button" class="cc-mute-toggle" data-cc-mute aria-label="Mute Max" aria-pressed="false" title="Mute Max">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4Z"/>
+          <path class="cc-sound-on" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+          <path class="cc-sound-off" d="m16 9 5 6m0-6-5 6"/>
+        </svg>
+      </button>
+      <button type="button" class="cc-history-toggle" data-cc-transcript-toggle aria-label="History" aria-controls="cc-transcript" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9"/></svg><span class="cc-history-label">History</span>
+      </button>
+    </div>
+  </header>
+  <header class="cc-chat-head cc-history-head" hidden>
+    <button type="button" class="cc-back" data-cc-history-back aria-label="Back to chat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
     </button>
+    <h1 id="cc-history-title">History</h1>
   </header>
   <div class="cc-voice-stage">
     <div class="cc-voice-avatar">
@@ -29578,14 +29629,34 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   const modelLanguage=params.get('ccLang')==='zh-CN'?'zh-CN':'en';
   const maxFlow=window.CCVariantB;
   const advisorRole='teacher';
-  const advisorName='Max';
   const onboardedFields=['name','age','ageDataValue','learner','level','goal','goalLabel','goals','goalLabels','profileComplete'];
   const chat = el('cc-chat');
   const log = chat.querySelector('.cc-thread'), topics = chat.querySelector('.cc-topics');
   const historyToggle = chat.querySelector('[data-cc-transcript-toggle]');
+  const historyBack = chat.querySelector('[data-cc-history-back]');
+  const historyTitle = el('cc-history-title');
+  const chatHead = chat.querySelector('.cc-chat-head');
+  const historyHead = historyBack.parentElement;
+  if(modelLanguage==='zh-CN'){
+    historyTitle.textContent='对话记录';
+    historyBack.setAttribute('aria-label','返回对话');
+    historyToggle.setAttribute('aria-label','对话记录');
+    historyToggle.querySelector('.cc-history-label').textContent='记录';
+  }
+  const muteToggle = chat.querySelector('[data-cc-mute]');
+  const chatMuteKey='dino-cc-advisor-muted';
+  let advisorMuted=false;
+  try{advisorMuted=sessionStorage.getItem(chatMuteKey)==='1';}catch{}
   const composer = chat.querySelector('form'), field = composer.querySelector('input');
   const sendButton=composer.querySelector('[type="submit"]');
   const paywall = el('screen-paywall-pt'), plan = el('screen-parent-journey'), report = el('screen-trial-report');
+  let paymentHelp=null, paymentCuePending=false;
+  function setPaymentHelp(result){
+    paymentHelp=result==='fail'||result==='cancel'?result:null;
+    paymentCuePending=!!paymentHelp;
+    window.CCMaxVoice.stop(paywall);
+    schedule();
+  }
   const labels = {method:'How does a lesson work?', example:'Show me a teaching example', fit:'My child is a beginner', readiness:'My child isn’t here', level:'What did the trial show?', hard:'The sentences felt too hard', repeat:'Why did it ask for another try?', cause:'Can you tell what caused it?', next:'What can we do next?', compare:'Compare Pro and Max', fitPlan:'We can study twice a week', price:'How much is it?', promo:'Is there a discount?', trial:'Is the trial free?', cancel:'How does renewal work?', buy:'I’d like to subscribe'};
   const entryPrompts = {
     class:{opener:'Would you like to see how a lesson works or where your child could start?',topics:['method','fit']},
@@ -29614,11 +29685,6 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       labels:{level:'How did my child do?',next:'What should we practice next?'}
     },
     'b-entry':{opener:'Would you like to know what happens in the first lesson or how to prepare for it?',topics:['beforeTrial','readiness']},
-    'b-schedule':{
-      opener:'Would you like to know how the lesson reminder works or what happens if you decide later?',
-      topics:['reminder','skipReminder'],
-      labels:{reminder:'How does the lesson reminder work?'}
-    },
     'b-handoff':{
       opener:'Would you like to check if the trial report is ready or see what it covers?',
       topics:['level','reportContents'],
@@ -29643,6 +29709,8 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   const state = {source:'class', lastSource:'', lastTopic:'', invited:false, invite:false, missing:false};
   const maxTeacher=TEACHERS.find(item=>item.id==='max');
+  let advisorTeacher=maxTeacher;
+  function teacherForAdvisor(source){return source==='home'?maxTeacher:getTeacher();}
   function name(){return profile.name || 'your child';}
   function teachingStage(){
     if(state.source==='b-handoff')return lcReportReady?'after':'missing';
@@ -29658,7 +29726,11 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const node=document.createElement('div');node.className='cc-line '+kind;node.textContent=text;log.append(node);return node;
   }
   function entryPromptSource(source,hasReport=profile.trialReportShown){
-    return source==='class'&&hasReport?'home':source;
+    if(source==='class'||source==='home'){
+      if(state.missing)return 'b-handoff';
+      return hasReport?'home':'class';
+    }
+    return source;
   }
   function entryPromptFor(source,hasReport){
     const prompt=entryPrompts[entryPromptSource(source,hasReport)];
@@ -29708,12 +29780,21 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const pendingQuestion=nodes[latest-1]?.matches('.cc-line.parent[data-cc-model-transient]');
     const visibleStart=pendingQuestion?latest-1:latest;
     nodes.forEach((node,index)=>node.toggleAttribute('data-cc-voice-current',visibleStart>=0&&index>=visibleStart));
-    positionTranscript();
+    if(chat.dataset.ccTranscript!=='open')positionTranscript();
   }
   function setTranscriptOpen(open){
     chat.dataset.ccTranscript=open?'open':'closed';
+    chatHead.hidden=open;
+    historyHead.hidden=!open;
+    chat.setAttribute('aria-labelledby',open?'cc-history-title':'cc-title');
     historyToggle.setAttribute('aria-expanded',String(open));
     positionTranscript();
+  }
+  function showHistoryPage(open){
+    setTranscriptOpen(open);
+    if(open)stopAdvisorSpeaking();
+    syncAvatar();
+    (open?historyBack:historyToggle).focus({preventScroll:true});
   }
   let currentOrigin=null, hasBackRequest=false, nextOriginKey=0;
 
@@ -29745,6 +29826,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       scroll:scrollSelectors[source].map(selector=>{const n=root.querySelector(selector);return [n?.scrollLeft||0,n?.scrollTop||0];}),
       flags:{missing:state.missing,invited:state.invited,invite:state.invite},
       checkoutPending:!!window.PARENT_JOURNEY?.checkoutPending(),
+      paymentHelp:source==='plans'?paymentHelp:null,
       onboarded:Object.fromEntries(onboardedFields.map(key=>[key,profile[key]])),
       native:{
         journey:PARENT_JOURNEY.state(), role:onboardingRole, trialInProgress:profile.trialInProgress,
@@ -29783,7 +29865,10 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       if(source==='trial'){
         if(native?.journey)PARENT_JOURNEY.restoreAdvisorPage(native.journey,'entry');
         else PARENT_JOURNEY.openCurrent('entry');
-      }else if(native && (source==='plan'||source==='b-entry'||source==='b-schedule')){
+      }else if(source==='b-schedule'){
+        if(native?.journey)PARENT_JOURNEY.restoreAdvisorPage(native.journey,native.journey.page);
+        else PARENT_JOURNEY.openCurrent('earlySchedule');
+      }else if(native && (source==='plan'||source==='b-entry')){
         PARENT_JOURNEY.restoreAdvisorPage(native.journey,native.journey.page);
       }else if(source==='study'){
         if(native?.journey)PARENT_JOURNEY.restoreAdvisorPage(native.journey,'preview');
@@ -29811,7 +29896,11 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       enterPortrait();showPortraitScreen(pageIds[source]);
       if(pageIds[source]===plan.id&&plan.dataset.pjPage==='preview')window.V220_PRETRIAL_PLAN.mount(plan);
     }
-    if(source==='plans'&&origin.selectedPlan)paywall.dataset.ccResumeCycle=origin.selectedPlan;
+    if(source==='plans'){
+      if(origin.selectedPlan)paywall.dataset.ccResumeCycle=origin.selectedPlan;
+      paymentHelp=origin.paymentHelp||null;
+      paymentCuePending=false;
+    }
     currentOrigin=origin;
     sync();
     scrollSelectors[source].forEach((selector,index)=>{
@@ -29832,11 +29921,14 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       };
       return {type:'context',title:node.querySelector('strong')?.textContent||'',sub:node.querySelector('small')?.textContent||'',image:node.querySelector('img')?.getAttribute('src')};
     });
-    return {runtime,advisorRole,entries,suggestions:Array.from(topics.children,b=>b.dataset.ccTopic),lastSource:state.lastSource,lastTopic:state.lastTopic,draft:field.value};
+    return {runtime,advisorRole,teacherId:advisorTeacher.id,entries,suggestions:Array.from(topics.children,b=>b.dataset.ccTopic),lastSource:state.lastSource,lastTopic:state.lastTopic,draft:field.value};
   }
   function unpackConversation(c,hasReport){
     const legacyRuntime=liveModel&&params.get('ccModel')==='1'?'model':'prototype';
     if(!c?.entries||(c.runtime??legacyRuntime)!==runtime||(c.advisorRole??'teacher')!==advisorRole)return;
+    const teacher=teacherForAdvisor(c.lastSource);
+    if((c.teacherId??'max')!==teacher.id)return;
+    setAdvisorTeacher(teacher);
     log.replaceChildren();
     const actions={'See current plans':plansPage,'Review membership options':plansPage,'View learning plan':learningPlanPage,'Read trial report':reportPage,'Review plans and subscribe':plansPage,'See teaching example':showModelLessonExample};
     let lastOpening;
@@ -29932,9 +30024,14 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const source=route.origin.source;
     if(profile.premiumUnlocked&&source!=='class'){chat.hidden=true;showDinoHome();return;}
     restoreSource(route.origin,fresh||currentOrigin?.key!==route.origin.key);
-    if(fresh||(route.kind==='advisor'&&state.lastSource!==source))unpackConversation(route.conversation,route.origin.complete);
+    // Old consultation routes still restore the reminder form and its selections.
+    if(source==='b-schedule')return;
+    if(fresh||(route.kind==='advisor'&&(state.lastSource!==source||advisorTeacher.id!==teacherForAdvisor(source).id))){
+      unpackConversation(route.conversation,route.origin.complete);
+    }
     if(route.kind==='advisor'){
       openChat(source,true);
+      if(route.historyOpen&&!chat.hidden)showHistoryPage(true);
     }else{
       const button=source==='home'?el('hub-avatar-entry'):source==='class'?classEntry:fab;
       if(button?.isConnected&&button.getClientRects().length)button.focus({preventScroll:true});
@@ -30003,13 +30100,17 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     return (offer.tier==='max'?'Max':'Pro')+' '+chosen.name+' · '+chosen.price+chosen.period;
   }
   function openChat(source,replay=false){
-    if(!pageIds[source]||(profile.premiumUnlocked&&source!=='class'))return;
+    if(source==='b-schedule'||!pageIds[source]||(profile.premiumUnlocked&&source!=='class'))return;
+    if(source==='plans'&&!paymentHelp)return;
     classCue.stop();
     if(source==='home')finishInvitation();
     state.source=source;
     chat.dataset.source=source;
+    const teacher=teacherForAdvisor(source);
+    const newConversation=state.lastSource!==source||advisorTeacher.id!==teacher.id;
+    setAdvisorTeacher(teacher);
     let opener;
-    if(state.lastSource!==source){
+    if(newConversation){
       log.replaceChildren();
       field.value='';
       if(source==='study'){
@@ -30296,14 +30397,27 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   let avatarMotion;
   let speakingOpener=null;
   let avatarTypingTimer=0,avatarReplyTimer=0;
+  function setAdvisorTeacher(teacher){
+    if(teacher.id===advisorTeacher.id)return;
+    stopAdvisorSpeaking();
+    avatarMotion?.destroy();
+    advisorTeacher=teacher;
+    chat.dataset.ccTeacher=teacher.id;
+    el('cc-title').textContent='Teacher '+teacher.name;
+    updateMuteButton();
+    const portrait=chat.querySelector('.cc-portrait');
+    portrait.src=teacher.image;
+    avatarMotion=teacher.id==='max'?maxFlow.mountAdvisorPortrait(portrait.parentElement,portrait):null;
+  }
   function syncAvatar(){
     const mode=chat.dataset.ccInputMode;
     if(!mode||document.hidden||!screenVisible(chat)||chat.dataset.ccTranscript==='open'){
       delete chat.dataset.ccAvatar;
       return;
     }
+    const speaking=!advisorMuted&&(speakingOpener||avatarReplyTimer);
     chat.dataset.ccAvatar=mode==='recording'?'listening':pendingTurn?'thinking':
-      avatarTypingTimer?'listening':(speakingOpener||avatarReplyTimer)?'speaking':'idle';
+      avatarTypingTimer?'listening':speaking?'speaking':'idle';
   }
   function stopAvatarTyping(){
     clearTimeout(avatarTypingTimer);
@@ -30321,6 +30435,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     syncAvatar();
   }
   function playAdvisorOpener(source){
+    if(advisorMuted||advisorTeacher.id!=='max')return;
     const turn={};
     window.CCMaxVoice.play(chat,'max-opener-'+source,{
       onPlaying(){
@@ -30328,7 +30443,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
         syncAvatar();
         const started=performance.now();
         avatarMotion?.prepare()?.then(ready=>{
-          if(ready&&speakingOpener===turn)avatarMotion.play({started,loop:true});
+          if(ready&&!advisorMuted&&speakingOpener===turn)avatarMotion?.play({started,loop:true});
         });
       },
       onStop(){
@@ -30340,9 +30455,9 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   function animateAdvisorReply(){
     stopAdvisorSpeaking();
-    if(chat.dataset.ccInputMode!=='recording'&&!avatarTypingTimer&&
+    if(avatarMotion&&!advisorMuted&&chat.dataset.ccInputMode!=='recording'&&!avatarTypingTimer&&
       chat.dataset.ccTranscript!=='open'&&!document.hidden&&screenVisible(chat)){
-      const duration=avatarMotion?.play()||1440;
+      const duration=avatarMotion.play()||1440;
       avatarReplyTimer=setTimeout(()=>{stopAdvisorSpeaking();syncAvatar();},duration);
     }
     syncAvatar();
@@ -30388,7 +30503,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const recent=Array.from(log.querySelectorAll('.cc-line.parent:not([data-cc-model-transient]),.cc-line.advisor:not([data-cc-model-transient])')).slice(-8)
       .map(node=>({role:node.classList.contains('parent')?'user':'assistant',text:node.textContent.trim().slice(0,700)}))
       .filter(item=>item.text);
-    return {question,language:modelLanguage,entry:state.source,teacher:advisorName,advisor_role:advisorRole,
+    return {question,language:modelLanguage,entry:state.source,teacher_id:advisorTeacher.id,teacher:advisorTeacher.name,advisor_role:advisorRole,
       history:recent,offers,learning,trial_state:trialState,level_options:levelOptions,actions};
   }
   function clearModelStatus(){
@@ -30508,11 +30623,33 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     persistChat();
   });
   historyToggle.addEventListener('click',()=>{
-    setTranscriptOpen(historyToggle.getAttribute('aria-expanded')!=='true');
-    stopAdvisorSpeaking();
+    const route=history.state?.ccRoute;
+    if(route?.kind!=='advisor'||route.historyOpen||hasBackRequest)return;
+    writeRoute('pushState',{...route,historyOpen:true},location.hash);
+    showHistoryPage(true);
+  });
+  historyBack.addEventListener('click',()=>{
+    if(!history.state?.ccRoute?.historyOpen||hasBackRequest)return;
+    hasBackRequest=true;
+    history.back();
+  });
+  function updateMuteButton(){
+    const name=advisorTeacher.name;
+    const muteLabel=modelLanguage==='zh-CN'?'静音 '+name:'Mute '+name;
+    const unmuteLabel=modelLanguage==='zh-CN'?'恢复 '+name+' 的声音':'Unmute '+name;
+    muteToggle.setAttribute('aria-label',muteLabel);
+    muteToggle.setAttribute('aria-pressed',String(advisorMuted));
+    muteToggle.title=advisorMuted?unmuteLabel:muteLabel;
+  }
+  updateMuteButton();
+  muteToggle.addEventListener('click',()=>{
+    advisorMuted=!advisorMuted;
+    try{sessionStorage.setItem(chatMuteKey,advisorMuted?'1':'0');}catch{}
+    updateMuteButton();
+    if(advisorMuted)stopAdvisorSpeaking();
     syncAvatar();
   });
-  chat.querySelector('.cc-back').addEventListener('click',backFromChat);
+  chatHead.querySelector('.cc-back').addEventListener('click',backFromChat);
   const classEntry=makeButton('Talk to Max',()=>openChat('class'));
   const classPanel=el('hub-panel-class');
   const classTeacherVisual=el('class-teacher-visual');
@@ -30544,6 +30681,13 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function placeFab(target,source,foot){
     if(fab.parentNode!==target)target.append(fab);
     watchFabFooter(foot);
+    const teacher=teacherForAdvisor(source);
+    if(fab.dataset.teacher!==teacher.id){
+      fab.dataset.teacher=teacher.id;
+      fab.setAttribute('aria-label','Ask '+teacher.name+', your AI course advisor');
+      fab.querySelector('img').src=teacher.image;
+      fab.querySelector('span').textContent='Ask '+teacher.name;
+    }
     const bounds=target.getBoundingClientRect();
     const scale=bounds.height/target.offsetHeight||1;
     const footerTop=foot?.offsetHeight?foot.getBoundingClientRect().top:bounds.bottom;
@@ -30553,7 +30697,40 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     fab.querySelector('span').hidden=source==='plans';
     fab.hidden=false;
   }
-  let inviteOwner='',inertHomeNodes=[];
+  function showPaymentHelp(){
+    placeFab(paywall,'plans',paywall.querySelector('.pwpt-cta-bar'));
+    if(!paymentCuePending||document.hidden)return;
+    paymentCuePending=false;
+    if(teacherForAdvisor('plans').id!=='max')return;
+    const locale=modelLanguage==='zh-CN'||window.PARENT_JOURNEY?.get('pjLocale')==='zh'?'zh':'en';
+    window.CCMaxVoice.play(paywall,'max-payment-help-'+locale,{
+      onPlaying:()=>paywall.setAttribute('data-cc-narrating',''),
+      onStop:()=>paywall.removeAttribute('data-cc-narrating')
+    });
+  }
+  const inviteContent={
+    not_started:{
+      title:'Questions before the first lesson?',
+      copy:entryPrompts.plan.opener,
+      clip:'max-opener-plan'
+    },
+    in_progress:{
+      title:'Ready to continue the trial lesson?',
+      copy:'Your child can pick up where they left off. Ask me how to continue the trial lesson.',
+      clip:'max-home-invite-resume'
+    },
+    report_pending:{
+      title:'Waiting for the trial report?',
+      copy:entryPrompts['b-handoff'].opener,
+      clip:'max-opener-b-handoff'
+    },
+    report_ready:{
+      title:'How was the first lesson?',
+      copy:'Ask me about the report, what to practice next, or your plan options.',
+      clip:'max-home-invite'
+    }
+  };
+  let inviteOwner='',inertHomeNodes=[],inviteMotion=null;
   function accountKey(){
     const profileView=window.PROFILE_EXTRAS;
     return [profileView?.getAccountId(),profileView?.getLogin()].join('|');
@@ -30563,6 +30740,8 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const invite=el('cc-home-invite');
     if(!invite)return;
     window.CCMaxVoice.stop(invite);
+    inviteMotion?.destroy();
+    inviteMotion=null;
     invite.remove();
     inertHomeNodes.forEach(node=>{node.inert=false;});
     inertHomeNodes=[];
@@ -30579,19 +30758,24 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function invitation(){
     if(!state.invite)return;
     const home=el('screen-class');
-    if(!screenVisible(home)||!el('hub-panel-dino').classList.contains('is-active')||inviteOwner!==accountKey()){
+    const trialState=advisorTrialState();
+    const content=inviteContent[trialState];
+    if(!content||!screenVisible(home)||!el('hub-panel-dino').classList.contains('is-active')||inviteOwner!==accountKey()){
       finishInvitation();return;
     }
     if(el('cc-home-invite'))return;
     const card=document.createElement('section');
     card.id='cc-home-invite';card.className='cc-invitation';
+    card.dataset.trialState=trialState;
     card.tabIndex=-1;
     card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');
     card.setAttribute('aria-labelledby','cc-invite-title');
     card.setAttribute('aria-describedby','cc-invite-copy');
-    card.innerHTML='<div class="cc-invite-scene"><div class="cc-invite-figure"><img class="cc-invite-teacher" alt=""></div><div class="cc-invite-content"><h2 id="cc-invite-title" class="cc-invite-title">How was the first lesson?</h2><p id="cc-invite-copy" class="cc-invite-copy">Ask me about the report, what to practice next, or your plan options.</p><div class="cc-invite-actions"></div></div></div>';
+    card.innerHTML='<div class="cc-invite-scene"><div class="cc-invite-figure"><img class="cc-invite-teacher" alt=""></div><div class="cc-invite-content"><h2 id="cc-invite-title" class="cc-invite-title"></h2><p id="cc-invite-copy" class="cc-invite-copy"></p><div class="cc-invite-actions"></div></div></div>';
+    card.querySelector('.cc-invite-title').textContent=content.title;
+    card.querySelector('.cc-invite-copy').textContent=content.copy;
     classCue.prepare();
-    card.querySelector('.cc-invite-teacher').src=maxTeacher.image;
+    card.querySelector('.cc-invite-teacher').src='assets/cc-advisor/max-class-rest.webp';
     const ask=makeButton('Talk to Max',()=>openChat('home'));ask.className='cc-ask';
     const dismiss=makeButton('Maybe later',dismissInvitation);dismiss.className='cc-x';
     card.querySelector('.cc-invite-actions').append(ask,dismiss);
@@ -30608,7 +30792,23 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     home.append(card);
     history.replaceState({...history.state,ccInviteShown:true},'');
     card.focus({preventScroll:true});
-    window.CCMaxVoice.play(card,'max-home-invite');
+    const motion=maxFlow.mountInvitePortrait(card.querySelector('.cc-invite-figure'));
+    inviteMotion=motion;
+    const ready=motion.prepare();
+    let narrationStarted=null;
+    window.CCMaxVoice.play(card,content.clip,{
+      onPlaying(){
+        const started=performance.now();
+        narrationStarted=started;
+        ready?.then(decoded=>{
+          if(decoded&&narrationStarted===started&&card.isConnected)motion.play({started,loop:true});
+        });
+      },
+      onStop(){
+        narrationStarted=null;
+        motion.stop();
+      }
+    });
   }
   let pendingFrame=0;
   function schedule(){if(!pendingFrame)pendingFrame=requestAnimationFrame(()=>{pendingFrame=0;sync();});}
@@ -30631,22 +30831,34 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   function sync(){
     const eligible=!profile.premiumUnlocked;
+    const chatOpen=chat.classList.contains('active')&&!chat.hidden;
+    const paymentHelpVisible=eligible&&!chatOpen&&!!paymentHelp&&screenVisible(paywall)&&
+      !el('v155-checkout-overlay')?.classList.contains('show');
+    if(!paymentHelpVisible)window.CCMaxVoice.stop(paywall);
     const hub=el('screen-class');
     const showEntry=screenVisible(hub)&&classPanel.classList.contains('is-active');
     classAdvisor.hidden=!showEntry;
-    if(showEntry)classAvatar.hidden=getTeacher().id==='max';
+    if(showEntry){
+      const teacher=teacherForAdvisor('class');
+      if(classEntry.dataset.teacher!==teacher.id){
+        classEntry.dataset.teacher=teacher.id;
+        classEntry.lastChild.nodeValue='Talk to '+teacher.name;
+        classAvatar.src=teacher.image;
+        classAvatar.hidden=teacher.id==='max';
+      }
+    }
     else classCue.stop();
     const trialAction=history.state?.ccRoute;
     plan.classList.toggle('cc-trial-action',trialAction?.kind==='action'&&trialAction.origin.source==='trial');
-    if(chat.classList.contains('active')&&!chat.hidden)return;
+    if(chatOpen)return;
     if(!eligible){removeFab();updateReturnedSource();finishInvitation();return;}
     const courseReport=el('cx-report');
     if(screenVisible(plan)){
-      const page=plan.dataset.pjPage;
-      const source=page==='preview'?(profile.trialReportShown?'study':'plan'):['earlySchedule','schedule'].includes(page)?'b-schedule':null;
-      if(source)placeFab(plan,source,plan.querySelector('.pj-foot'));
-      else removeFab();
-    }else if(screenVisible(paywall))placeFab(paywall,'plans',paywall.querySelector('.pwpt-cta-bar'));
+      if(plan.dataset.pjPage==='preview'){
+        const source=profile.trialReportShown?'study':'plan';
+        placeFab(plan,source,plan.querySelector('.pj-foot'));
+      }else removeFab();
+    }else if(paymentHelpVisible)showPaymentHelp();
     else if(screenVisible(report))placeFab(report,'report',report.querySelector('.tp-cta-bar'));
     else if(courseReport&&screenVisible(courseReport))placeFab(courseReport,'b-course-report',courseReport.querySelector('.cxr-cta'));
     else removeFab();
@@ -30664,7 +30876,9 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     schedule();
     return true;
   }
-  function postTrialGuideOptions(){
+  function prepareHomeGuide(){
+    profile.v180PlanRevealSeen=true;
+    el('v180-plan-reveal')?.classList.remove('show');
     const owner=accountKey();
     return {teacher:'max',inviteAfter:canInvite(),onFinish(){
       if(owner!==accountKey())return false;
@@ -30682,13 +30896,14 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     event.preventDefault();event.stopImmediatePropagation();backFromChat();
   }
   window.ccAdvisor={
-    postTrialGuideOptions,backFromAction,
-    accountChanged(){classCue.stop();schedule();},openParentQuestion:source=>openChat(source)
+    prepareHomeGuide,backFromAction,setPaymentHelp,
+    accountChanged(){classCue.stop();setPaymentHelp(null);},openParentQuestion:source=>openChat(source)
   };
   document.addEventListener('click',schedule,true);
   function startScene(value){
     if(!value)return;
-    seedReviewProfile();profile.premiumUnlocked=false;profile.homeGuideShown=true;profile.v180PlanRevealSeen=true;
+    seedReviewProfile();profile.premiumUnlocked=false;profile.v180PlanRevealSeen=true;
+    profile.homeGuideShown=!!history.state?.ccInviteShown||!['trial','schedule','plan'].includes(value);
     profile.teacherId='max';profile.teacherChosen=true;
     profile.trialReportShown=false;profile.hasStartedClass=false;profile.v180OfferTier='pro';demoState.marketRoute='other';demoState.v155KolScenario='unavailable';
     if(value==='onboarding')maxFlow.previewIntro();
@@ -30710,7 +30925,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       if(history.state?.ccInviteShown)showDinoHome();
       else{
         profile.homeGuideShown=false;
-        window.v160StartHomeGuide(0,postTrialGuideOptions());
+        startV170HomeGuide();
       }
     }
     else if(value==='report'){
@@ -30776,8 +30991,8 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       if(initialRoute.origin.source==='class'&&initialRoute.origin.native?.member&&!profile.premiumUnlocked)setMembershipReviewState('subscription');
       followRoute(initialRoute,true);
     }else{
-      const directSource=location.hash.match(/^#advisor-(class|plans?|report|study|home|b-schedule)$/)?.[1];
-      startScene(scene||(directSource==='b-schedule'?'schedule':directSource));
+      const directSource=location.hash.match(/^#advisor-(class|plans?|report|study|home)$/)?.[1];
+      startScene(scene||(location.hash==='#advisor-b-schedule'?'schedule':directSource));
       if(scene==='missing'){
         openChat('class');
         if(!liveModel)answer('level','Is the trial report ready?');
@@ -30786,9 +31001,17 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       }
     }
     window.addEventListener('popstate',event=>{
+      const route=event.state?.ccRoute;
+      if(!chat.hidden&&route?.kind==='advisor'&&route.origin.key===currentOrigin?.key&&
+         (route.historyOpen||chat.dataset.ccTranscript==='open')){
+        hasBackRequest=false;
+        showHistoryPage(!!route.historyOpen);
+        persistChat();
+        return;
+      }
       cancelPendingTurn();
       voice.stop();
-      if(event.state?.ccRoute)followRoute(event.state.ccRoute);
+      if(route)followRoute(route);
     });
     const resetAvatar=()=>{
       stopAvatarTyping();
@@ -30800,7 +31023,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     });
     avatarObserver.observe(chat,{attributes:true,attributeFilter:['class','hidden']});
     avatarObserver.observe(el('wrap-portrait'),{attributes:true,attributeFilter:['style']});
-    document.addEventListener('visibilitychange',resetAvatar);
+    document.addEventListener('visibilitychange',()=>{resetAvatar();schedule();});
     window.addEventListener('pagehide',()=>{cancelPendingTurn();persistChat();voice.stop();});
     field.addEventListener('input',()=>{
       persistChat();
