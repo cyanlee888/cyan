@@ -29266,8 +29266,11 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 .cc-review-failures{margin-top:10px}
 .cc-review-failures summary{cursor:pointer;padding:4px 0}
 .cc-tools a{display:block;padding:7px 8px;border:1px solid #d8e1ee;border-radius:8px;background:white;color:#303c60;text-decoration:none;font:600 12px/1.4 system-ui,sans-serif}
+.cc-tools a[hidden]{display:none}
+.cc-tools [data-cc-restore-network]{padding:7px 8px;border:1px solid #abbfed;border-radius:8px;background:#eef4ff;color:#183f85;text-align:start;font:inherit;cursor:pointer}
 .cc-tools a:first-child,.cc-tools a[aria-current="page"]{color:#183f85;background:#eef4ff;border-color:#abbfed}
 .cc-fab,.cc-invitation button,.cc-chat button{font:700 14px/1.3 system-ui,sans-serif;cursor:pointer}
+#cc-fab.cc-b-floating::after{display:none}
 #screen-class #hub-panel-class .class-teacher-card{z-index:5}
 #screen-class #hub-panel-class .class-teacher-visual{width:245px;background-image:none!important}
 #screen-class #hub-panel-class .class-teacher-visual img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom}
@@ -29439,6 +29442,12 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 .cc-line,.cc-failure{white-space:pre-line;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
 .cc-line.sample{margin:8px 0;color:#f4f2ff;padding:9px 12px;background:#333b73;border-radius:16px;text-align:start}
 .cc-example-art{display:block;width:100%;height:95px;object-fit:cover;border-radius:10px;margin-bottom:6px}
+.cc-video-card{
+  width:min(100%,var(--cc-message-width));margin:0 0 12px;overflow:hidden;
+  border:1px solid #c4ccff50;border-radius:16px;background:#252e58;color:#fff
+}
+.cc-video-card video{display:block;width:100%;aspect-ratio:16/9;background:#111630}
+.cc-video-card figcaption{padding:8px 12px;font-size:14px;font-weight:700}
 .cc-voice-facts{
   margin:0 0 8px;padding:8px 12px;border:1px solid #b8bcf744;border-radius:14px;
   background:#242b52;color:#f2f1ff;font-size:12px;text-align:left
@@ -29451,6 +29460,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 :is(.cc-actions,.cc-failure) button{min-height:44px;border:1px solid #f9bc66;border-radius:15px;padding:5px 13px;color:#301e10;background:#ffdca7;font-weight:750}
 :is(.cc-actions,.cc-failure) button:disabled{color:#f2efff;background:#525873;border-color:#a0add38c}
 .cc-failure{display:grid;justify-items:start;gap:7px}
+.cc-send-failure{margin-inline: auto 0;justify-items:end;text-align:end}
 .cc-failure p{margin:0}
 .cc-actions button[hidden],.cc-action-status[hidden]{display:none}
 .cc-action-status{align-self:center;margin:0;color:#dce7ff;font-size:13px;line-height:1.35}
@@ -29534,13 +29544,15 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 }
 </style>
 <header class="cc-review" id="cc-states">
-  <span>Max 课程顾问 <small id="cc-review-mode">使用演示数据，回复分段显示</small></span>
+  <span>Max 课程顾问 <small id="cc-review-mode">样例问答 · 使用预设回复</small></span>
   <nav class="cc-tools" aria-label="Max 课程顾问快捷页面">
     <a href="CC-Agent-ui-demo.html" data-cc-scene="">从头开始</a>
+    <a data-cc-model-preview hidden>回到模型问答</a>
     <a href="?ccScene=onboarding" data-cc-scene="onboarding">Onboarding · Max 打招呼</a>
     <a href="?ccScene=trial" data-cc-scene="trial">体验课开始 · Max 引导</a>
     <a href="?ccScene=schedule" data-cc-scene="schedule">稍后上课 · 预约</a>
     <a href="?ccScene=plan" data-cc-scene="plan">课前学习计划</a>
+    <a href="?ccScene=plan&amp;ccReply=sample&amp;ccVideoExample=1#advisor-plan" data-cc-video-example>顾问 · 视频回复</a>
     <a href="?ccScene=report" data-cc-scene="report">体验课报告</a>
     <a href="?ccScene=study" data-cc-scene="study">课后学习计划</a>
     <a href="?ccScene=plans" data-cc-scene="plans">套餐与支付</a>
@@ -29548,6 +29560,22 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     <a href="?ccScene=class" data-cc-scene="class">Class · 左侧 Max 入口</a>
     <a href="?ccScene=class-member" data-cc-scene="class-member">Class · 会员切换级别</a>
   </nav>
+  <details class="cc-review-failures">
+    <summary>体验录音异常</summary>
+    <nav class="cc-tools" aria-label="录音异常示例">
+      <a href="?ccScene=plan&amp;ccReply=sample&amp;ccVoiceFailure=interrupted#advisor-plan" data-cc-failure-example>录音中断</a>
+      <a href="?ccScene=plan&amp;ccReply=sample&amp;ccVoiceFailure=no-speech#advisor-plan" data-cc-failure-example>未识别到内容</a>
+      <a href="?ccScene=plan&amp;ccReply=sample&amp;ccVoiceFailure=transcription#advisor-plan" data-cc-failure-example>转写失败</a>
+    </nav>
+  </details>
+  <details class="cc-review-failures">
+    <summary>体验发送异常</summary>
+    <nav class="cc-tools" aria-label="发送异常示例">
+      <a href="?ccScene=plan&amp;ccReply=sample&amp;ccSendFailure=send#advisor-plan" data-cc-failure-example>发送失败</a>
+      <a href="?ccScene=plan&amp;ccReply=sample&amp;ccSendFailure=offline#advisor-plan" data-cc-failure-example>网络已断开</a>
+      <button type="button" data-cc-restore-network hidden>模拟恢复网络</button>
+    </nav>
+  </details>
   <details class="cc-review-failures">
     <summary>体验回复失败与重试</summary>
     <nav class="cc-tools" aria-label="回复失败示例">
@@ -29621,15 +29649,17 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 </section>
 <link rel="stylesheet" href="assets/cc-advisor/variant-b.css">
 <script src="assets/cc-advisor/variant-b.js"></script>
-<script src="assets/cc-advisor/voice-demo.js?v=7dc73e7d5a57"></script>
+<script src="assets/cc-advisor/voice-demo.js?v=66f2ce0db67e"></script>
 <script id="cc-advisor">
 (() => {
   'use strict';
   const el = id => document.getElementById(id);
   const params=new URLSearchParams(location.search);
   const sampleReplies=params.get('ccReply')==='sample';
-  const runtime=sampleReplies?'prototype':document.querySelector('meta[name="cc-advisor-runtime"]').content;
+  const defaultRuntime=document.querySelector('meta[name="cc-advisor-runtime"]').content;
+  const runtime=sampleReplies?'prototype':defaultRuntime;
   const liveModel=runtime==='model';
+  const videoPreview=sampleReplies&&params.get('ccVideoExample')==='1';
   const legacy=params.get('cc');
   const requestedScene=params.get('ccScene')||(!['a','b'].includes(legacy)?legacy:'')||'';
   const scene=requestedScene==='offline'?'plans':requestedScene==='missing'&&liveModel?'report':requestedScene;
@@ -29639,6 +29669,10 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   const onboardedFields=['name','age','ageDataValue','learner','level','goal','goalLabel','goals','goalLabels','profileComplete'];
   const chat = el('cc-chat');
   const log = chat.querySelector('.cc-thread'), topics = chat.querySelector('.cc-topics');
+  const recordingNotice=document.createElement('p');
+  recordingNotice.className='cc-failure';
+  recordingNotice.dataset.ccRecordingError='';
+  recordingNotice.setAttribute('role','status');
   const openingQuestions=log.querySelector('.cc-opening-questions');
   const maxOpeningQuestions=3;
   const shortcuts=el('cc-states');
@@ -29657,7 +29691,13 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     window.CCMaxVoice.stop(paywall);
     schedule();
   }
-  const labels = {method:'How does a lesson work?', example:'Show me a teaching example', fit:'My child is a beginner', readiness:'My child isn’t here', level:'What did the trial show?', hard:'The sentences felt too hard', repeat:'Why did it ask for another try?', cause:'Can you tell what caused it?', next:'What can we do next?', compare:'Compare Pro and Max', fitPlan:'We can study twice a week', price:'How much is it?', promo:'Is there a discount?', trial:'Is the trial free?', cancel:'How does renewal work?', buy:'I’d like to subscribe'};
+  const labels = {method:'How does a lesson work?', example:'Show me a teaching example', storyVideo:'Show me a Dino Story video', fit:'My child is a beginner', readiness:'My child isn’t here', level:'What did the trial show?', hard:'The sentences felt too hard', repeat:'Why did it ask for another try?', cause:'Can you tell what caused it?', next:'What can we do next?', compare:'Compare Pro and Max', fitPlan:'We can study twice a week', price:'How much is it?', promo:'Is there a discount?', trial:'Is the trial free?', cancel:'How does renewal work?', buy:'I’d like to subscribe'};
+  const storyVideo={
+    id:'who-is-the-alien',
+    title:'Who Is the Alien?',
+    src:'assets/ip-who-is-the-alien.mp4',
+    poster:'assets/v200/ip-who-is-the-alien-poster.jpg'
+  };
   const entryPrompts = {
     class:{opener:'Would you like to see how a lesson works or where your child could start?',topics:['method','fit']},
     home:{
@@ -29741,6 +29781,11 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   function entryPromptFor(source,hasReport){
     const prompt=entryPrompts[entryPromptSource(source,hasReport)];
+    if(videoPreview&&source==='plan'){
+      return modelLanguage==='zh-CN'
+        ?{opener:'想看看 Dino 的动画吗？',topics:['storyVideo'],labels:{storyVideo:'看一段 Dino 动画'}}
+        :{opener:'Would you like to watch a Dino Story video?',topics:['storyVideo']};
+    }
     if(source==='class'&&profile.premiumUnlocked)return {...prompt,topics:['easier','harder']};
     if(source==='plans'&&paymentHelp)return {...prompt,topics:[paymentHelp==='fail'?'paymentFailed':'paymentCanceled','price']};
     return prompt;
@@ -29811,10 +29856,20 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       }
     }
   }
+  function showRecordingNotice(message){
+    if(message){
+      log.append(recordingNotice);
+      recordingNotice.textContent=message;
+    }else if(recordingNotice.parentNode===log){
+      recordingNotice.remove();
+    }else return;
+    showCurrentTurn();
+  }
   function showCurrentTurn(scrollTop,question=Array.from(log.children).findLast(node=>node.matches('.cc-line.parent'))){
     if(!screenVisible(chat))return;
     const reply=question?.nextElementSibling;
-    const anchor=reply&&!reply.hasAttribute('data-cc-thinking')?reply:question;
+    const turnAnchor=reply&&!reply.matches('[data-cc-thinking],.cc-send-failure')?reply:question;
+    const anchor=recordingNotice.parentNode===log?recordingNotice:turnAnchor;
     if(!anchor){
       log.style.removeProperty('--cc-turn-height');
       log.scrollTop=0;
@@ -29876,6 +29931,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function restoreSource(origin,rebuild=false){
     if(!origin||!pageIds[origin.source])return;
     cancelPendingTurn();
+    pauseAdvisorVideos();
     voice.stop();
     chat.hidden=true;chat.classList.remove('active');
     const source=origin.source;
@@ -29947,6 +30003,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const entries=Array.from(log.children).filter(node=>!node.hasAttribute('data-cc-model-transient')).map(node=>{
       if(node.classList.contains('cc-line'))return {type:'line',kind:node.classList.contains('parent')?'parent':node.classList.contains('sample')?'sample':'advisor',text:node.textContent,illustrated:!!node.querySelector('.cc-example-art'),incomplete:node.hasAttribute('data-cc-incomplete-reply')};
       if(node.dataset.ccFailure)return {type:'failure',code:node.dataset.ccFailure,topic:node.dataset.ccTopic};
+      if(node.dataset.ccVideo)return {type:'video',id:node.dataset.ccVideo};
       if(node.classList.contains('cc-actions'))return {type:'actions',buttons:(actionControls.get(node)||[]).map(entry=>entry.action)};
       if(node.classList.contains('cc-voice-facts'))return {
         type:'facts',title:node.querySelector('strong').textContent,
@@ -29971,13 +30028,15 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
         const item=bubble(lastOpening?entryPrompts[lastOpening].opener:entry.text,entry.kind);
         if(entry.illustrated)addExampleArt(item);
         if(entry.incomplete)item.dataset.ccIncompleteReply='';
-      }else if(entry.type==='failure'&&Object.hasOwn(modelFailures,entry.code)){
+      }else if(entry.type==='failure'&&Object.hasOwn(turnFailures,entry.code)){
         const asked=Array.from(log.children).findLast(node=>node.matches('.cc-line.parent'));
         const partial=asked?.nextElementSibling;
         if(asked)addTurnFailure(entry.code,asked,entry.topic,partial?.hasAttribute('data-cc-incomplete-reply')?partial:null);
       }else if(entry.type==='actions'){
         const buttons=entry.buttons||entry.captions.map(label=>({label}));
         controls(buttons.map(({id,label,option,target})=>modelAction(id||legacyActions[label],label,option,target)).filter(Boolean));
+      }else if(entry.type==='video'&&entry.id===storyVideo.id){
+        addStoryVideo();
       }
       else if(entry.type==='facts')addVoiceFacts(entry.title,entry.rows);
     }
@@ -29991,6 +30050,33 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   function addExampleArt(container){
     const art=document.createElement('img');art.src='assets/cc-advisor/demo-cat.webp';art.alt='Illustrated example: identifying a cat';art.className='cc-example-art';container.prepend(art);
+  }
+  function pauseAdvisorVideos(except){
+    for(const video of log.querySelectorAll('.cc-video-card video')){
+      if(video!==except&&!video.paused)video.pause();
+    }
+  }
+  function addStoryVideo(){
+    const card=document.createElement('figure');
+    card.className='cc-video-card';
+    card.dataset.ccVideo=storyVideo.id;
+    const caption=document.createElement('figcaption');
+    caption.textContent=storyVideo.title;
+    const video=document.createElement('video');
+    video.controls=true;
+    video.playsInline=true;
+    video.preload='none';
+    video.setAttribute('aria-label',storyVideo.title);
+    video.poster=storyVideo.poster;
+    video.src=storyVideo.src;
+    video.addEventListener('play',()=>{
+      if(document.hidden||!screenVisible(chat)){video.pause();return;}
+      pauseAdvisorVideos(video);
+      stopAdvisorSpeaking();
+      syncAvatar();
+    });
+    card.append(video,caption);
+    log.append(card);
   }
   function addVoiceFacts(title,rows){
     const card=document.createElement('div'), heading=document.createElement('strong'), list=document.createElement('dl');
@@ -30026,7 +30112,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     if(hasBackRequest)return;
     const route=history.state?.ccRoute;
     if(route?.kind==='advisor'||route?.kind==='action'){
-      cancelPendingTurn();persistChat();voice.stop();hasBackRequest=true;history.back();
+      cancelPendingTurn();pauseAdvisorVideos();persistChat();voice.stop();hasBackRequest=true;history.back();
     }
   }
   function openAction(destination,navigate){
@@ -30154,6 +30240,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     state.source=source;
     chat.dataset.source=source;
     setAdvisorTeacher(teacherForAdvisor(source));
+    pauseAdvisorVideos();
     log.replaceChildren();
     field.value='';
     state.lastSource=source;
@@ -30162,7 +30249,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     bubble(entryPromptFor(source).opener);
     setOpeningQuestions();
     presentChat();
-    if(playOpening)playAdvisorOpener(entryPromptSource(source));
+    if(playOpening&&!(videoPreview&&source==='plan'))playAdvisorOpener(entryPromptSource(source));
   }
   function openChat(source){
     if(source==='b-schedule'||!pageIds[source]||(profile.premiumUnlocked&&source!=='class'))return;
@@ -30295,6 +30382,10 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
         bubble('Here’s a simulated teaching example.');const example=bubble('Teacher: Look at this animal. It says “meow.” What is it?\nChild: …\nTeacher: It’s a cat. Let’s try one word together: “cat.”\nChild: Cat!','sample');
         addExampleArt(example);
         break;
+      case 'storyVideo':
+        bubble(modelLanguage==='zh-CN'?'这里可以直接播放一段 Dino Story 动画。':'Here’s a Dino Story video you can play right here.');
+        addStoryVideo();
+        break;
       case 'fit':
         if(stage==='missing'){bubble('For a beginner, pictures and short practice turns can help. Your child has already finished the trial. Its report is still being prepared, so I can’t confirm a personal starting level yet.');break;}
         bubble(stage==='after'?'The completed trial gives us a starting point for '+name()+'. Shall we look at its teaching recommendation?':'A beginner can start by listening, pointing and repeating a single word with the teacher. Before a trial, the starting level is a suggestion based on what the family tells us.');
@@ -30352,9 +30443,16 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
           ?'Check the payment result in the store before you try again. You can review your plan and checkout terms when you are ready.'
           :'You can return to the membership page to review the available plans before deciding.');
         controls([modelAction('paywall:current')]);break;
-      case 'buy':
-        bubble('You can review the exact plan, amount and renewal terms on the membership page. You choose whether to continue.');
-        controls([modelAction('paywall:current','Review plans and subscribe')]);break;
+      case 'buy':{
+        const zh=modelLanguage==='zh-CN';
+        if(profile.premiumUnlocked){
+          bubble(zh?'你已经开通会员，可以继续使用会员课程。':'Your membership is already active. You can keep taking member lessons.');
+        }else{
+          bubble(zh?'可以先打开套餐与支付页，选好套餐，确认价格和续费规则后再购买。':'Open plans and payment to choose a plan and review the price and renewal terms before buying.');
+          controls([modelAction('paywall:current')]);
+        }
+        break;
+      }
       case 'price':case 'promo':case 'trial':case 'cancel':showMoney(id);break;
       default:
         bubble('I don’t have a verified answer for that question here. I can explain the teaching approach, the trial report or the membership terms shown in the app.');
@@ -30367,7 +30465,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const lower=/\b(?:easier|lower) level\b|降(?:个?级|一级)|低一(?:级|个\s*level)/;
     const higher=/\b(?:harder|higher|more advanced) level\b|升(?:个?级|一级)|高一(?:级|个\s*level)/;
     const relevant=clauses.filter(text=>!other.test(text)||lower.test(text)||higher.test(text));
-    const easier=relevant.some(text=>lower.test(text)||/(?<!not )too (?:hard|difficult|advanced|challenging)|(?<!不)太难|偏难|有点难|跟不上|简单一点/.test(text));
+    const easier=relevant.some(text=>lower.test(text)||/(?<!not )too (?:hard|difficult|advanced|challenging)|(?<!不)太难|偏难|有点难|比较难|难度(?:太|过|偏|有点)高|跟不上|简单一点/.test(text));
     const harder=relevant.some(text=>higher.test(text)||/(?<!not )too (?:easy|simple|basic)|(?<!不)太(?:容易|简单)|偏简单|难一点/.test(text));
     if(!easier&&!harder&&clauses.some(text=>other.test(text)))return 'unrelated';
     return easier===harder?null:easier?'easier':'harder';
@@ -30376,6 +30474,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const text=raw.toLowerCase();
     const suggestedTopic=Object.keys(labels).find(id=>topicLabel(id).toLowerCase()===text||labels[id].toLowerCase()===text);
     if(suggestedTopic)return suggestedTopic;
+    if(/\bdino(?: story)? video\b|dino.*动画/i.test(text)||videoPreview&&/视频|\bvideo\b/i.test(text))return 'storyVideo';
     const followUp=text.replace(/[\s?!.！？。]+$/u,'');
     if(/^(?:为什么(?:呢|呀|啊|吗)?|为啥(?:呢|呀|啊)?|why(?: is that| so)?|how come)$/.test(followUp))return 'why';
     const difficulty=difficultyDirection(text);
@@ -30393,7 +30492,8 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       ['repeat',/repeat|again and again|microphone|收音|跟读|重复/],['hard',/too hard|too difficult|long sentence|听不懂|太难|长句/],
       ['fitPlan',/twice|two lessons|2 lessons|一周两|每周两/],['promo',/discount|promo|cheaper|优惠|折扣/],
       ['cancel',/cancel|renew|取消|续费/],['trial',/free trial|trial free|免费试用/],['price',/price|how much|cost|价格|多少钱/],
-      ['buy',/buy|purchase|subscribe|付费|购买/],['compare',/package|compare|benefit|membership|pro\b|max\b|套餐|权益/],
+      ['buy',/buy|purchase|subscribe|付费|购买|(?:^|(?<!不)(?:想|要|打算|准备|帮我|怎么|如何))\s*(?:买|开通?|订购|订阅)\s*(?:一个|个)?\s*(?:会员|套餐)|(?:会员|套餐)怎么(?:买|开通?)/],
+      ['compare',/package|compare|benefit|membership|pro\b|max\b|会员|套餐|权益/],
       ['level',/report|level|progress|报告|水平|表现/],['next',/what.*next|next step|下一步/],
       ['readiness',/not here|isn.t here|later|不在|稍后/],['example',/example|show me|示例|演示/],
       ['fit',/beginner|zero|suitable|keep up|follow along|new to english|基础|适合|跟得上/],['method',/how.*(teach|lesson|work)|how.*learn|what happens in a lesson|怎么.*教|怎么.*学|怎么上课|课怎么上/]
@@ -30539,6 +30639,17 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     connection:['暂时连不上，请重试。','I can’t connect right now. Please try again.'],
     interrupted:['回复中断了，请重试。','The reply was interrupted. Please try again.']
   };
+  const sendFailures={
+    send:['发送失败。','Message not sent.'],
+    offline:['网络已断开，请在网络恢复后重试。','You’re offline. Try again when you’re back online.']
+  };
+  const turnFailures={...modelFailures,...sendFailures};
+  const sendPreview=sampleReplies?params.get('ccSendFailure'):null;
+  let nextSendFailure=sendPreview==='send';
+  let previewOffline=sendPreview==='offline';
+  const restoreNetwork=shortcuts.querySelector('[data-cc-restore-network]');
+  restoreNetwork.hidden=!previewOffline;
+  if(previewOffline)restoreNetwork.closest('details').open=true;
   let pendingTurn=null;
   let avatarMotion;
   let speakingOpener=null;
@@ -30650,6 +30761,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     }
     const recent=Array.from(log.querySelectorAll('.cc-line:is(.parent,.advisor,.sample):not([data-cc-model-transient],[data-cc-incomplete-reply])'))
       .filter(node=>node.compareDocumentPosition(asked)&Node.DOCUMENT_POSITION_FOLLOWING)
+      .filter(node=>!Object.hasOwn(sendFailures,node.nextElementSibling?.dataset.ccFailure))
       .slice(-8)
       .map(node=>{
         const text=node.textContent.trim();
@@ -30662,18 +30774,30 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   function refreshTurnControls(){
     sendButton.disabled=!!pendingTurn;
-    for(const button of log.querySelectorAll('.cc-failure button'))button.disabled=!!pendingTurn;
+    for(const button of log.querySelectorAll('.cc-failure button')){
+      button.disabled=!!pendingTurn||(previewOffline&&button.parentElement.dataset.ccFailure==='offline');
+    }
     voice.refresh();
     syncAvatar();
   }
+  restoreNetwork.addEventListener('click',()=>{
+    previewOffline=false;
+    restoreNetwork.hidden=true;
+    for(const status of log.querySelectorAll('[data-cc-failure="offline"] p')){
+      status.textContent=modelLanguage==='zh-CN'?'网络已恢复，可以重试。':'You’re back online. Try sending again.';
+    }
+    refreshTurnControls();
+    window.demoStatePanel?.panel?.classList.remove('open');
+  });
   function addTurnFailure(code,asked,topic,partial){
     const row=document.createElement('div');
     row.className='cc-failure';
+    row.classList.toggle('cc-send-failure',Object.hasOwn(sendFailures,code));
     row.dataset.ccFailure=code;
     if(topic)row.dataset.ccTopic=topic;
     const message=document.createElement('p');
     message.setAttribute('role','status');
-    message.textContent=modelFailures[code][modelLanguage==='zh-CN'?0:1];
+    message.textContent=turnFailures[code][modelLanguage==='zh-CN'?0:1];
     const retry=makeButton(modelLanguage==='zh-CN'?'重试':'Try again',()=>{
       if(pendingTurn)return;
       if(field.value===asked.textContent)field.value='';
@@ -30841,8 +30965,20 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   function submitQuestion(question,topic,retry){
     if(pendingTurn)return false;
+    if(retry&&previewOffline)return false;
     stopAvatarTyping();
     stopAdvisorSpeaking();
+    pauseAdvisorVideos();
+    const sendFailure=previewOffline?'offline':!retry&&nextSendFailure?'send':null;
+    nextSendFailure=false;
+    if(sendFailure){
+      const asked=bubble(question,'parent');
+      addTurnFailure(sendFailure,asked,topic);
+      refreshTurnControls();
+      showCurrentTurn(undefined,asked);
+      persistChat();
+      return true;
+    }
     void runAdvisorTurn(beginPendingTurn(question,topic,retry));
     return true;
   }
@@ -30851,6 +30987,8 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     getVoiceSample:()=>topicLabel(entryPromptFor(state.source).topics[0]),
     isBusy:()=>!!pendingTurn,
     language:modelLanguage,
+    recordingFailure:sampleReplies?params.get('ccVoiceFailure'):null,
+    onRecordingError:showRecordingNotice,
     getSuggestions:()=>Array.from(topics.children,button=>button.textContent),
     maxSuggestions:maxOpeningQuestions,
     onModeChange:onAvatarInputMode
@@ -30896,8 +31034,9 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   fab.id='cc-fab';
   fab.className='cc-fab cc-b-floating';
   fab.setAttribute('aria-label','Ask Max, your AI course advisor');
-  fab.innerHTML='<img alt=""><span>Ask Max</span>';
-  fab.querySelector('img').src=maxTeacher.image;
+  const fabAvatar=document.createElement('img');
+  fabAvatar.alt='';fabAvatar.src=maxTeacher.image;
+  fab.append(fabAvatar);
   const fabFooterObserver=new ResizeObserver(schedule);
   let fabFooter=null;
   function watchFabFooter(foot){
@@ -30914,8 +31053,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     if(fab.dataset.teacher!==teacher.id){
       fab.dataset.teacher=teacher.id;
       fab.setAttribute('aria-label','Ask '+teacher.name+', your AI course advisor');
-      fab.querySelector('img').src=teacher.image;
-      fab.querySelector('span').textContent='Ask '+teacher.name;
+      fabAvatar.src=teacher.image;
     }
     const bounds=target.getBoundingClientRect();
     const scale=bounds.height/target.offsetHeight||1;
@@ -30923,7 +31061,6 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const reserved=Math.max(0,(bounds.bottom-footerTop)/scale);
     fab.style.setProperty('--cc-fab-bottom',reserved+12+'px');
     fab.dataset.source=source;
-    fab.querySelector('span').hidden=source==='plans';
     fab.hidden=false;
   }
   function showPaymentHelp(){
@@ -31182,7 +31319,14 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     if(url.href!==location.href||saved!==current)history.replaceState(saved,'',url);
   }
   function refreshReviewShortcuts(){
-    for(const link of shortcuts.querySelectorAll('[data-cc-scene]')){
+    if(sampleReplies&&defaultRuntime==='model'){
+      const modelLink=shortcuts.querySelector('[data-cc-model-preview]');
+      const url=new URL(location.href);
+      for(const key of ['ccReply','ccFailure','ccVoiceFailure','ccSendFailure','ccVideoExample'])url.searchParams.delete(key);
+      modelLink.href=url.href;
+      modelLink.hidden=false;
+    }
+    for(const link of shortcuts.querySelectorAll('[data-cc-scene],[data-cc-failure-example],[data-cc-video-example]')){
       const url=new URL(link.getAttribute('href'),location.href);
       if(params.has('ccLang'))url.searchParams.set('ccLang',modelLanguage);
       if(sampleReplies)url.searchParams.set('ccReply','sample');
@@ -31200,7 +31344,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     if(liveModel)el('cc-review-mode').textContent='回复由模型生成，收到后分段显示 · 套餐和报告使用测试数据';
     refreshReviewShortcuts();
     shortcuts.addEventListener('click',event=>{
-      const link=event.target.closest('a[data-cc-scene],a[data-cc-failure-example]');
+      const link=event.target.closest('a[data-cc-scene],a[data-cc-failure-example],a[data-cc-video-example]');
       if(!link||link.href!==location.href||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
       event.preventDefault();
       history.replaceState(null,'');
@@ -31237,6 +31381,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     window.addEventListener('popstate',event=>{
       const route=event.state?.ccRoute;
       cancelPendingTurn();
+      pauseAdvisorVideos();
       voice.stop();
       if(route)followRoute(route);
     });
@@ -31250,8 +31395,8 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     });
     avatarObserver.observe(chat,{attributes:true,attributeFilter:['class','hidden']});
     avatarObserver.observe(el('wrap-portrait'),{attributes:true,attributeFilter:['style']});
-    document.addEventListener('visibilitychange',()=>{resetAvatar();schedule();});
-    window.addEventListener('pagehide',()=>{cancelPendingTurn();persistChat();voice.stop();});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAdvisorVideos();resetAvatar();schedule();});
+    window.addEventListener('pagehide',()=>{cancelPendingTurn();pauseAdvisorVideos();persistChat();voice.stop();});
     field.addEventListener('input',()=>{
       persistChat();
       stopAvatarTyping();
