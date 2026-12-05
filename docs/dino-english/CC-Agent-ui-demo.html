@@ -20020,7 +20020,7 @@ const ccPreviewStorage = {
       function groupByKey(key) { for (var i = 0; i < groups.length; i++) { if (groups[i].key === key) return groups[i]; } return null; }
 
       function sync() {
-        panel.querySelectorAll(".sp-seg button").forEach(function (btn) {
+        panel.querySelectorAll(".sp-seg button[data-sp-group]").forEach(function (btn) {
           btn.classList.toggle("on", String(getValue(btn.dataset.spGroup)) === btn.dataset.spVal);
         });
       }
@@ -29263,6 +29263,8 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 .cc-review > span{display:block;margin-bottom:6px}
 .cc-review small{display:block;color:#6b8197;font-weight:450}
 .cc-tools{display:grid;gap:4px;padding-top:5px}
+.cc-review-failures{margin-top:10px}
+.cc-review-failures summary{cursor:pointer;padding:4px 0}
 .cc-tools a{display:block;padding:7px 8px;border:1px solid #d8e1ee;border-radius:8px;background:white;color:#303c60;text-decoration:none;font:600 12px/1.4 system-ui,sans-serif}
 .cc-tools a:first-child,.cc-tools a[aria-current="page"]{color:#183f85;background:#eef4ff;border-color:#abbfed}
 .cc-fab,.cc-invitation button,.cc-chat button{font:700 14px/1.3 system-ui,sans-serif;cursor:pointer}
@@ -29322,6 +29324,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   .cc-invitation .cc-ask,.cc-invitation .cc-x {font-size:11px;padding:6px 7px}
 }
 #cc-chat.screen{
+  --cc-message-width:min(87%,380px);
   padding:0;height:100%;min-height:0;overflow:hidden;animation:none;
   color:#f9f8ff;background:linear-gradient(180deg,#0a103838,#0c13334d 32%,#0b102daf 62%,#0b102df2),
     #131737 url("assets/cc-advisor/voice-studio.jpg") center/cover no-repeat;
@@ -29334,17 +29337,14 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 .cc-chat-head h1{margin:0;font:700 21px/1.2 var(--display);color:#fff}
 .cc-chat-head p{margin:3px 0 0;color:#d2d6fa;font-size:12px;line-height:1.35}
 .cc-chat-identity{flex:1;min-width:0}
-.cc-chat-actions{display:flex;align-items:center;gap:6px;flex:none}
-.cc-chat :is(.cc-back,.cc-history-toggle,.cc-mute-toggle){
+.cc-chat :is(.cc-back,.cc-mute-toggle){
   min-width:44px;min-height:44px;display:grid;place-items:center;flex:none;
   color:#fff;background:#eef0ff17;border:1px solid #f0efff38;border-radius:24px
 }
-.cc-back svg,.cc-history-toggle svg,.cc-mute-toggle svg,.cc-compose svg{
+.cc-back svg,.cc-mute-toggle svg,.cc-compose svg{
   width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round
 }
-.cc-chat .cc-history-toggle{grid-auto-flow:column;gap:5px;padding:0 10px;font-size:12px}
-.cc-history-toggle svg{width:16px;height:16px}
-.cc-chat :is(.cc-history-toggle[aria-expanded="true"],.cc-mute-toggle[aria-pressed="true"]){background:#eef0ff;color:#252952}
+.cc-chat .cc-mute-toggle[aria-pressed="true"]{background:#eef0ff;color:#252952}
 .cc-chat .cc-mute-toggle{
   position:absolute;z-index:2;right:0;bottom:0;padding:0;
   background:#252952;border-color:#e3e3ffb3;box-shadow:0 3px 12px #0d123d73
@@ -29421,31 +29421,42 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   #cc-chat[data-cc-avatar="thinking"] .cc-thinking-dots i{animation:none}
 }
 .cc-thread{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 16px 14px;scrollbar-width:thin}
-#cc-chat:not([data-cc-transcript="open"]) .cc-thread > :not([data-cc-voice-current]){display:none}
-#cc-chat:not([data-cc-transcript="open"]) .cc-line.advisor{
-  max-width:32ch;margin:5px auto 10px;color:#fff;background:none;border:0;padding:0;text-align:center
+.cc-thread::after{
+  content:"";display:block;height:max(0px,calc(100% - var(--cc-turn-height,100%)))
 }
-#cc-chat:not([data-cc-transcript="open"]) .cc-line.parent{
-  width:fit-content;max-width:min(100%,32ch);margin:5px auto 8px;padding:8px 14px;
-  border:1px solid #f2f4ff9e;border-radius:16px;background:#e3e9ff;color:#18234d;text-align:center
+.cc-line:is(.advisor,.parent),.cc-failure{
+  width:fit-content;max-width:var(--cc-message-width);padding:10px 13px;text-align:start
 }
-#cc-chat:not([data-cc-transcript="open"]) .cc-line.advisor[data-cc-model-transient]:not([data-cc-model-error]){
+.cc-line.advisor,.cc-failure{
+  margin:0 auto 12px 0;color:#fff;background:#252e58;border:1px solid #c4ccff50;border-radius:5px 17px 17px 17px
+}
+.cc-line.parent{
+  margin:0 0 12px auto;color:#18234d;background:#e3e9ff;border:1px solid #f2f4ff9e;border-radius:17px 5px 17px 17px
+}
+.cc-line.advisor[data-cc-model-transient]:not([data-cc-model-error]){
   color:#d2dcff;font-size:13px
 }
-.cc-line{white-space:pre-line;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
-.cc-line.sample{max-width:310px;margin:8px auto;color:#f4f2ff;padding:9px 12px;background:#333b73;border-radius:16px}
+.cc-line,.cc-failure{white-space:pre-line;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
+.cc-line.sample{margin:8px 0;color:#f4f2ff;padding:9px 12px;background:#333b73;border-radius:16px;text-align:start}
 .cc-example-art{display:block;width:100%;height:95px;object-fit:cover;border-radius:10px;margin-bottom:6px}
 .cc-voice-facts{
-  max-width:310px;margin:0 auto 8px;padding:8px 12px;border:1px solid #b8bcf744;border-radius:14px;
+  margin:0 0 8px;padding:8px 12px;border:1px solid #b8bcf744;border-radius:14px;
   background:#242b52;color:#f2f1ff;font-size:12px;text-align:left
 }
 .cc-voice-facts dl{display:grid;gap:3px;margin:3px 0 0}
 .cc-voice-facts dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1px 8px;padding:3px 0 0;border-top:1px solid #c0c8ff29}
 .cc-voice-facts dd{font-weight:600;margin:0}
-.cc-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:1px 0 4px}
-.cc-actions button{min-height:44px;border:1px solid #f9bc66;border-radius:15px;padding:5px 13px;color:#301e10;background:#ffdca7;font-weight:750}
+.cc-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;margin-bottom:12px;padding:1px 0 4px}
+.cc-thread > :is(.cc-voice-facts,.cc-line.sample,.cc-actions){max-width:var(--cc-message-width)}
+:is(.cc-actions,.cc-failure) button{min-height:44px;border:1px solid #f9bc66;border-radius:15px;padding:5px 13px;color:#301e10;background:#ffdca7;font-weight:750}
+:is(.cc-actions,.cc-failure) button:disabled{color:#f2efff;background:#525873;border-color:#a0add38c}
+.cc-failure{display:grid;justify-items:start;gap:7px}
+.cc-failure p{margin:0}
+.cc-actions button[hidden],.cc-action-status[hidden]{display:none}
+.cc-action-status{align-self:center;margin:0;color:#dce7ff;font-size:13px;line-height:1.35}
+.cc-level-trial-card .cc-action-status{margin-inline:0}
 .cc-level-trial-card{
-  display:grid;gap:10px;width:min(100%,310px);margin:0 auto;padding:12px;
+  display:grid;gap:10px;width:min(100%,310px);padding:12px;
   border:1px solid #c4cdff80;border-radius:18px;background:#242b52;color:#f9f8ff;text-align:left;box-sizing:border-box
 }
 .cc-level-trial-summary{display:flex;gap:10px;align-items:center}
@@ -29460,31 +29471,16 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   min-width:44px;min-height:44px
 }
 .cc-compose .cc-send:disabled{opacity:.55}
-#cc-chat[data-cc-transcript="open"]{background:#171c39}
-#cc-chat[data-cc-transcript="open"] :is(.cc-voice-stage,.cc-foot,.cc-actions,.cc-line.advisor[data-cc-model-transient]){display:none}
-.cc-history-head{padding-bottom:12px;border-bottom:1px solid #dee1ff27}
-#cc-chat[data-cc-transcript="open"] .cc-thread{padding-top:14px}
-#cc-chat[data-cc-transcript="open"] .cc-line:is(.advisor,.parent){
-  max-width:90%;width:fit-content;padding:9px 12px;margin:0 0 10px;border-radius:17px 17px 17px 5px;background:#313863
-}
-#cc-chat[data-cc-transcript="open"] .cc-line.parent{
-  margin-left:auto;border-radius:17px 17px 5px 17px;background:#cdd8ff;color:#151a42
-}
-.cc-context-card{
-  display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #c4cdff54;background:#2c335d;
-  border-radius:14px;margin:0 0 10px;font-size:13px
-}
-.cc-context-card img{width:45px;height:36px;object-fit:contain;border-radius:7px}
-.cc-context-card div{display:grid;gap:1px}
-.cc-context-card small{font-size:12px;color:#dde2ff}
 .cc-foot{flex:none;padding:9px 16px max(16px,env(safe-area-inset-bottom));background:#141936ee;border-top:1px solid #dee1ff27}
 .cc-voice-sample-label{display:block;margin:0 0 5px;color:#d4dafa;font-size:12px}
-.cc-voice-prompts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.cc-voice-prompts:empty{display:none}
+.cc-voice-prompts{display:grid;gap:6px;margin-bottom:8px}
+.cc-opening-questions{margin:12px auto 14px 0;max-width:var(--cc-message-width)}
+.cc-opening-questions:has(.cc-voice-prompts:empty),.cc-voice-sample-label[hidden]{display:none}
 .cc-voice-prompt{
-  flex:1 1 min-content;min-width:calc(50% - 3px);min-height:44px;padding:5px 6px;background:#283259;
+  min-height:44px;padding:8px 12px;background:#283259;text-align:start;
   border:1px solid #b2bffc56;border-radius:13px;color:#edf0ff;font:700 12px/1.25 var(--font)
 }
+.cc-voice-prompt:disabled{opacity:.6;cursor:default}
 .cc-compose{
   display:flex;gap:7px;align-items:center;padding:3px 4px;
   background:#f5f3ff;border:1px solid #d4cbed;border-radius:28px
@@ -29501,8 +29497,10 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   font:750 15px/1.25 var(--font)
 }
 .cc-compose .cc-recording{gap:4px;padding-left:8px;color:#29234d;font-size:13px}
-.cc-recording span{display:inline-flex;align-items:center;gap:5px;margin-right:auto;white-space:nowrap}
-.cc-recording span::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:#bd355f}
+.cc-recording-clock{display:grid;gap:2px;min-width:0;margin-inline-end:auto;line-height:1.2}
+.cc-recording-clock span{display:inline-flex;align-items:center;gap:5px}
+.cc-recording-clock span::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:#bd355f}
+.cc-recording-clock time{padding-inline-start:13px;font-weight:750;font-variant-numeric:tabular-nums}
 .cc-recording button{
   min-width:44px;min-height:44px;flex:none;padding:0 7px;border:0;border-radius:22px;background:transparent;color:#6b3150;
   font:750 13px/1.25 var(--font)
@@ -29524,19 +29522,19 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 @media(max-width:360px){
   .cc-chat-head{gap:8px;padding-inline:12px}
   .cc-chat-head h1{font-size:18px}
-  .cc-chat .cc-history-toggle{padding:0}
-  .cc-history-label{display:none}
   .cc-voice-portrait{width:clamp(96px,20vh,136px)}
 }
 @media(max-height:580px){
   .cc-chat-head{padding-top:7px;padding-bottom:4px}
-  .cc-voice-stage{padding-top:3px}
+  .cc-voice-stage{padding-block:3px 6px}
   .cc-voice-portrait{width:clamp(78px,20vh,120px)}
+  .cc-opening-questions{margin-top:5px}
+  .cc-voice-prompts{gap:4px}
   .cc-foot{padding-bottom:8px}
 }
 </style>
 <header class="cc-review" id="cc-states">
-  <span>Max 课程顾问 <small id="cc-review-mode">对话、套餐和报告使用演示数据</small></span>
+  <span>Max 课程顾问 <small id="cc-review-mode">使用演示数据，回复分段显示</small></span>
   <nav class="cc-tools" aria-label="Max 课程顾问快捷页面">
     <a href="CC-Agent-ui-demo.html" data-cc-scene="">从头开始</a>
     <a href="?ccScene=onboarding" data-cc-scene="onboarding">Onboarding · Max 打招呼</a>
@@ -29550,24 +29548,22 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     <a href="?ccScene=class" data-cc-scene="class">Class · 左侧 Max 入口</a>
     <a href="?ccScene=class-member" data-cc-scene="class-member">Class · 会员切换级别</a>
   </nav>
+  <details class="cc-review-failures">
+    <summary>体验回复失败与重试</summary>
+    <nav class="cc-tools" aria-label="回复失败示例">
+      <a href="?ccScene=plan&amp;ccReply=sample&amp;ccFailure=timeout#advisor-plan" data-cc-failure-example>等待超时</a>
+      <a href="?ccScene=plan&amp;ccReply=sample&amp;ccFailure=connection#advisor-plan" data-cc-failure-example>连接失败</a>
+      <a href="?ccScene=plan&amp;ccReply=sample&amp;ccFailure=reply#advisor-plan" data-cc-failure-example>未能生成答复</a>
+      <a href="?ccScene=plan&amp;ccReply=sample&amp;ccFailure=interrupted#advisor-plan" data-cc-failure-example>回复中断</a>
+    </nav>
+  </details>
 </header>
 <section id="cc-chat" class="screen cc-chat" data-cc-teacher="max" hidden aria-labelledby="cc-title">
   <header class="cc-chat-head">
     <button type="button" class="cc-back" aria-label="Back">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
     </button>
-    <div class="cc-chat-identity"><h1 id="cc-title">Teacher Max</h1><p id="cc-advisor-subtitle">AI course advisor</p></div>
-    <div class="cc-chat-actions">
-      <button type="button" class="cc-history-toggle" data-cc-transcript-toggle aria-label="History" aria-controls="cc-transcript" aria-expanded="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9"/></svg><span class="cc-history-label">History</span>
-      </button>
-    </div>
-  </header>
-  <header class="cc-chat-head cc-history-head" hidden>
-    <button type="button" class="cc-back" data-cc-history-back aria-label="Back to chat">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
-    </button>
-    <h1 id="cc-history-title">History</h1>
+    <div class="cc-chat-identity"><h1 id="cc-title">Teacher Max</h1><p id="cc-advisor-subtitle">I’m here to help with the Dino app and your child’s English learning.</p></div>
   </header>
   <div class="cc-voice-stage">
     <div class="cc-voice-avatar">
@@ -29582,11 +29578,15 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       </button>
     </div>
   </div>
-  <div class="cc-thread" id="cc-transcript" role="log" aria-label="Conversation" aria-live="polite"></div>
+  <div class="cc-thread" id="cc-transcript" role="log" aria-label="Conversation" aria-live="polite" tabindex="0">
+    <div class="cc-opening-questions">
+      <span class="cc-voice-sample-label" id="cc-sample-label" data-cc-input-hint>Suggested questions</span>
+      <div class="cc-voice-prompts" data-cc-voice-prompts role="group" aria-labelledby="cc-sample-label"></div>
+    </div>
+  </div>
   <footer class="cc-foot">
     <div class="cc-topics" hidden></div>
-    <span class="cc-voice-sample-label" id="cc-sample-label" data-cc-input-hint>Suggested questions</span>
-    <div class="cc-voice-prompts" data-cc-voice-prompts role="group" aria-labelledby="cc-sample-label"></div>
+    <span class="cc-voice-sample-label" data-cc-recording-hint hidden></span>
     <form class="cc-compose">
       <div class="cc-voice-input">
         <button type="button" class="cc-record" data-cc-voice-record>
@@ -29594,7 +29594,10 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
           Tap to speak
         </button>
         <div class="cc-recording">
-          <span role="status">Recording…</span>
+          <div class="cc-recording-clock">
+            <span role="status" data-cc-recording-status>Recording…</span>
+            <time data-cc-recording-remaining role="timer" aria-label="Time left">0:30</time>
+          </div>
           <button type="button" data-cc-voice-cancel aria-label="Cancel recording">Cancel</button>
           <button type="button" class="cc-record-finish" data-cc-voice-finish aria-label="Finish recording">Done</button>
         </div>
@@ -29624,7 +29627,8 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   'use strict';
   const el = id => document.getElementById(id);
   const params=new URLSearchParams(location.search);
-  const runtime=document.querySelector('meta[name="cc-advisor-runtime"]').content;
+  const sampleReplies=params.get('ccReply')==='sample';
+  const runtime=sampleReplies?'prototype':document.querySelector('meta[name="cc-advisor-runtime"]').content;
   const liveModel=runtime==='model';
   const legacy=params.get('cc');
   const requestedScene=params.get('ccScene')||(!['a','b'].includes(legacy)?legacy:'')||'';
@@ -29635,17 +29639,10 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   const onboardedFields=['name','age','ageDataValue','learner','level','goal','goalLabel','goals','goalLabels','profileComplete'];
   const chat = el('cc-chat');
   const log = chat.querySelector('.cc-thread'), topics = chat.querySelector('.cc-topics');
-  const historyToggle = chat.querySelector('[data-cc-transcript-toggle]');
-  const historyBack = chat.querySelector('[data-cc-history-back]');
-  const historyTitle = el('cc-history-title');
+  const openingQuestions=log.querySelector('.cc-opening-questions');
+  const maxOpeningQuestions=3;
+  const shortcuts=el('cc-states');
   const chatHead = chat.querySelector('.cc-chat-head');
-  const historyHead = historyBack.parentElement;
-  if(modelLanguage==='zh-CN'){
-    historyTitle.textContent='对话记录';
-    historyBack.setAttribute('aria-label','返回对话');
-    historyToggle.setAttribute('aria-label','对话记录');
-    historyToggle.querySelector('.cc-history-label').textContent='记录';
-  }
   const muteToggle = chat.querySelector('[data-cc-mute]');
   const chatMuteKey='dino-cc-advisor-muted';
   let advisorMuted=false;
@@ -29670,7 +29667,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     },
     plan:{
       opener:'Would you like to go over the suggested starting level or see what a lesson looks like?',
-      topics:['startingLevel','example']
+      topics:['startingLevel','example','beforeTrial']
     },
     study:{
       opener:'Want to go over your child’s starting level or see what they’ll learn and practice next?',
@@ -29686,6 +29683,12 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       opener:'Would you like to talk about how your child did or what to practice next?',
       topics:['level','next'],
       labels:{level:'How did my child do?',next:'What should we practice next?'}
+    },
+    'b-resume':{
+      opener:'Your child can pick up where they left off. Ask me how to continue the trial lesson.',
+      topics:['takeTrial','reportContents'],
+      labels:{takeTrial:'Can we continue the trial?'},
+      recording:'max-home-invite-resume'
     },
     'b-entry':{opener:'Would you like to know what happens in the first lesson or how to prepare for it?',topics:['beforeTrial','readiness']},
     'b-handoff':{
@@ -29710,7 +29713,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     retiredOpeners.set('Hi! I’m '+teacherName+'. What would you like to know about learning English with Dino?','class');
     retiredOpeners.set('Hi, I’m '+teacherName+'. What would you like to know about Dino? I can show you how a lesson works, talk about where your child could start, or help you compare plans.','plans');
   }
-  const state = {source:'class', lastSource:'', lastTopic:'', invited:false, invite:false, missing:false};
+  const state = {source:'class', lastSource:'', lastTopic:'', hasReply:false, invited:false, invite:false, missing:false};
   const maxTeacher=TEACHERS.find(item=>item.id==='max');
   let advisorTeacher=maxTeacher;
   function teacherForAdvisor(source){return source==='home'?maxTeacher:getTeacher();}
@@ -29731,27 +29734,42 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function entryPromptSource(source,hasReport=profile.trialReportShown){
     if(source==='class'||source==='home'){
       if(state.missing)return 'b-handoff';
+      if(!hasReport&&profile.trialInProgress)return 'b-resume';
       return hasReport?'home':'class';
     }
     return source;
   }
   function entryPromptFor(source,hasReport){
     const prompt=entryPrompts[entryPromptSource(source,hasReport)];
-    return source==='class'&&profile.premiumUnlocked?{...prompt,topics:['easier','harder']}:prompt;
+    if(source==='class'&&profile.premiumUnlocked)return {...prompt,topics:['easier','harder']};
+    if(source==='plans'&&paymentHelp)return {...prompt,topics:[paymentHelp==='fail'?'paymentFailed':'paymentCanceled','price']};
+    return prompt;
   }
   function topicLabel(id,source=state.source){return entryPromptFor(source)?.labels?.[id]||labels[id];}
-  function follow(ids,source=state.source,prompt=entryPromptFor(source)){
-    topics.replaceChildren(...ids.map(id=>{
-      const label=prompt?.labels?.[id]||labels[id];
-      const button=makeButton(label,()=>submitQuestion(label,id));
-      button.dataset.ccTopic=id;return button;
+  function setOpeningQuestions(source=state.source,hasReport){
+    const prompt=entryPromptFor(source,hasReport);
+    topics.replaceChildren(...(state.hasReply?[]:prompt.topics.slice(0,maxOpeningQuestions)).map(id=>{
+      const button=makeButton(prompt.labels?.[id]||labels[id],()=>{});
+      button.dataset.ccTopic=id;
+      return button;
     }));
+    if(topics.childElementCount)log.firstElementChild?.after(openingQuestions);
   }
+  function closeOpeningQuestions(){
+    state.hasReply=true;
+    topics.replaceChildren();
+    voice.refresh();
+  }
+  const actionControls=new WeakMap();
   function controls(items){
     if(!items.length)return;
     const row=document.createElement('div');row.className='cc-actions';
-    items.forEach(([label,run,id,option])=>{
-      const button=makeButton(label,run);
+    const entries=items.map(([label,run,id,option,target])=>{
+      const action={id,label,option,target};
+      const button=makeButton(label,()=>{
+        if(actionPresentation(action).state!=='available'){refreshActionControls(row);return;}
+        run();
+      });
       if(id)button.dataset.ccAction=id;
       if(option){
         button.dataset.ccLevel=option.level;
@@ -29770,36 +29788,47 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
           row.append(summary);
         }
       }
-      row.append(button);
+      const status=document.createElement('span');status.className='cc-action-status';
+      status.hidden=true;status.setAttribute('role','status');
+      row.append(button,status);
+      return {action,button,status};
     });
+    actionControls.set(row,entries);
     log.append(row);
+    refreshActionControls(row);
   }
-  function positionTranscript(){
-    requestAnimationFrame(()=>{log.scrollTop=chat.dataset.ccTranscript==='open'?log.scrollHeight:0;});
+  function refreshActionControls(row){
+    const rows=row?[row]:log.querySelectorAll('.cc-actions');
+    for(const card of rows){
+      for(const {action,button,status} of actionControls.get(card)||[]){
+        if(!action.id)continue;
+        const result=actionPresentation(action);
+        card.dataset.ccActionState=result.state;
+        button.hidden=result.state==='completed'||result.state==='expired';
+        button.disabled=result.state==='pending';
+        status.hidden=!result.label;
+        if(result.label!==status.textContent)status.textContent=result.label;
+      }
+    }
   }
-  function showCurrentTurn(){
-    const nodes=Array.from(log.children);
-    const latest=nodes.findLastIndex(node=>node.matches('.cc-line.advisor'));
-    const pendingQuestion=nodes[latest-1]?.matches('.cc-line.parent[data-cc-model-transient]');
-    const visibleStart=pendingQuestion?latest-1:latest;
-    nodes.forEach((node,index)=>node.toggleAttribute('data-cc-voice-current',visibleStart>=0&&index>=visibleStart));
-    if(chat.dataset.ccTranscript!=='open')positionTranscript();
+  function showCurrentTurn(scrollTop,question=Array.from(log.children).findLast(node=>node.matches('.cc-line.parent'))){
+    if(!screenVisible(chat))return;
+    const reply=question?.nextElementSibling;
+    const anchor=reply&&!reply.hasAttribute('data-cc-thinking')?reply:question;
+    if(!anchor){
+      log.style.removeProperty('--cc-turn-height');
+      log.scrollTop=0;
+      return;
+    }
+    const paneTop=log.getBoundingClientRect().top;
+    const anchorTop=log.scrollTop+anchor.getBoundingClientRect().top-paneTop;
+    const end=log.scrollTop+log.lastElementChild.getBoundingClientRect().bottom-paneTop;
+    // Keep short turns tall enough to sit at the top of the scroll pane.
+    log.style.setProperty('--cc-turn-height',`${Math.max(0,Math.floor(end-anchorTop))}px`);
+    const offset=Math.max(0,Math.ceil(anchorTop-parseFloat(getComputedStyle(log).paddingTop)));
+    log.scrollTop=Number.isFinite(scrollTop)?scrollTop:offset;
   }
-  function setTranscriptOpen(open){
-    chat.dataset.ccTranscript=open?'open':'closed';
-    chatHead.hidden=open;
-    historyHead.hidden=!open;
-    chat.setAttribute('aria-labelledby',open?'cc-history-title':'cc-title');
-    historyToggle.setAttribute('aria-expanded',String(open));
-    positionTranscript();
-  }
-  function showHistoryPage(open){
-    setTranscriptOpen(open);
-    if(open)stopAdvisorSpeaking();
-    syncAvatar();
-    (open?historyBack:historyToggle).focus({preventScroll:true});
-  }
-  let currentOrigin=null, hasBackRequest=false, nextOriginKey=0;
+  let currentOrigin=null, activeRoute=null, hasBackRequest=false, nextOriginKey=0;
 
   // Origin and chat are views in the app's existing screen router. History entries
   // store plain data, so a reload can re-create the same product state and controls.
@@ -29815,6 +29844,9 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     easier:'The lessons are too hard',
     harder:'The lessons are too easy',
     startingLevel:'Why this starting level?',
+    takeTrial:'Can we start the trial now?',
+    paymentFailed:'What should I do if payment failed?',
+    paymentCanceled:'Can I review the plans after canceling?',
     beforeTrial:'What happens in the first lesson?',
     reminder:'How do I set a reminder?',
     skipReminder:'Can I decide later?',
@@ -29913,56 +29945,52 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   function packConversation(){
     const entries=Array.from(log.children).filter(node=>!node.hasAttribute('data-cc-model-transient')).map(node=>{
-      if(node.classList.contains('cc-line'))return {type:'line',kind:node.classList.contains('parent')?'parent':node.classList.contains('sample')?'sample':'advisor',text:node.textContent,illustrated:!!node.querySelector('.cc-example-art')};
-      if(node.classList.contains('cc-actions'))return {type:'actions',buttons:Array.from(node.querySelectorAll('button'),b=>({
-        label:b.textContent,id:b.dataset.ccAction,
-        option:b.dataset.ccLevel?{level:Number(b.dataset.ccLevel),kind:b.dataset.ccKind}:undefined
-      }))};
+      if(node.classList.contains('cc-line'))return {type:'line',kind:node.classList.contains('parent')?'parent':node.classList.contains('sample')?'sample':'advisor',text:node.textContent,illustrated:!!node.querySelector('.cc-example-art'),incomplete:node.hasAttribute('data-cc-incomplete-reply')};
+      if(node.dataset.ccFailure)return {type:'failure',code:node.dataset.ccFailure,topic:node.dataset.ccTopic};
+      if(node.classList.contains('cc-actions'))return {type:'actions',buttons:(actionControls.get(node)||[]).map(entry=>entry.action)};
       if(node.classList.contains('cc-voice-facts'))return {
         type:'facts',title:node.querySelector('strong').textContent,
         rows:Array.from(node.querySelectorAll('dl > div'),row=>[row.querySelector('dt').textContent,row.querySelector('dd').textContent])
       };
-      return {type:'context',title:node.querySelector('strong')?.textContent||'',sub:node.querySelector('small')?.textContent||'',image:node.querySelector('img')?.getAttribute('src')};
-    });
-    return {runtime,advisorRole,teacherId:advisorTeacher.id,entries,suggestions:Array.from(topics.children,b=>b.dataset.ccTopic),lastSource:state.lastSource,lastTopic:state.lastTopic,draft:field.value};
+      return null;
+    }).filter(Boolean);
+    return {runtime,advisorRole,teacherId:advisorTeacher.id,entries,suggestions:Array.from(topics.children,b=>b.dataset.ccTopic),lastSource:state.lastSource,lastTopic:state.lastTopic,hasReply:state.hasReply,draft:field.value,inputMode:chat.dataset.ccInputMode,scrollTop:log.scrollTop,scrollLayout:'portrait',owner:accountKey()};
   }
   function unpackConversation(c,hasReport){
     const legacyRuntime=liveModel&&params.get('ccModel')==='1'?'model':'prototype';
-    if(!c?.entries||(c.runtime??legacyRuntime)!==runtime||(c.advisorRole??'teacher')!==advisorRole)return;
-    const teacher=teacherForAdvisor(c.lastSource);
-    if((c.teacherId??'max')!==teacher.id)return;
+    if(!c?.entries||(c.runtime??legacyRuntime)!==runtime||(c.advisorRole??'teacher')!==advisorRole)return false;
+    const teacher=TEACHERS.find(item=>item.id===(c.teacherId??'max'));
+    if(!teacher||(c.owner!==undefined&&c.owner!==accountKey()))return false;
     setAdvisorTeacher(teacher);
     log.replaceChildren();
-    const actions={'See current plans':plansPage,'Review membership options':plansPage,'View learning plan':learningPlanPage,'Read trial report':reportPage,'Review plans and subscribe':plansPage,'See teaching example':showModelLessonExample};
+    const legacyActions={'See current plans':'paywall:current','Review membership options':'paywall:current','View learning plan':'learning_plan:current','Read trial report':'report:current','Review plans and subscribe':'paywall:current','See teaching example':'lesson_example:beginner_example'};
     let lastOpening;
     for(const entry of c.entries){
       if(entry.type==='line'){
         lastOpening=entry.kind==='advisor'?retiredOpeners.get(entry.text):undefined;
         const item=bubble(lastOpening?entryPrompts[lastOpening].opener:entry.text,entry.kind);
         if(entry.illustrated)addExampleArt(item);
+        if(entry.incomplete)item.dataset.ccIncompleteReply='';
+      }else if(entry.type==='failure'&&Object.hasOwn(modelFailures,entry.code)){
+        const asked=Array.from(log.children).findLast(node=>node.matches('.cc-line.parent'));
+        const partial=asked?.nextElementSibling;
+        if(asked)addTurnFailure(entry.code,asked,entry.topic,partial?.hasAttribute('data-cc-incomplete-reply')?partial:null);
       }else if(entry.type==='actions'){
         const buttons=entry.buttons||entry.captions.map(label=>({label}));
-        controls(buttons.map(({id,label,option})=>id&&(Object.hasOwn(modelActions,id)||isDifficultyAction(id))
-          ? modelAction(id,label,option)
-          : Object.hasOwn(actions,label)?[label,actions[label]]:null).filter(Boolean));
+        controls(buttons.map(({id,label,option,target})=>modelAction(id||legacyActions[label],label,option,target)).filter(Boolean));
       }
       else if(entry.type==='facts')addVoiceFacts(entry.title,entry.rows);
-      else addContextCard(entry.title,entry.sub,entry.image);
     }
-    state.lastSource=c.lastSource;state.lastTopic=lastOpening===c.lastSource?'':c.lastTopic;field.value=c.draft||'';
-    const prompt=entryPromptFor(c.lastSource,hasReport);
-    const entryTopics=!state.lastTopic?prompt?.topics:null;
-    follow((entryTopics||c.suggestions).filter(id=>Object.hasOwn(labels,id)),c.lastSource,prompt);
+    state.lastSource=c.lastSource;
+    state.lastTopic=lastOpening===c.lastSource?'':c.lastTopic;
+    const hasUserMessage=c.entries.some(entry=>entry.type==='line'&&entry.kind==='parent');
+    state.hasReply=c.hasReply??hasUserMessage;
+    field.value=c.draft||'';
+    setOpeningQuestions(c.lastSource,hasReport);
+    return true;
   }
   function addExampleArt(container){
     const art=document.createElement('img');art.src='assets/cc-advisor/demo-cat.webp';art.alt='Illustrated example: identifying a cat';art.className='cc-example-art';container.prepend(art);
-  }
-  function addContextCard(title,subtitle,imagePath){
-    const card=document.createElement('div');card.className='cc-context-card';
-    const image=document.createElement('img');image.alt='';
-    if(['assets/v230-profile/membership.png','assets/v230-profile/report.png','assets/ip-quiz/q3-school.png'].includes(imagePath))image.src=imagePath;
-    const content=document.createElement('div'),heading=document.createElement('strong'),sub=document.createElement('small');
-    heading.textContent=title;sub.textContent=subtitle;content.append(heading,sub);card.append(image,content);log.append(card);
   }
   function addVoiceFacts(title,rows){
     const card=document.createElement('div'), heading=document.createElement('strong'), list=document.createElement('dl');
@@ -29976,20 +30004,22 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   function writeRoute(method,route,hash){
     const url=new URL(location.href);url.hash=hash;
-    history[method]({...history.state,ccRoute:{...route,conversation:packConversation()}},'',url);
+    activeRoute={...route,conversation:route.kind==='action'?route.conversation:packConversation()};
+    history[method]({...history.state,ccRoute:activeRoute},'',url);
   }
   function persistChat(){
     const route=history.state?.ccRoute;
     if(!route||route.kind!=='advisor'||chat.hidden)return;
-    history.replaceState({...history.state,ccRoute:{...route,conversation:packConversation()}},'');
+    activeRoute={...route,conversation:packConversation()};
+    history.replaceState({...history.state,ccRoute:activeRoute},'');
   }
-  function presentChat(){
+  function presentChat(conversation){
     chat.hidden=false;
     enterPortrait();showPortraitScreen(chat.id);
-    setTranscriptOpen(false);
-    showCurrentTurn();
+    refreshActionControls();
     avatarMotion?.prepare();
-    voice.start();
+    voice.start(conversation?.inputMode);
+    showCurrentTurn(conversation?.scrollLayout==='portrait'?conversation.scrollTop:undefined);
     chat.querySelector('.cc-back').focus({preventScroll:true});
   }
   function backFromChat(){
@@ -30002,12 +30032,13 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function openAction(destination,navigate){
     if(chat.hidden||!currentOrigin)return false;
     const origin=currentOrigin;
-    if(origin.source===destination){backFromChat();return true;}
-    persistChat();restoreSource(origin);
-    navigate();
+    persistChat();
+    restoreSource(origin);
+    if(origin.source!==destination)navigate();
     const keepDestination=()=>{
       const next=captureSource(destination);
-      currentOrigin=next;writeRoute('pushState',{kind:'action',origin:next},'cc-page-'+destination);
+      currentOrigin=next;
+      writeRoute('pushState',{kind:'action',origin:next,returnKey:origin.key},'cc-page-'+destination);
     };
     const gate=el('v220-parent-gate');
     if(destination==='plans'&&!screenVisible(paywall)&&gate?.open){
@@ -30024,17 +30055,34 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function followRoute(route,fresh=false){
     hasBackRequest=false;
     if(!pageIds[route.origin?.source])return;
+    const previous=activeRoute;
     const source=route.origin.source;
-    if(profile.premiumUnlocked&&source!=='class'){chat.hidden=true;showDinoHome();return;}
+    const isAdvisor=route.kind==='advisor';
+    const fromAction=isAdvisor&&previous?.kind==='action'&&previous.returnKey===route.origin.key;
+    activeRoute=route;
+    if(fromAction){
+      state.source=source;
+      chat.dataset.source=source;
+      currentOrigin=route.origin;
+      if(!unpackConversation(route.conversation)){
+        restoreSource(route.origin);
+        return;
+      }
+      presentChat(route.conversation);
+      persistChat();
+      return;
+    }
+    if(profile.premiumUnlocked&&source!=='class'&&!isAdvisor){chat.hidden=true;showDinoHome();return;}
     restoreSource(route.origin,fresh||currentOrigin?.key!==route.origin.key);
     // Old consultation routes still restore the reminder form and its selections.
     if(source==='b-schedule')return;
-    if(fresh||(route.kind==='advisor'&&(state.lastSource!==source||advisorTeacher.id!==teacherForAdvisor(source).id))){
-      unpackConversation(route.conversation,route.origin.complete);
-    }
-    if(route.kind==='advisor'){
-      openChat(source,true);
-      if(route.historyOpen&&!chat.hidden)showHistoryPage(true);
+    if(isAdvisor){
+      state.source=source;
+      chat.dataset.source=source;
+      if(unpackConversation(route.conversation,route.origin.complete)){
+        presentChat(route.conversation);
+        persistChat();
+      }else initializeConversation(source,false);
     }else{
       const button=source==='home'?el('hub-avatar-entry'):source==='class'?classEntry:fab;
       if(button?.isConnected&&button.getClientRects().length)button.focus({preventScroll:true});
@@ -30094,7 +30142,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     trialReportMode='trial';showTrialReport();schedule();
   }
   function readPrices(){
-    if(state.source==='study')return null;
+    if(state.source!=='plans')return null;
     return window.ccCurrentOffer?.prices.length ? window.ccCurrentOffer : null;
   }
   function selected(offer){return offer?.prices.find(p=>p.id===profile.selectedPlan)||offer?.prices[0];}
@@ -30102,51 +30150,38 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const chosen=selected(offer);
     return (offer.tier==='max'?'Max':'Pro')+' '+chosen.name+' · '+chosen.price+chosen.period;
   }
-  function openChat(source,replay=false){
+  function initializeConversation(source,playOpening){
+    state.source=source;
+    chat.dataset.source=source;
+    setAdvisorTeacher(teacherForAdvisor(source));
+    log.replaceChildren();
+    field.value='';
+    state.lastSource=source;
+    state.lastTopic='';
+    state.hasReply=false;
+    bubble(entryPromptFor(source).opener);
+    setOpeningQuestions();
+    presentChat();
+    if(playOpening)playAdvisorOpener(entryPromptSource(source));
+  }
+  function openChat(source){
     if(source==='b-schedule'||!pageIds[source]||(profile.premiumUnlocked&&source!=='class'))return;
     if(source==='plans'&&!paymentHelp)return;
     classCue.stop();
     if(source==='home')finishInvitation();
-    state.source=source;
-    chat.dataset.source=source;
-    const teacher=teacherForAdvisor(source);
-    const newConversation=state.lastSource!==source||advisorTeacher.id!==teacher.id;
-    setAdvisorTeacher(teacher);
-    let opener;
-    if(newConversation){
-      log.replaceChildren();
-      field.value='';
-      if(source==='study'){
-        addContextCard('Learning plan','Starting level · Learning goals · Daily practice','assets/v230-profile/report.png');
-      }else{
-        const after=teachingStage()!=='before', commercial=source==='plans';
-        addContextCard(commercial?'Dino membership':after?'Trial lesson report':'First English lesson',
-          commercial?'Weekly lessons · Plan options':after?name()+(state.missing?' · Report in progress':' · Completed trial'):'10 minutes · Learn with an AI teacher',
-          commercial?'assets/v230-profile/membership.png':after?'assets/v230-profile/report.png':'assets/ip-quiz/q3-school.png');
-      }
-      opener=entryPromptSource(source);
-      const entryPrompt=entryPromptFor(source);
-      bubble(entryPrompt.opener);
-      state.lastSource=source;
-      state.lastTopic='';
-      follow(entryPrompt.topics);
-    }
-    if(!replay){
-      const parent=history.state?.ccRoute?.kind==='action'?'action':'source';
-      const origin=captureSource(source);
-      const previous={kind:parent,origin};
-      writeRoute('replaceState',previous,parent==='action'?'cc-page-'+source:'');
-      currentOrigin=origin;
-      writeRoute('pushState',{kind:'advisor',origin},'advisor-'+source);
-    }
-    presentChat();
-    if(opener&&!replay)playAdvisorOpener(opener);
+    const previous=history.state?.ccRoute;
+    const fromAction=previous?.kind==='action'&&previous.origin.source===source;
+    const origin=captureSource(source);
+    if(!fromAction)writeRoute('replaceState',{kind:'source',origin},'');
+    currentOrigin=origin;
+    initializeConversation(source,true);
+    writeRoute('pushState',{kind:'advisor',origin},'advisor-'+source);
   }
   function showMoney(topic){
     const offer=readPrices();
     if(!offer){
       bubble('Prices and available offers depend on the plans in your app. Open the membership page to see the amount and renewal terms for this account.');
-      controls([['See current plans',plansPage]]);follow(['compare','method']);
+      controls([modelAction('paywall:current','See current plans')]);
       return;
     }
     const choice=selected(offer), tier=offer.tier==='max'?'Max':'Pro';
@@ -30165,14 +30200,39 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const rows=[['Selected plan',priceChoice(offer)]];
     if(eligible)rows.push(['Trial','3 days free']);
     else if(choice.renewal||choice.cadence)rows.push(['Renewal',choice.renewal||choice.cadence]);
-    addVoiceFacts('Current offer',rows);
-    const related=state.source==='plans'?entryPrompts.plans.topics:['compare','trial','buy'];
-    follow(related.filter(id=>id!==topic));controls([['Review membership options',plansPage]]);
+    addVoiceFacts(modelLanguage==='zh-CN'?'演示报价':'Demo offer',rows);
+    controls([modelAction('paywall:current','Review membership options')]);
   }
-  function answer(id,message){
-    bubble(message,'parent');const stage=teachingStage();
-    state.lastTopic=id;log.querySelectorAll('.cc-actions').forEach(row=>row.remove());
+  function answerWhy(previousTopic,message,stage){
+    const zh=modelLanguage==='zh-CN'||/\p{Script=Han}/u.test(message);
+    switch(previousTopic){
+      case 'example':
+        bubble(zh
+          ?'刚才的示例里，孩子一时没回答，所以老师先说出 cat，再请孩子跟读。先模仿一个词，比一开始就自己想答案更容易开口。'
+          :'In that example, the child didn’t answer right away, so the teacher modeled “cat” and invited them to say it. Repeating one word makes it easier to get started.');
+        break;
+      case 'method':
+        bubble(zh
+          ?'先听老师示范、再试着说，孩子就知道轮到自己时可以怎么回答。图片也能帮孩子把听到的词和意思对应起来。'
+          :'Hearing the teacher’s example gives your child something to try saying. The picture helps them connect the word they hear with its meaning.');
+        break;
+      case 'startingLevel':
+        bubble(stage==='after'
+          ?(zh?'刚才说的起点来自体验课结果。老师会用孩子实际完成的练习来判断从哪一级开始。':'The starting level comes from the trial result, which uses what your child did in the lesson to decide where they should start.')
+          :(zh?'刚才说的是建议起点。它根据你填写的信息给出，体验课会再看看这个难度是否适合孩子。':'That starting level is a suggestion based on your onboarding answers. The first lesson helps check whether the difficulty fits your child.'));
+        break;
+      default:
+        bubble(zh?'你想问的是哪一点的原因？我可以接着解释。':'Which part would you like me to explain?');
+    }
+  }
+  function renderPrototypeReply(id,message){
+    const stage=teachingStage();
+    const previousTopic=state.lastTopic;
+    if(id!=='why')state.lastTopic=id;
     switch(id){
+      case 'why':
+        answerWhy(previousTopic,message,stage);
+        break;
       case 'easier':case 'harder':{
         const option=adjacentLevelOption(id);
         const zh=modelLanguage==='zh-CN';
@@ -30192,15 +30252,31 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
           bubble(replies[option.kind]);
           controls([difficultyAction('difficulty:'+id,option)]);
         }
-        follow(['easier','harder']);
+
+        break;
+      }
+      case 'takeTrial':{
+        const status=advisorTrialState();
+        const zh=modelLanguage==='zh-CN';
+        if(canTakeTrial(status)){
+          bubble(status==='in_progress'
+            ?(zh?'可以从上次退出的位置继续。':'You can continue where your child left off.')
+            :(zh?'孩子准备好后，可以开始当前这节体验课。':'When your child is ready, you can start this trial lesson.'));
+          controls([modelAction('trial_lesson:current')]);
+        }else{
+          bubble(status==='report_ready'
+            ?(zh?'这节体验课已经完成，可以查看报告。':'This trial is complete. You can view the report.')
+            :(zh?'现在没有可开始的体验课。':'There is no trial lesson to start right now.'));
+          if(status==='report_ready')controls([modelAction('report:current')]);
+        }
         break;
       }
       case 'beforeTrial':
-        bubble('Bring your child for a 10-minute lesson with Max. Your child listens and tries answering aloud. Afterward, you can see a report with a recommended starting level.');follow(['example','readiness','fit']);break;
+        bubble('Bring your child for a 10-minute lesson with Max. Your child listens and tries answering aloud. Afterward, you can see a report with a recommended starting level.');break;
       case 'reminder':
-        bubble('Pick a day and time, then tap “Set a reminder”. With notifications enabled, Dino can remind you at that time.');follow(['skipReminder','beforeTrial']);break;
+        bubble('Pick a day and time, then tap “Set a reminder”. With notifications enabled, Dino can remind you at that time.');break;
       case 'skipReminder':
-        bubble('Yes. Tap “Decide later” to see your child’s learning plan. You can come back to take the first lesson when you’re ready.');follow(['reminder','beforeTrial']);break;
+        bubble('Yes. Tap “Decide later” to see your child’s learning plan. You can come back to take the first lesson when you’re ready.');break;
       case 'startingLevel':{
         const postTrial=state.source==='study';
         const level=plan.querySelector('.pj-pretrial-level')?.textContent.trim();
@@ -30208,78 +30284,82 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
           ?'The starting level is based on your child’s trial lesson.'
           :'This is a starting suggestion based on your onboarding answers. The first lesson helps check whether this level fits.';
         bubble((level?'The plan shows '+level+' as the starting point. ':'')+basis);
-        follow(['example','fit']);break;
+        break;
       }
       case 'reportContents':
-        bubble('The trial report summarizes how your child did, the recommended starting level, and what to practice next.');follow(['level']);break;
+        bubble('The trial report summarizes how your child did, the recommended starting level, and what to practice next.');break;
       case 'method':
-        bubble('Your child listens to an AI teacher, looks at pictures and tries short answers aloud. The teacher models an answer and gives another turn to try. You can see a short example here.');follow(['example','fit','compare']);break;
+        bubble('Your child listens to an AI teacher, looks at pictures and tries short answers aloud. The teacher models an answer and gives another turn to try. You can see a short example here.');
+        controls([modelAction('lesson_example:beginner_example')]);break;
       case 'example':
         bubble('Here’s a simulated teaching example.');const example=bubble('Teacher: Look at this animal. It says “meow.” What is it?\nChild: …\nTeacher: It’s a cat. Let’s try one word together: “cat.”\nChild: Cat!','sample');
         addExampleArt(example);
-        follow(['fit','readiness','compare']);break;
+        break;
       case 'fit':
-        if(stage==='missing'){bubble('For a beginner, pictures and short practice turns can help. Your child has already finished the trial. Its report is still being prepared, so I can’t confirm a personal starting level yet.');follow(['example','level','compare']);break;}
+        if(stage==='missing'){bubble('For a beginner, pictures and short practice turns can help. Your child has already finished the trial. Its report is still being prepared, so I can’t confirm a personal starting level yet.');break;}
         bubble(stage==='after'?'The completed trial gives us a starting point for '+name()+'. Shall we look at its teaching recommendation?':'A beginner can start by listening, pointing and repeating a single word with the teacher. Before a trial, the starting level is a suggestion based on what the family tells us.');
-        follow(stage==='after'?['level','example','compare']:['example','readiness','level']);break;
+        break;
       case 'readiness':
-        if(stage!=='before'){bubble('You can explore the course and available memberships on your own.'+(stage==='missing'?' Your child’s trial is complete and the report is still being prepared.':' Your child’s trial report is ready to review here.'));follow(['example','level','compare']);break;}
-        bubble('You can explore the lesson style and membership options on your own now. Bring your child back when you want a personal starting-level recommendation.');follow(['example','compare','level']);controls([['View learning plan',()=>planPage()]]);break;
+        if(stage!=='before'){bubble('You can explore the course and available memberships on your own.'+(stage==='missing'?' Your child’s trial is complete and the report is still being prepared.':' Your child’s trial report is ready to review here.'));break;}
+        bubble('You can explore the lesson style and membership options on your own now. Bring your child back when you want a personal starting-level recommendation.');controls([modelAction('learning_plan:current')]);break;
       case 'level':
         if(state.source==='b-course-report'){
           const words=el('cx-report')?.querySelector('.cxr-learn-c')?.textContent;
           bubble(words?'The report shows your child practiced “'+words+'”. It also includes example sentences and pronunciation practice.':'This lesson report shows the words, sentences and pronunciation your child practiced.');
-          follow(['next']);break;
+          break;
         }
         if(state.source==='b-handoff'){
           bubble(stage==='after'?'Your child’s report is ready. Return to the lesson completion page and choose “View report” to see the results.':'The report is still being prepared. The lesson completion page will let you open it when it’s ready.');
-          follow(['reportContents']);break;
+          break;
         }
         if(stage==='after'){
           renderTrialReport();
-          bubble(name()+'’s sample report recommends '+(el('trp-level').textContent||'a starting level')+'. It notes clear “fountain” and “magnetic,” and suggests listening again to “supplies.” You can check the examples together in the report.');controls([['Read trial report',reportPage]]);
+          bubble(name()+'’s sample report recommends '+(el('trp-level').textContent||'a starting level')+'. It notes clear “fountain” and “magnetic,” and suggests listening again to “supplies.” You can check the examples together in the report.');controls([modelAction('report:current','Read trial report')]);
         }else if(stage==='missing')bubble('The trial is complete, but the report is still being prepared. I can explain how the level check works while you wait. I’ll use the report for an individual recommendation once it’s available.');
         else bubble('There’s no completed trial report for '+name()+' yet. The learning plan can suggest a starting point now; the child’s own trial gives a personal recommendation.');
-        follow(state.source==='report'?['next','repeat']:['hard','next','compare']);break;
+        break;
       case 'hard':
-        bubble('Which part was difficult: understanding a longer sentence, or being asked to say the answer again? Those are different experiences. We can look at one together.');follow(['repeat','level','next']);break;
+        bubble('Which part was difficult: understanding a longer sentence, or being asked to say the answer again? Those are different experiences. We can look at one together.');break;
       case 'repeat':
-        bubble('The teacher may model a short phrase for another practice turn. If the microphone didn’t catch the whole answer, the lesson may also ask the child to try again. A repeat prompt by itself doesn’t tell us which happened.');follow(['cause','next','level']);break;
+        bubble('The teacher may model a short phrase for another practice turn. If the microphone didn’t catch the whole answer, the lesson may also ask the child to try again. A repeat prompt by itself doesn’t tell us which happened.');break;
       case 'cause':
-        bubble(stage==='after'?'The sample report summarizes the lesson, but doesn’t record the reason for that individual prompt. I can explain what it actually says about '+name()+'’s next practice.':'I don’t have an audio or lesson record that identifies the reason for that prompt. I can suggest a short way to check the microphone and make the next try easier.');follow(['next','level','example']);break;
+        bubble(stage==='after'?'The sample report summarizes the lesson, but doesn’t record the reason for that individual prompt. I can explain what it actually says about '+name()+'’s next practice.':'I don’t have an audio or lesson record that identifies the reason for that prompt. I can suggest a short way to check the microphone and make the next try easier.');break;
       case 'next':
         if(state.source==='study'){
           const [focus,goal]=plan.querySelectorAll('.pj-pretrial-learning dd');
           bubble((focus&&goal?'The plan starts with '+focus.textContent.toLowerCase()+' and works toward these goals. '+goal.textContent+'. ':'The plan shows what your child will learn at their starting level. ')+'The Daily practice section shows what your child can use between lessons.');
-          follow(['startingLevel','example']);break;
+          break;
         }
         if(state.source==='report'){
           const word=report.querySelector('.tp-b-cream .tp-quote')?.textContent;
           bubble(word?'Start with '+word+', which the report flags for another listen. Have your child listen, repeat the word slowly, then use it in a short sentence.':'Pick one word from the report’s practice notes. Let your child hear it, repeat it, then try it in a short sentence.');
-          follow(['level','repeat']);break;
+          break;
         }
         if(state.source==='b-course-report'){
           const word=el('cx-report')?.querySelector('.cxr-word span')?.textContent;
           bubble(word?'Try a word from the pronunciation section, such as “'+word+'”. Listen together, then let your child say it once slowly.':'Pick a word listed in the pronunciation section. Listen together, then let your child say it once slowly.');
-          follow(['level']);break;
+          break;
         }
         bubble(state.lastSource==='report'||stage!=='before'?'Next time, let the child listen to the model first and repeat the shortest useful phrase. If several answers go unheard, check microphone permission and try in a quieter spot.'+(stage==='missing'?' When the trial report is available, it can help you choose what to practice.':' Use the trial report to decide what to practice next.'):'You can see a lesson example now, look at the weekly learning plan, or compare memberships. Your child can try the first lesson when you’re together.');
-        follow(['example','level','compare']);break;
+        break;
       case 'compare':
         bubble('In this demo, Pro includes 3 AI lessons each week and Max includes 5. Both include a learning plan and lesson reports. A good fit depends on how many lessons your family expects to take.');
-        follow(state.source==='plans'?['fitPlan','price','cancel']:['fitPlan','price','buy']);break;
+        break;
       case 'fitPlan':
-        bubble('If twice a week fits your family, Pro already includes enough lessons for that schedule. Max is useful if you expect to use the extra weekly lessons. You can compare the prices before deciding.');follow(['price','promo','buy']);break;
+        bubble('If twice a week fits your family, Pro already includes enough lessons for that schedule. Max is useful if you expect to use the extra weekly lessons. You can compare the prices before deciding.');break;
+      case 'paymentFailed':case 'paymentCanceled':
+        bubble(id==='paymentFailed'
+          ?'Check the payment result in the store before you try again. You can review your plan and checkout terms when you are ready.'
+          :'You can return to the membership page to review the available plans before deciding.');
+        controls([modelAction('paywall:current')]);break;
       case 'buy':
         bubble('You can review the exact plan, amount and renewal terms on the membership page. You choose whether to continue.');
-        controls([['Review plans and subscribe',plansPage]]);follow(['price','cancel']);break;
+        controls([modelAction('paywall:current','Review plans and subscribe')]);break;
       case 'price':case 'promo':case 'trial':case 'cancel':showMoney(id);break;
       default:
-        bubble('I don’t have a verified answer for that question here. I can explain the teaching approach, the trial report or the membership terms shown in the app.');follow(['method','level','compare']);
+        bubble('I don’t have a verified answer for that question here. I can explain the teaching approach, the trial report or the membership terms shown in the app.');
     }
     if(id==='compare'||id==='fitPlan')addVoiceFacts('Weekly lessons',[['Dino Pro','3 lessons per week'],['Dino Max','5 lessons per week']]);
-    voice.refresh(message);
-    showCurrentTurn();persistChat();animateAdvisorReply();
   }
   function difficultyDirection(raw){
     const clauses=raw.toLowerCase().split(/[.!?;,:。！？；，：]+/);
@@ -30296,6 +30376,8 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const text=raw.toLowerCase();
     const suggestedTopic=Object.keys(labels).find(id=>topicLabel(id).toLowerCase()===text||labels[id].toLowerCase()===text);
     if(suggestedTopic)return suggestedTopic;
+    const followUp=text.replace(/[\s?!.！？。]+$/u,'');
+    if(/^(?:为什么(?:呢|呀|啊|吗)?|为啥(?:呢|呀|啊)?|why(?: is that| so)?|how come)$/.test(followUp))return 'why';
     const difficulty=difficultyDirection(text);
     if(difficultyDirections.includes(difficulty))return difficulty;
     const patterns=[
@@ -30305,6 +30387,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       ['next',/practice next|怎么练|练什么/],
       ['level',/how did .* do|孩子表现/],
       ['reminder',/remind|choose a time|预约|提醒/],
+      ['takeTrial',/\b(?:start|begin|resume|continue)\b.*\b(?:trial|lesson|class)\b|开始.*体验|继续.*(?:体验|上课)|还能接着上/],
       ['beforeTrial',/first lesson|first class|first trial|第一节|首次体验/],
       ['cause',/what caused|diagnos|which happened|why exactly|怎么确定|原因是什么/],
       ['repeat',/repeat|again and again|microphone|收音|跟读|重复/],['hard',/too hard|too difficult|long sentence|听不懂|太难|长句/],
@@ -30377,24 +30460,84 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     const label=labels[option.kind][modelLanguage==='zh-CN'?1:0];
     return [label,()=>runDifficultyAction(directionOf(id),option),id,option];
   }
-  function modelAction(id,savedLabel,savedOption){
-    if(isDifficultyAction(id)){
-      const option=adjacentLevelOption(directionOf(id));
-      return sameDifficultyOption(option,savedOption)?difficultyAction(id,option):null;
+  function currentActionTarget(id){
+    if(id==='trial_lesson:current')return {level:profile.placementLevelId||profile.currentLevelId};
+    if(id!=='paywall:current')return undefined;
+    const offer=readPrices();
+    const choice=selected(offer);
+    return choice?{
+      tier:offer.tier,cycle:choice.id,price:choice.price,period:choice.period,
+      platform:demoState.v155Platform,market:demoState.marketRoute
+    }:undefined;
+  }
+  function actionPresentation({id,option,target}){
+    const available={state:'available',label:''};
+    if(!id)return available;
+    const zh=modelLanguage==='zh-CN';
+    const completed=(en,cn)=>({state:'completed',label:zh?cn:en});
+    const pending=(en,cn)=>({state:'pending',label:zh?cn:en});
+    const expired=(en,cn)=>({state:'expired',label:zh?cn:en});
+    if(id==='paywall:current'){
+      if(profile.premiumUnlocked)return completed('Membership active','会员已开通');
+      const checkout=el('v155-checkout-overlay');
+      if(checkout?.classList.contains('show')&&checkout.querySelector('.v155-checkout-confirm:disabled')){
+        return pending('Payment confirmation pending','支付确认中');
+      }
+      if(target){
+        const price=window.V220_PAYWALL_CATALOG?.(target.tier).find(item=>item.id===target.cycle);
+        if(!price||price.price!==target.price||price.period!==target.period||
+           target.platform!==demoState.v155Platform||target.market!==demoState.marketRoute){
+          return expired('Quote has changed','报价已更新');
+        }
+      }
+      return available;
     }
+    const trialStatus=advisorTrialState();
+    if(id==='trial_lesson:current'){
+      const level=profile.placementLevelId||profile.currentLevelId;
+      if(target&&isTrialConsumed(target.level))return completed('Trial completed','体验课已完成');
+      if((!target||target.level===level)&&['report_ready','report_pending'].includes(trialStatus)){
+        return completed('Trial completed','体验课已完成');
+      }
+      if(!canTakeTrial(trialStatus)||target&&target.level!==level)return expired('Trial no longer available','此体验课暂不可选');
+    }
+    if(id==='report:current'){
+      if(trialStatus==='report_pending')return pending('Preparing the report','报告生成中');
+      if(!profile.trialReportShown)return expired('Report no longer available','此报告暂不可查看');
+    }
+    if(isDifficultyAction(id)){
+      const level=levelByOrder(option.level-1);
+      if(option.kind==='switch'&&profile.currentLevelId===level)return completed('Level switched','课程级别已切换');
+      if(option.kind==='trial'&&isTrialConsumed(level))return completed('Trial completed','体验课已完成');
+      if(option.kind==='level_check'&&levelUpInProgress&&levelUpTargetLevelId===level){
+        return pending('Level check in progress','测级进行中');
+      }
+      if(option.kind==='level_check'&&isTrialConsumed(level))return completed('Level check completed','测级已完成');
+      if(!sameDifficultyOption(adjacentLevelOption(directionOf(id)),option)){
+        return expired('This level is no longer available','此课程级别暂不可选');
+      }
+    }
+    return available;
+  }
+  function modelAction(id,savedLabel,savedOption,savedTarget){
+    if(isDifficultyAction(id)){
+      return savedOption?difficultyAction(id,savedOption):null;
+    }
+    if(!Object.hasOwn(modelActions,id))return null;
     const [english,chinese,run]=modelActions[id];
-    const label=modelLanguage==='zh-CN'?chinese:english;
+    const zh=modelLanguage==='zh-CN';
     const resume=id==='trial_lesson:current'&&advisorTrialState()==='in_progress';
-    return [savedLabel||(resume?(modelLanguage==='zh-CN'?'继续体验课':'Resume trial lesson'):label),
-      ()=>{if(availableModelActions().includes(id))run();},id];
+    const label=savedLabel||(resume?(zh?'继续体验课':'Resume trial lesson'):(zh?chinese:english));
+    return [label,run,id,undefined,savedTarget||currentActionTarget(id)];
   }
   const modelFieldLabels=modelLanguage==='zh-CN'
     ?{amount_due_today:'今日应付',amount:'套餐价格',currency:'币种',period:'周期',renewal:'续费',eligibility:'试用或优惠'}
     :{amount_due_today:'Due today',amount:'Plan price',currency:'Currency',period:'Billing cycle',renewal:'Renewal',eligibility:'Trial or offer'};
   const modelFailures={
-    timeout:['回答等得太久了。已保留原问题，可以重试。','The reply took too long. Your question is saved; you can try again.'],
-    reply:['这次没能生成可用的回答。已保留原问题，可以重试。','I couldn’t generate a usable reply. Your question is saved; you can try again.'],
-    connection:['暂时连不上顾问。已保留原问题，可以重试。','I can’t connect right now. Your question is saved; you can try again.']
+    timeout:['回复等得有点久，请重试。','The reply took too long. Please try again.'],
+    reply:['这次没能生成回复，请重试。','I couldn’t generate a reply. Please try again.'],
+    connection:['暂时连不上，请重试。','I can’t connect right now. Please try again.'],
+    interrupted:['回复中断了，请重试。','The reply was interrupted. Please try again.']
   };
   let pendingTurn=null;
   let avatarMotion;
@@ -30414,12 +30557,12 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   function syncAvatar(){
     const mode=chat.dataset.ccInputMode;
-    if(!mode||document.hidden||!screenVisible(chat)||chat.dataset.ccTranscript==='open'){
+    if(!mode||document.hidden||!screenVisible(chat)){
       delete chat.dataset.ccAvatar;
       return;
     }
     const speaking=!advisorMuted&&(speakingOpener||avatarReplyTimer);
-    chat.dataset.ccAvatar=mode==='recording'?'listening':pendingTurn?'thinking':
+    chat.dataset.ccAvatar=mode==='recording'?'listening':pendingTurn?.progress.isConnected?'thinking':
       avatarTypingTimer?'listening':speaking?'speaking':'idle';
   }
   function stopAvatarTyping(){
@@ -30440,7 +30583,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function playAdvisorOpener(source){
     if(advisorMuted||advisorTeacher.id!=='max')return;
     const turn={};
-    window.CCMaxVoice.play(chat,'max-opener-'+source,{
+    window.CCMaxVoice.play(chat,entryPrompts[source].recording||'max-opener-'+source,{
       onPlaying(){
         speakingOpener=turn;
         syncAvatar();
@@ -30459,7 +30602,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function animateAdvisorReply(){
     stopAdvisorSpeaking();
     if(avatarMotion&&!advisorMuted&&chat.dataset.ccInputMode!=='recording'&&!avatarTypingTimer&&
-      chat.dataset.ccTranscript!=='open'&&!document.hidden&&screenVisible(chat)){
+      !document.hidden&&screenVisible(chat)){
       const duration=avatarMotion.play()||1440;
       avatarReplyTimer=setTimeout(()=>{stopAdvisorSpeaking();syncAvatar();},duration);
     }
@@ -30467,9 +30610,11 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   function showModelLessonExample(){
     const note=bubble('Teaching example · A beginner practices a word from a picture.','sample');
-    addExampleArt(note);showCurrentTurn();persistChat();
+    addExampleArt(note);
+    if(!liveModel)state.lastTopic='example';
+    showCurrentTurn();persistChat();
   }
-  function modelContext(question){
+  function modelContext(question,asked){
     const trialState=advisorTrialState();
     const levelOptions=advisorLevelOptions();
     const direction=difficultyDirection(question);
@@ -30503,118 +30648,211 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       const level=plan.querySelector('.pj-pretrial-level')?.textContent.trim();
       if(level)learning.level=level;
     }
-    const recent=Array.from(log.querySelectorAll('.cc-line.parent:not([data-cc-model-transient]),.cc-line.advisor:not([data-cc-model-transient])')).slice(-8)
-      .map(node=>({role:node.classList.contains('parent')?'user':'assistant',text:node.textContent.trim().slice(0,700)}))
+    const recent=Array.from(log.querySelectorAll('.cc-line:is(.parent,.advisor,.sample):not([data-cc-model-transient],[data-cc-incomplete-reply])'))
+      .filter(node=>node.compareDocumentPosition(asked)&Node.DOCUMENT_POSITION_FOLLOWING)
+      .slice(-8)
+      .map(node=>{
+        const text=node.textContent.trim();
+        const context=node.classList.contains('sample')&&text?'Simulated classroom example shown in chat: '+text:text;
+        return {role:node.classList.contains('parent')?'user':'assistant',text:context.slice(0,700)};
+      })
       .filter(item=>item.text);
     return {question,language:modelLanguage,entry:state.source,teacher_id:advisorTeacher.id,teacher:advisorTeacher.name,advisor_role:advisorRole,
       history:recent,offers,learning,trial_state:trialState,level_options:levelOptions,actions};
   }
-  function clearModelStatus(){
-    log.querySelectorAll('[data-cc-model-transient]').forEach(node=>node.remove());
-  }
-  function finishPendingTurn(){
-    pendingTurn=null;
-    sendButton.disabled=false;
+  function refreshTurnControls(){
+    sendButton.disabled=!!pendingTurn;
+    for(const button of log.querySelectorAll('.cc-failure button'))button.disabled=!!pendingTurn;
+    voice.refresh();
     syncAvatar();
+  }
+  function addTurnFailure(code,asked,topic,partial){
+    const row=document.createElement('div');
+    row.className='cc-failure';
+    row.dataset.ccFailure=code;
+    if(topic)row.dataset.ccTopic=topic;
+    const message=document.createElement('p');
+    message.setAttribute('role','status');
+    message.textContent=modelFailures[code][modelLanguage==='zh-CN'?0:1];
+    const retry=makeButton(modelLanguage==='zh-CN'?'重试':'Try again',()=>{
+      if(pendingTurn)return;
+      if(field.value===asked.textContent)field.value='';
+      submitQuestion(asked.textContent,topic,{asked,row,partial});
+    });
+    row.append(message,retry);
+    (partial||asked).after(row);
   }
   function cancelPendingTurn(){
     const turn=pendingTurn;
-    finishPendingTurn();
-    if(turn){
-      turn.cancel();
+    if(!turn)return;
+    pendingTurn=null;
+    turn.controller.abort();
+    turn.progress.remove();
+    for(const node of turn.nodes)node.remove();
+    if(turn.retry){
+      const {asked,row,partial}=turn.retry;
+      asked.after(...(partial?[partial,row]:[row]));
+    }else{
+      turn.asked.remove();
       if(!field.value)field.value=turn.question;
     }
-    clearModelStatus();
+    if(!turn.hadReply&&state.hasReply){
+      state.hasReply=false;
+      setOpeningQuestions();
+    }
+    refreshTurnControls();
     showCurrentTurn();
   }
-  function beginPendingTurn(question,cancel){
-    clearModelStatus();
-    pendingTurn={question,cancel};
-    sendButton.disabled=true;
-    syncAvatar();
-    const asked=bubble(question,'parent');
-    asked.dataset.ccModelTransient='';
+  function beginPendingTurn(question,topic,retry){
+    const asked=retry?.asked||bubble(question,'parent');
+    if(!retry)asked.dataset.ccModelTransient='';
+    retry?.partial?.remove();
+    retry?.row.remove();
     const progress=bubble(modelLanguage==='zh-CN'?'正在生成回复…':'Thinking…');
     progress.dataset.ccModelTransient='';
-    showCurrentTurn();
-    return {turn:pendingTurn,asked,progress};
+    progress.dataset.ccThinking='';
+    asked.after(progress);
+    const turn={question,topic,retry,asked,progress,controller:new AbortController(),hadReply:state.hasReply,nodes:[]};
+    pendingTurn=turn;
+    refreshTurnControls();
+    showCurrentTurn(undefined,asked);
+    return turn;
   }
-  function answerFromPrototype(question,topic){
-    // Let reviewers see the waiting state before showing the scripted answer.
-    const {turn}=beginPendingTurn(question,()=>clearTimeout(timer));
-    const timer=setTimeout(()=>{
-      if(pendingTurn!==turn)return;
-      if(!screenVisible(chat)){cancelPendingTurn();return;}
-      finishPendingTurn();
-      clearModelStatus();
-      answer(topic||interpret(question),question);
-    },850);
+  function renderModelReply(reply,context){
+    const result=bubble(reply.text);
+    result.dataset.ccModel=reply.model||'model';
+    result.dataset.ccModelCalls=String(reply.calls||1);
+    for(const offer of context.offers){
+      const rows=Object.entries(modelFieldLabels).flatMap(([key,label])=>{
+        const value=reply.offer_fields?.['offers:'+offer.id+'.'+key];
+        return typeof value==='string'&&value?[[label,value]]:[];
+      });
+      if(rows.length)addVoiceFacts(offer.plan,rows);
+    }
+    const available=availableModelActions();
+    controls((reply.action_ids||[])
+      .filter(id=>available.includes(id)&&context.actions.includes(id))
+      .map(id=>modelAction(id,undefined,isDifficultyAction(id)?context.level_options[directionOf(id)]:undefined))
+      .filter(Boolean));
   }
-  async function answerFromModel(question){
-    const context=modelContext(question);
-    const controller=new AbortController();
-    const {turn,asked,progress}=beginPendingTurn(question,()=>controller.abort());
-    const timeout=setTimeout(()=>controller.abort(),65000);
+  async function requestAdvisorReply(turn){
+    const context=modelContext(turn.question,turn.asked);
+    const timeout=setTimeout(()=>turn.controller.abort(),65000);
     try{
       const response=await fetch('/api/cc-advisor',{
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(context),signal:controller.signal
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(context),signal:turn.controller.signal
       });
-      const reply=await response.json().catch(()=>null);
+      const reply=await response.json().catch(error=>{
+        if(error.name==='AbortError')throw error;
+        return null;
+      });
       if(!response.ok)throw new Error(reply?.error?.code||'model_unavailable');
       if(typeof reply?.text!=='string'||!reply.text.trim())throw new Error('invalid_model_output');
+      return {reply,context};
+    }finally{
+      clearTimeout(timeout);
+    }
+  }
+  function failTurn(turn,code,partial){
+    turn.progress.remove();
+    delete turn.asked.dataset.ccModelTransient;
+    if(partial){
+      delete partial.dataset.ccModelTransient;
+      delete partial.dataset.ccStreaming;
+      partial.removeAttribute('aria-busy');
+      partial.dataset.ccIncompleteReply='';
+    }
+    addTurnFailure(code,turn.asked,turn.topic,partial);
+    showCurrentTurn(undefined,turn.asked);
+  }
+  async function revealReply(turn,interrupted){
+    const [result,...cards]=turn.nodes;
+    const chars=Array.from(result.textContent);
+    const step=Math.max(5,Math.ceil(chars.length/32));
+    const limit=interrupted?Math.min(chars.length,Math.max(1,Math.floor(chars.length*.48))):chars.length;
+    result.textContent='';
+    result.dataset.ccModelTransient='';
+    result.dataset.ccStreaming='';
+    result.setAttribute('aria-busy','true');
+    turn.progress.replaceWith(result);
+    closeOpeningQuestions();
+    showCurrentTurn(undefined,turn.asked);
+    animateAdvisorReply();
+    for(let end=step;;end+=step){
+      result.textContent=chars.slice(0,Math.min(end,limit)).join('');
+      showCurrentTurn(log.scrollTop,turn.asked);
+      if(end>=limit)break;
+      await pauseReply(55);
+      if(pendingTurn!==turn)return;
+    }
+    if(interrupted){
+      stopAdvisorSpeaking();
+      failTurn(turn,'interrupted',result);
+      return;
+    }
+    delete turn.asked.dataset.ccModelTransient;
+    delete result.dataset.ccModelTransient;
+    delete result.dataset.ccStreaming;
+    result.removeAttribute('aria-busy');
+    result.after(...cards);
+    showCurrentTurn(log.scrollTop,turn.asked);
+  }
+  const pauseReply=milliseconds=>new Promise(resolve=>setTimeout(resolve,milliseconds));
+  let nextPreviewFailure=sampleReplies&&Object.hasOwn(modelFailures,params.get('ccFailure'))?params.get('ccFailure'):null;
+  async function runAdvisorTurn(turn){
+    const previewFailure=turn.retry?null:nextPreviewFailure;
+    nextPreviewFailure=null;
+    try{
+      const model=liveModel?await requestAdvisorReply(turn):await pauseReply(750);
       if(pendingTurn!==turn)return;
       if(!screenVisible(chat)){cancelPendingTurn();return;}
-      delete asked.dataset.ccModelTransient;
-      log.querySelectorAll('.cc-actions').forEach(row=>row.remove());
-      clearModelStatus();
-      const result=bubble(reply.text);
-      result.dataset.ccModel=reply.model||'model';
-      result.dataset.ccModelCalls=String(reply.calls||1);
-      for(const offer of context.offers){
-        const rows=Object.entries(modelFieldLabels).flatMap(([key,label])=>{
-          const value=reply.offer_fields?.['offers:'+offer.id+'.'+key];
-          return typeof value==='string'&&value?[[label,value]]:[];
-        });
-        if(rows.length)addVoiceFacts(offer.plan,rows);
+      if(previewFailure&&previewFailure!=='interrupted'){
+        failTurn(turn,previewFailure);
+        return;
       }
-      const available=availableModelActions();
-      controls((reply.action_ids||[])
-        .filter(id=>available.includes(id)&&context.actions.includes(id))
-        .map(id=>modelAction(id,undefined,isDifficultyAction(id)?context.level_options[directionOf(id)]:undefined))
-        .filter(Boolean));
-      voice.refresh(question);showCurrentTurn();persistChat();animateAdvisorReply();
+      const previousEnd=log.lastElementChild;
+      const previousTopic=state.lastTopic;
+      if(model)renderModelReply(model.reply,model.context);
+      else renderPrototypeReply(turn.topic||interpret(turn.question),turn.question);
+      const replyTopic=state.lastTopic;
+      state.lastTopic=previousTopic;
+      while(previousEnd.nextElementSibling){
+        const node=previousEnd.nextElementSibling;
+        turn.nodes.push(node);
+        node.remove();
+      }
+      await revealReply(turn,previewFailure==='interrupted');
+      if(pendingTurn===turn&&!previewFailure&&log.lastElementChild===turn.nodes.at(-1))state.lastTopic=replyTopic;
     }catch(error){
       if(pendingTurn!==turn)return;
       if(!screenVisible(chat)){cancelPendingTurn();return;}
-      const code=error.name==='AbortError'?'model_timeout':error.message;
-      const failure=code==='model_timeout'?'timeout':
-        ['invalid_model_output','invalid_lookup','model_tool_attempt'].includes(code)?'reply':'connection';
-      progress.dataset.ccModelError=failure;
-      progress.textContent=modelFailures[failure][modelLanguage==='zh-CN'?0:1];
-      if(!field.value)field.value=question;
-      controls([[modelLanguage==='zh-CN'?'重试':'Try again',()=>{
-        if(field.value===question)field.value='';
-        submitQuestion(question);persistChat();
-      }]]);
-      log.lastElementChild.dataset.ccModelTransient='';
-      showCurrentTurn();persistChat();
+      for(const node of turn.nodes)node.remove();
+      const code=error.name==='AbortError'||error.message==='model_timeout'?'timeout':
+        ['invalid_model_output','invalid_lookup','model_tool_attempt'].includes(error.message)?'reply':'connection';
+      if(turn.retry?.partial)turn.asked.after(turn.retry.partial);
+      failTurn(turn,code,turn.retry?.partial);
     }finally{
-      clearTimeout(timeout);
-      if(pendingTurn===turn)finishPendingTurn();
+      if(pendingTurn===turn){
+        pendingTurn=null;
+        refreshTurnControls();
+        persistChat();
+      }
     }
   }
-  function submitQuestion(question,topic){
+  function submitQuestion(question,topic,retry){
     if(pendingTurn)return false;
     stopAvatarTyping();
     stopAdvisorSpeaking();
-    if(liveModel)void answerFromModel(question);
-    else answerFromPrototype(question,topic);
+    void runAdvisorTurn(beginPendingTurn(question,topic,retry));
     return true;
   }
   const voice=window.CCAdvisorVoice.mount(chat,{
     sendQuestion:submitQuestion,
-    getSource:()=>state.source,
+    getVoiceSample:()=>topicLabel(entryPromptFor(state.source).topics[0]),
+    isBusy:()=>!!pendingTurn,
+    language:modelLanguage,
     getSuggestions:()=>Array.from(topics.children,button=>button.textContent),
+    maxSuggestions:maxOpeningQuestions,
     onModeChange:onAvatarInputMode
   });
   composer.addEventListener('submit',event=>{
@@ -30623,18 +30861,6 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     if(!message||pendingTurn)return;
     field.value='';
     submitQuestion(message);
-    persistChat();
-  });
-  historyToggle.addEventListener('click',()=>{
-    const route=history.state?.ccRoute;
-    if(route?.kind!=='advisor'||route.historyOpen||hasBackRequest)return;
-    writeRoute('pushState',{...route,historyOpen:true},location.hash);
-    showHistoryPage(true);
-  });
-  historyBack.addEventListener('click',()=>{
-    if(!history.state?.ccRoute?.historyOpen||hasBackRequest)return;
-    hasBackRequest=true;
-    history.back();
   });
   function updateMuteButton(){
     const name=advisorTeacher.name;
@@ -30853,7 +31079,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     else classCue.stop();
     const trialAction=history.state?.ccRoute;
     plan.classList.toggle('cc-trial-action',trialAction?.kind==='action'&&trialAction.origin.source==='trial');
-    if(chatOpen)return;
+    if(chatOpen){refreshActionControls();return;}
     if(!eligible){removeFab();updateReturnedSource();finishInvitation();return;}
     const courseReport=el('cx-report');
     if(screenVisible(plan)){
@@ -30942,6 +31168,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   function normalizeReviewUrl(){
     const url=new URL(location.href);
     url.searchParams.delete('cc');
+    url.searchParams.delete('ccLayout');
     if(scene)url.searchParams.set('ccScene',scene);
     if(requestedScene==='offline')url.hash='';
     if(requestedScene==='missing'&&liveModel)url.hash='advisor-report';
@@ -30954,22 +31181,26 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     }
     if(url.href!==location.href||saved!==current)history.replaceState(saved,'',url);
   }
-  document.addEventListener('DOMContentLoaded',()=>{
-    normalizeReviewUrl();
-    el('device-portrait').append(chat);
-    const portrait=chat.querySelector('.cc-portrait');
-    portrait.src=maxTeacher.image;
-    avatarMotion=maxFlow.mountAdvisorPortrait(portrait.parentElement,portrait);
-    if(liveModel)el('cc-review-mode').textContent='对话由模型生成 · 套餐和报告使用测试数据';
-    const shortcuts=el('cc-states');
+  function refreshReviewShortcuts(){
     for(const link of shortcuts.querySelectorAll('[data-cc-scene]')){
       const url=new URL(link.getAttribute('href'),location.href);
       if(params.has('ccLang'))url.searchParams.set('ccLang',modelLanguage);
+      if(sampleReplies)url.searchParams.set('ccReply','sample');
       link.href=url.href;
       if(link.dataset.ccScene===scene)link.setAttribute('aria-current','page');
     }
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    normalizeReviewUrl();
+    el('device-portrait').append(chat);
+    if(modelLanguage==='zh-CN')el('cc-advisor-subtitle').textContent='关于 Dino App 和孩子学英语的事，都可以问我。';
+    const portrait=chat.querySelector('.cc-portrait');
+    portrait.src=maxTeacher.image;
+    avatarMotion=maxFlow.mountAdvisorPortrait(portrait.parentElement,portrait);
+    if(liveModel)el('cc-review-mode').textContent='回复由模型生成，收到后分段显示 · 套餐和报告使用测试数据';
+    refreshReviewShortcuts();
     shortcuts.addEventListener('click',event=>{
-      const link=event.target.closest('a[data-cc-scene]');
+      const link=event.target.closest('a[data-cc-scene],a[data-cc-failure-example]');
       if(!link||link.href!==location.href||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
       event.preventDefault();
       history.replaceState(null,'');
@@ -30998,20 +31229,13 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       startScene(scene||(location.hash==='#advisor-b-schedule'?'schedule':directSource));
       if(scene==='missing'){
         openChat('class');
-        if(!liveModel)answer('level','Is the trial report ready?');
+        if(!liveModel)submitQuestion('Is the trial report ready?','level');
       }else if(directSource&&pageIds[directSource]&&screenVisible(el(pageIds[directSource]))){
         openChat(directSource);
       }
     }
     window.addEventListener('popstate',event=>{
       const route=event.state?.ccRoute;
-      if(!chat.hidden&&route?.kind==='advisor'&&route.origin.key===currentOrigin?.key&&
-         (route.historyOpen||chat.dataset.ccTranscript==='open')){
-        hasBackRequest=false;
-        showHistoryPage(!!route.historyOpen);
-        persistChat();
-        return;
-      }
       cancelPendingTurn();
       voice.stop();
       if(route)followRoute(route);

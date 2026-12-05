@@ -4,83 +4,115 @@
 
   const mounted = new WeakMap();
 
-  function mount(chat, {sendQuestion, getSource, getSuggestions, onModeChange}) {
+  function mount(chat, {sendQuestion, getVoiceSample, getSuggestions, isBusy, onModeChange, language, maxSuggestions = 2}) {
     if (mounted.has(chat)) return mounted.get(chat);
     const record = chat.querySelector('[data-cc-voice-record]');
     const cancel = chat.querySelector('[data-cc-voice-cancel]');
     const finish = chat.querySelector('[data-cc-voice-finish]');
     const toggle = chat.querySelector('[data-cc-input-toggle]');
     const hint = chat.querySelector('[data-cc-input-hint]');
+    const recordingHint = chat.querySelector('[data-cc-recording-hint]');
+    const recordingRemaining = chat.querySelector('[data-cc-recording-remaining]');
     const prompts = chat.querySelector('[data-cc-voice-prompts]');
     const input = chat.querySelector('.cc-compose input');
-    let lastQuestion = '';
+    const zh = language === 'zh-CN';
+    const recordingLimitSeconds = 30;
+    let recordingDeadline = 0;
+    let recordingTimer;
+
+    if (recordingRemaining && zh) {
+      chat.querySelector('[data-cc-recording-status]').textContent = '录音中…';
+      recordingRemaining.setAttribute('aria-label', '录音剩余时长');
+      cancel.textContent = '取消';
+      cancel.setAttribute('aria-label', '取消录音');
+      finish.textContent = '完成';
+      finish.setAttribute('aria-label', '结束录音');
+    }
+
+    function clearRecordingTimer() {
+      clearTimeout(recordingTimer);
+      recordingDeadline = 0;
+    }
+
+    function updateRecordingTimer() {
+      const millisecondsLeft = recordingDeadline - performance.now();
+      if (millisecondsLeft <= 0) {
+        finishRecording(getVoiceSample());
+        return;
+      }
+      const secondsLeft = Math.ceil(millisecondsLeft / 1000);
+      recordingRemaining.textContent = '0:' + String(secondsLeft).padStart(2, '0');
+      recordingTimer = setTimeout(updateRecordingTimer, millisecondsLeft - (secondsLeft - 1) * 1000);
+    }
+
+    function refresh() {
+      const mode = chat.dataset.ccInputMode;
+      if (!mode) return;
+      const labels = getSuggestions().slice(0, maxSuggestions);
+      const busy = isBusy();
+      record.disabled = busy;
+      const recording = mode === 'recording';
+      const recordingText = zh ? '模拟录音 · 完成后直接发送示例' : 'Voice demo · Done sends a sample';
+      const recordingInPromptArea = recording && !recordingHint;
+      hint.hidden = !labels.length && !recordingInPromptArea;
+      hint.textContent = recordingInPromptArea ? recordingText : (zh ? '推荐问题' : 'Suggested questions');
+      if (recordingHint) {
+        recordingHint.hidden = !recording;
+        recordingHint.textContent = recordingRemaining
+          ? (zh ? '模拟录音 · 倒计时结束后自动发送示例' : 'Voice demo · Sends a sample when time runs out')
+          : recordingText;
+      }
+      if (prompts.children.length !== labels.length || labels.some((label, i) => prompts.children[i].textContent !== label)) {
+        const hadFocus = prompts.contains(document.activeElement);
+        prompts.replaceChildren(...labels.map(label => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'cc-voice-prompt';
+          button.dataset.ccVoicePrompt = '';
+          button.textContent = label;
+          return button;
+        }));
+        if (hadFocus && !labels.length) (mode === 'keyboard' ? input : record).focus({preventScroll:true});
+      }
+      const promptsLocked = busy || (recording && Boolean(recordingHint));
+      for (const button of prompts.children) button.disabled = promptsLocked;
+    }
 
     function setMode(mode) {
+      if (mode !== 'recording') clearRecordingTimer();
       chat.dataset.ccInputMode = mode;
       const toggleLabel = mode === 'keyboard' ? 'Use voice input' : 'Use keyboard';
       toggle.setAttribute('aria-label', toggleLabel);
       toggle.title = toggleLabel;
-      hint.textContent = mode === 'recording' ? 'Voice demo · Pick a sample or tap Done' : 'Suggested questions';
       onModeChange(mode);
+      refresh();
     }
 
-    function sampleLabels() {
-      const cadence = 'We can study twice a week';
-      const price = 'How much is it?';
-      let suggestions = (getSuggestions() || []).filter(label => typeof label === 'string' && label.trim() && label !== lastQuestion);
-      if (getSource() === 'plans') {
-        if (!lastQuestion) suggestions = [cadence, price];
-        else if (lastQuestion === cadence) suggestions = [price, ...suggestions];
-      }
-      if (!suggestions.length) {
-        suggestions = ['How does a lesson work?', 'My child is a beginner'].filter(label => label !== lastQuestion);
-      }
-      return [...new Set(suggestions)].slice(0, 2);
-    }
-
-    function refresh(message) {
-      if (typeof message === 'string') lastQuestion = message.trim();
-      if (!chat.dataset.ccInputMode) return;
-      const labels = sampleLabels();
-      if (prompts.children.length === labels.length && labels.every((label, i) => prompts.children[i].textContent === label)) return;
-      const hadFocus = prompts.contains(document.activeElement);
-      prompts.replaceChildren(...labels.map(label => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'cc-voice-prompt';
-        button.dataset.ccVoicePrompt = '';
-        button.textContent = label;
-        return button;
-      }));
-      if (hadFocus) prompts.firstElementChild?.focus({preventScroll:true});
-    }
-
-    function start() {
-      setMode('voice');
-      refresh('');
+    function start(mode) {
+      setMode(mode === 'keyboard' ? mode : 'voice');
     }
 
     function stop() {
+      clearRecordingTimer();
       delete chat.dataset.ccInputMode;
       onModeChange(null);
     }
 
-    function appendTranscription(label) {
-      const draft = input.value;
-      const space = draft && !/\s$/.test(draft) ? ' ' : '';
-      const addition = space + label;
-      const room = input.maxLength < 0 ? addition.length : Math.max(0, input.maxLength - draft.length);
-      input.value = draft + addition.slice(0, room);
-      setMode('keyboard');
-      input.dispatchEvent(new Event('input', {bubbles:true}));
-      input.focus({preventScroll:true});
-      input.setSelectionRange(input.value.length, input.value.length);
+    function finishRecording(transcription) {
+      if (chat.dataset.ccInputMode !== 'recording') return;
+      setMode('voice');
+      const question = transcription?.trim();
+      if (question) sendQuestion(question);
+      else record.focus({preventScroll:true});
     }
 
-    record.type = cancel.type = finish.type = toggle.type = 'button';
     record.addEventListener('click', () => {
-      if (chat.dataset.ccInputMode !== 'voice') return;
+      if (chat.dataset.ccInputMode !== 'voice' || isBusy()) return;
       setMode('recording');
+      if (recordingRemaining) {
+        recordingDeadline = performance.now() + recordingLimitSeconds * 1000;
+        updateRecordingTimer();
+      }
       finish.focus({preventScroll:true});
     });
     cancel.addEventListener('click', () => {
@@ -89,16 +121,13 @@
       record.focus({preventScroll:true});
     });
     finish.addEventListener('click', () => {
-      if (chat.dataset.ccInputMode !== 'recording') return;
-      const sample = prompts.firstElementChild;
-      if (sample) appendTranscription(sample.textContent);
+      if (chat.dataset.ccInputMode === 'recording') finishRecording(getVoiceSample());
     });
     toggle.addEventListener('click', () => {
       const mode = chat.dataset.ccInputMode;
       if (!mode) return;
-      if (mode === 'keyboard') {
-        setMode('voice');
-      } else {
+      if (mode === 'keyboard') setMode('voice');
+      else {
         setMode('keyboard');
         input.focus({preventScroll:true});
       }
@@ -106,13 +135,9 @@
     prompts.addEventListener('click', event => {
       const button = event.target.closest('[data-cc-voice-prompt]');
       const mode = chat.dataset.ccInputMode;
-      if (!button || !mode) return;
-      const label = button.textContent;
-      if (mode === 'recording') {
-        appendTranscription(label);
-      } else {
-        sendQuestion(label);
-      }
+      if (!button || button.disabled || !mode || isBusy()) return;
+      if (mode === 'recording') finishRecording(button.textContent);
+      else sendQuestion(button.textContent);
     });
 
     const api = {start, stop, refresh};
