@@ -18673,7 +18673,7 @@ const ccPreviewStorage = {
     const WINBACK_LIFETIME_CAP = 3;
     const promoState = { lastShownDay: null, lifetimeCount: 0 };
     let winbackReturnScreen = "screen-class";
-    let winbackEntry = "cancel";   // cancel · paywall_close · daily_offer
+    let winbackEntry = "paywall_close";
     let winbackOrigin = "course";  // the original trigger_source that opened the Paywall
     let winbackDeadline = null;    // real, non-resetting expiry timestamp
     let winbackTimer = null;
@@ -18688,16 +18688,15 @@ const ccPreviewStorage = {
       return true;
     }
 
-    // Called when the user cancels the pay sheet / backs out of the Paywall. Returns
-    // true if the win-back page was shown (caller then skips returning to the trigger).
+    // Returns true if leaving the paywall opened the win-back offer.
     function maybeShowWinback(entry) {
       if (!canShowWinback()) return false;
-      openWinback(entry || "cancel", paywallTrigger, paywallReturnScreen);
+      openWinback(entry, paywallTrigger, paywallReturnScreen);
       return true;
     }
 
     function openWinback(entry, origin, returnScreen) {
-      winbackEntry = entry || "cancel";
+      winbackEntry = entry || "paywall_close";
       winbackOrigin = origin || "course";
       winbackReturnScreen = returnScreen || paywallReturnScreen || "screen-class";
       // Count this impression against the governor (1/day + lifetime fatigue).
@@ -24754,25 +24753,10 @@ const ccPreviewStorage = {
       window.PARENT_JOURNEY?.decorateCheckout(overlay);
     }
     function handleV180PaymentCancel() {
-      window.ccAdvisor?.setPaymentHelp("cancel");
-      if (window.PARENT_JOURNEY?.checkoutPending()) {
-        profile.v180PurchaseTierPending = "";
-        profile.v180WinbackReturnsToPaywall = false;
-        enterPortrait();
-        showPortraitScreen("screen-paywall-pt");
-        renderPaywall();
-        showPayToast("Payment cancelled · your plan did not change");
-        return;
-      }
-      profile.v180PurchaseTierPending = selectedOfferTier();
-      profile.v180WinbackReturnsToPaywall = true;
-      if (typeof maybeShowWinback === "function" && maybeShowWinback("cancel")) return;
-      profile.v180WinbackReturnsToPaywall = false;
       profile.v180PurchaseTierPending = "";
-      enterPortrait();
-      showPortraitScreen("screen-paywall-pt");
       renderPaywall();
       showPayToast("Payment cancelled · your plan did not change");
+      window.ccAdvisor?.setPaymentHelp("cancel");
     }
     function activateSelectedMembership() {
       var result = demoState.v180PaymentResult || "success";
@@ -24941,26 +24925,16 @@ const ccPreviewStorage = {
         profile.membershipTier = requestedTier;
         profile.selectedMembershipTier = requestedTier;
         profile.v180PurchaseTierPending = "";
-        profile.v180WinbackReturnsToPaywall = false;
       } else if (profile.membershipTier !== "max") profile.membershipTier = "pro";
     };
     var v170OpenWinback = openWinback;
     openWinback = function (entry, origin, returnScreen) {
       profile.v180PurchaseTierPending = selectedOfferTier();
-      profile.v180WinbackReturnsToPaywall = entry === "cancel";
       v170OpenWinback(entry, origin, returnScreen);
     };
     var v170DismissWinback = dismissWinback;
     dismissWinback = function (reason) {
       if (window.IP_ANIMATION?.finishMembershipCheckout()) return;
-      if (profile.v180WinbackReturnsToPaywall) {
-        profile.v180WinbackReturnsToPaywall = false;
-        if (typeof stopWinbackCountdown === "function") stopWinbackCountdown();
-        enterPortrait();
-        showPortraitScreen("screen-paywall-pt");
-        renderPaywall();
-        return;
-      }
       v170DismissWinback(reason);
     };
     var v170RenderMembership = renderMembership;
@@ -29684,6 +29658,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   const composer = chat.querySelector('form'), field = composer.querySelector('input');
   const sendButton=composer.querySelector('[type="submit"]');
   const paywall = el('screen-paywall-pt'), plan = el('screen-parent-journey'), report = el('screen-trial-report');
+  const paymentToast = el('portrait-toast');
   let paymentHelp=null, paymentCuePending=false;
   function setPaymentHelp(result){
     paymentHelp=result==='fail'||result==='cancel'?result:null;
@@ -31065,7 +31040,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   function showPaymentHelp(){
     placeFab(paywall,'plans',paywall.querySelector('.pwpt-cta-bar'));
-    if(!paymentCuePending||document.hidden)return;
+    if(!paymentCuePending||document.hidden||paymentToast.classList.contains('show'))return;
     paymentCuePending=false;
     if(teacherForAdvisor('plans').id!=='max')return;
     const locale=modelLanguage==='zh-CN'||window.PARENT_JOURNEY?.get('pjLocale')==='zh'?'zh':'en';
@@ -31353,6 +31328,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     window.demoStatePanel?.render();
     const observer=new MutationObserver(schedule);
     for(const node of [plan,paywall,report,el('screen-class'),el('hub-panel-dino'),el('hub-panel-class'),el('wrap-portrait'),el('wrap-landscape')]) observer.observe(node,{attributes:true,attributeFilter:['class','style']});
+    observer.observe(paymentToast,{attributes:true,attributeFilter:['class']});
     observer.observe(plan,{attributes:true,attributeFilter:['class','style','data-pj-page'],childList:true});
     observer.observe(classTeacherVisual,{childList:true});
     // Native reminder and plan screens replace their content without leaving the parent screen.
