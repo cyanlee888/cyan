@@ -1,0 +1,53 @@
+<svg viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="wardrobe_wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#F1F5F9"/>
+          <stop offset="100%" stop-color="#E2E8F0"/>
+        </linearGradient>
+        <linearGradient id="rod_metal" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#94A3B8"/>
+          <stop offset="50%" stop-color="#FFFFFF"/>
+          <stop offset="100%" stop-color="#64748B"/>
+        </linearGradient>
+      </defs>
+      <!-- 柜体主体 -->
+      <rect x="4" y="4" width="192" height="132" rx="8" fill="url(#wardrobe_wall)" stroke="#94A3B8" stroke-width="3"/>
+      <!-- 柜内护墙竖板暗纹 -->
+      <line x1="40" y1="4" x2="40" y2="136" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <line x1="80" y1="4" x2="80" y2="136" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <line x1="120" y1="4" x2="120" y2="136" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <line x1="160" y1="4" x2="160" y2="136" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 3"/>
+
+      <!-- 顶层储物层板 -->
+      <rect x="4" y="32" width="192" height="7" rx="2" fill="#CBD5E1"/>
+      <!-- 顶层叠放的整齐毛毯/被褥 -->
+      <rect x="18" y="14" width="38" height="8" rx="3" fill="#F472B6" opacity="0.9"/>
+      <rect x="16" y="21" width="42" height="11" rx="3" fill="#93C5FD" opacity="0.9"/>
+      <rect x="68" y="16" width="36" height="16" rx="3" fill="#FDE047" opacity="0.85"/>
+      <circle cx="86" cy="24" r="3" fill="#F59E0B"/>
+
+      <!-- 金属挂衣杆（贯穿中层） -->
+      <rect x="4" y="48" width="192" height="5" rx="2.5" fill="url(#rod_metal)"/>
+      <circle cx="10" cy="50.5" r="4" fill="#64748B"/>
+      <circle cx="190" cy="50.5" r="4" fill="#64748B"/>
+
+      <!-- 挂着的生动衣物（洋溢生活气息） -->
+      <!-- 衣架1与可爱粉色小裙子 -->
+      <path d="M24 49 L34 43 L44 49" stroke="#B45309" stroke-width="2" fill="none"/>
+      <path d="M26 50 L31 56 L22 66 L27 88 L41 88 L46 66 L37 56 L42 50 Z" fill="#FDA4AF" stroke="#FB7185" stroke-width="1"/>
+      <circle cx="34" cy="58" r="1.5" fill="#FFFFFF"/>
+      <circle cx="34" cy="64" r="1.5" fill="#FFFFFF"/>
+
+      <!-- 衣架2与薄荷绿条纹T恤 -->
+      <path d="M46 49 L56 43 L66 49" stroke="#B45309" stroke-width="2" fill="none"/>
+      <path d="M48 50 L53 54 L44 60 L47 86 L65 86 L68 60 L59 54 L64 50 Z" fill="#A7F3D0" stroke="#34D399" stroke-width="1"/>
+      <line x1="49" y1="66" x2="63" y2="66" stroke="#059669" stroke-width="1.5"/>
+      <line x1="49" y1="74" x2="63" y2="74" stroke="#059669" stroke-width="1.5"/>
+
+      <!-- 衣架3与薰衣草紫背心 -->
+      <path d="M68 49 L76 43 L84 49" stroke="#B45309" stroke-width="2" fill="none"/>
+      <path d="M70 50 L73 57 L71 84 L81 84 L79 57 L82 50 Z" fill="#DDD6FE" stroke="#A78BFA" stroke-width="1"/>
+
+      <!-- 底部抽屉金属拉手分界线 -->
+      <line x1="4" y1="126" x2="196" y2="126" stroke="#CBD5E1" stroke-width="2"/>
+    </svg>

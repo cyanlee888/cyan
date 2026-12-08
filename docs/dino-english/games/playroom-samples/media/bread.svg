@@ -1,0 +1,21 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bread_g" cx="40%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#FCD38D"/>
+          <stop offset="60%" stop-color="#DE8C34"/>
+          <stop offset="100%" stop-color="#9C5212"/>
+        </radialGradient>
+        <linearGradient id="bread_cut" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFF5DC"/>
+          <stop offset="100%" stop-color="#FCE0A6"/>
+        </linearGradient>
+      </defs>
+      <!-- 底部面包体 -->
+      <path d="M8 36c0-14 11-22 24-22s24 8 24 22c0 10-9 16-24 16S8 46 8 36z" fill="url(#bread_g)"/>
+      <!-- 面包割口斜条纹 -->
+      <path d="M19 28c3-4 8-4 10 1" stroke="url(#bread_cut)" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M29 26c3-4 8-4 10 1" stroke="url(#bread_cut)" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M39 28c3-4 7-3 9 2" stroke="url(#bread_cut)" stroke-width="3.2" stroke-linecap="round"/>
+      <!-- 面包表面高光微粒 -->
+      <ellipse cx="22" cy="22" rx="3" ry="1.5" fill="#FFFFFF" opacity="0.6"/>
+    </svg>

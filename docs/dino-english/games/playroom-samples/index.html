@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dino Playroom</title>
+  <link rel="stylesheet" href="sample.css">
+</head>
+<body>
+  <main>
+    <section id="cover" class="card" aria-labelledby="title">
+      <img id="cover-art" class="cover-art" alt="">
+      <h1 id="title"></h1>
+      <p id="instruction"></p>
+      <button id="start" class="primary" type="button" disabled>Start</button>
+      <p id="load-status" role="status">Getting ready…</p>
+    </section>
+    <section id="round" hidden aria-label="Activity">
+      <header class="round-head">
+        <h2 id="round-title"></h2>
+        <span id="progress" aria-label="Progress"></span>
+      </header>
+      <div id="play-area"></div>
+      <p id="feedback" role="status" aria-live="polite"></p>
+    </section>
+    <section id="result" class="card" hidden aria-labelledby="result-title">
+      <img id="result-art" class="cover-art" alt="">
+      <h2 id="result-title">Well done!</h2>
+      <p id="summary"></p>
+      <div class="actions">
+        <button id="back" class="secondary" type="button">Back to Play</button>
+        <button id="again" class="primary" type="button">Play again</button>
+      </div>
+      <p id="result-status" role="status"></p>
+    </section>
+  </main>
+  <script src="sample.js"></script>
+</body>
+</html>

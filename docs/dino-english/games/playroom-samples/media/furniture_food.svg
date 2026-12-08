@@ -1,0 +1,68 @@
+<svg viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <defs>
+        <!-- 原木渐变 -->
+        <linearGradient id="food_wood_back" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFF8EE"/>
+          <stop offset="100%" stop-color="#F5E5CF"/>
+        </linearGradient>
+        <linearGradient id="food_shelf_plank" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E4BF8C"/>
+          <stop offset="50%" stop-color="#CFA46B"/>
+          <stop offset="100%" stop-color="#B0834B"/>
+        </linearGradient>
+        <linearGradient id="jam_red" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FF5C67"/>
+          <stop offset="100%" stop-color="#BE123C"/>
+        </linearGradient>
+        <linearGradient id="honey_gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FDE047"/>
+          <stop offset="100%" stop-color="#D97706"/>
+        </linearGradient>
+      </defs>
+      <!-- 实木柜体内壁背景 -->
+      <rect x="4" y="4" width="192" height="132" rx="8" fill="url(#food_wood_back)" stroke="#B0834B" stroke-width="3"/>
+      <!-- 背板温馨原木竖条纹壁纸 -->
+      <line x1="36" y1="4" x2="36" y2="136" stroke="#EED8BE" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="72" y1="4" x2="72" y2="136" stroke="#EED8BE" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="108" y1="4" x2="108" y2="136" stroke="#EED8BE" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="144" y1="4" x2="144" y2="136" stroke="#EED8BE" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="180" y1="4" x2="180" y2="136" stroke="#EED8BE" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+      <!-- 上层横搁板 -->
+      <rect x="4" y="46" width="192" height="8" rx="2" fill="url(#food_shelf_plank)"/>
+      <rect x="4" y="46" width="192" height="2" fill="#FDE5C5" opacity="0.8"/>
+      <!-- 下层收纳陈列台面 -->
+      <rect x="4" y="96" width="192" height="8" rx="2" fill="url(#food_shelf_plank)"/>
+      <rect x="4" y="96" width="192" height="2" fill="#FDE5C5" opacity="0.8"/>
+
+      <!-- 【上层生活感美食陈列】 -->
+      <!-- 1. 草莓果酱瓶（带牛皮纸罩与红绑绳） -->
+      <rect x="14" y="24" width="16" height="22" rx="4" fill="url(#jam_red)"/>
+      <rect x="12" y="20" width="20" height="5" rx="2" fill="#FEF3C7"/>
+      <path d="M12 25 Q22 28 32 25" stroke="#B91C1C" stroke-width="1.5"/>
+      <rect x="17" y="29" width="10" height="11" rx="1.5" fill="#FFFFFF" opacity="0.9"/>
+      <line x1="19" y1="33" x2="25" y2="33" stroke="#DC2626" stroke-width="1.2"/>
+      <line x1="19" y1="36" x2="23" y2="36" stroke="#DC2626" stroke-width="1.2"/>
+
+      <!-- 2. 蜂蜜六角罐 -->
+      <polygon points="40,24 48,19 56,24 56,36 48,41 40,36" fill="url(#honey_gold)"/>
+      <ellipse cx="48" cy="18" rx="7" ry="2.5" fill="#78350F"/>
+      <circle cx="48" cy="30" r="3.5" fill="#FEF08A"/>
+
+      <!-- 3. 有机燕麦片包装盒 -->
+      <rect x="66" y="16" width="22" height="30" rx="3" fill="#10B981"/>
+      <rect x="68" y="21" width="18" height="14" fill="#FEF3C7"/>
+      <circle cx="77" cy="28" r="4" fill="#F59E0B"/>
+      <path d="M72 38 Q77 35 82 38" stroke="#047857" stroke-width="1.5"/>
+
+      <!-- 4. 橙汁玻璃瓶与小绿植 -->
+      <rect x="148" y="22" width="14" height="24" rx="3" fill="#FB923C"/>
+      <rect x="151" y="17" width="8" height="5" rx="1.5" fill="#FFFFFF"/>
+      <!-- 绿植小盆栽 -->
+      <polygon points="172,46 175,34 189,34 192,46" fill="#D97706"/>
+      <path d="M182 34 C176 26, 172 18, 178 14 C184 20, 183 28, 182 34 Z" fill="#22C55E"/>
+      <path d="M182 34 C188 26, 194 20, 188 15 C182 22, 183 29, 182 34 Z" fill="#16A34A"/>
+
+      <!-- 底层柔和阴影槽，提升物品放置立体感 -->
+      <rect x="12" y="104" width="176" height="30" rx="4" fill="#000000" opacity="0.03"/>
+    </svg>
