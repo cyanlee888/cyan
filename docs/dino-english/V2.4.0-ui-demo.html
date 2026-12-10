@@ -12781,6 +12781,10 @@ window.V240_PLAY_GAMES = [
     }
     function finishPostLoginInfo() {
       profile.profileComplete = true;
+      if (window.DINO_LIVE && window.DINO_LIVE.interceptOnboarding({ afterPostLoginInfo: true })) {
+        postLoginInfo = false;
+        return;
+      }
       if (window.PARENT_JOURNEY) {
         postLoginInfo = false;
         window.PARENT_JOURNEY.open("entry");
@@ -12844,6 +12848,7 @@ window.V240_PLAY_GAMES = [
         return;
       }
       profile.profileComplete = true;
+      if (!profile.hasStartedClass && window.DINO_LIVE && window.DINO_LIVE.interceptOnboarding({ afterLogin: true })) return;
       enterLandscape();
       if (profile.hasStartedClass) {
         showDinoHome();
@@ -17594,6 +17599,7 @@ window.V240_PLAY_GAMES = [
       const finish = () => {
         if (afterComplete === "teacher") {
           if (options.clearPostLoginInfo) postLoginInfo = false;
+          if (window.DINO_LIVE && window.DINO_LIVE.interceptOnboarding(options)) return;
           enterLandscape();
           openTeacherPicker("onboarding");
         } else {
@@ -20393,6 +20399,7 @@ window.V240_PLAY_GAMES = [
     beforeJump: function () {
       window.ccAdvisor?.leaveReview();
       window.DINO_REFERRAL?.leave();
+      window.DINO_LIVE?.leave();
       window.PROFILE_EXTRAS?.leave();
       window.LINE_LOGIN?.leave();
       resetV220EntryOverlays();
@@ -20410,6 +20417,7 @@ window.V240_PLAY_GAMES = [
     },
     getValue: function (key) {
       if (key.startsWith("referral")) return window.DINO_REFERRAL?.get(key);
+      if (key.startsWith("dl")) return window.DINO_LIVE?.get(key);
       if (key === "profileLogin") return window.PROFILE_EXTRAS?.getLogin();
       if (key.startsWith("line")) return window.LINE_LOGIN?.get(key);
       if (key === "phoneLocale") return phoneAuth.locale;
@@ -20484,6 +20492,8 @@ window.V240_PLAY_GAMES = [
         }
         return parentContext;
       }
+      var dlContext = window.DINO_LIVE?.context();
+      if (dlContext) return dlContext;
       var promoContext = window.PROMO_CODE?.context();
       if (promoContext) return promoContext;
       var permissionContext = window.CLASS_PERMISSIONS?.context();
@@ -20577,6 +20587,13 @@ window.V240_PLAY_GAMES = [
       return ctx("Onboarding", []);
     },
     groups: [
+      {key:"dlExp",label:"问卷后 Dino Live 实验分流",options:[["b","命中 B 组 (3–5岁未购进 Live)"],["off","关闭 (走原体验课)"]],apply:v=>window.DINO_LIVE.set("dlExp",v)},
+      {key:"dlCohort",label:"原始分组 (is_live_cohort)",options:[["live","true · 原 Live 组"],["main","false · 原非 Live 主流组"]],apply:v=>window.DINO_LIVE.set("dlCohort",v)},
+      {key:"dlTier",label:"权威会员权益 (MemberLevel)",options:[["free","Free"],["plus","Plus (无 Class)"],["pro","Pro"],["max","Max"]],apply:v=>window.DINO_LIVE.set("dlTier",v)},
+      {key:"dlPendingDowngrade",label:"预约降级状态",options:[["none","无预约"],["to_plus","已预约下周期降 Plus"]],apply:v=>window.DINO_LIVE.set("dlPendingDowngrade",v)},
+      {key:"dlPlatform",label:"商店换档平台",options:[["ios","iOS (同订阅组)"],["android","Android (待沙盒核替换)"]],apply:v=>window.DINO_LIVE.set("dlPlatform",v)},
+      {key:"dlKillSwitch",label:"Dino Live 紧急熔断开关",options:[["off","关闭 (正常)"],["on","开启 (Kill-Switch)"]],apply:v=>window.DINO_LIVE.set("dlKillSwitch",v)},
+      {key:"dlAction",label:"一键路由与状态演练",options:[["cold","模拟冷启动"],["quota","满10分→家长验证"],["upgrade","Plus→Pro 立即回主App"],["apply_down","下周期降Plus生效"],["next_day","跨次日重置10:00"],["fallback","加载/开麦失败降级"]],apply:v=>window.DINO_LIVE.trigger(v)},
       {key:"profileLogin",label:"账号登录方式（演示）",options:[["guest","游客"],["phone","手机号"],["google","Google"],["apple","Apple · 隐藏邮箱"],["appleEmpty","Apple · 无邮箱"],["kakao","Kakao"],["facebook","Facebook"],["line","Line"]],apply:v=>window.PROFILE_EXTRAS.setLogin(v)},
       {key:"referralExit",label:"主动退出 · 对照场景",options:[["fallback","直接进入邀请活动"],["advisor","顾问预约优先（越南、马来西亚）"],["winback","支付挽留优先"],["disabled","当前市场活动已关闭"],["guest","未登录"]],apply:v=>window.DINO_REFERRAL.set("referralExit",v)},
       {key:"referralRewardExample",label:"奖励展示示例",options:[["both","首课＋购买 · 分档"],["fixed","首课＋购买 · 固定"],["trial","仅首课"],["purchase","仅购买"],["koreaTrial","韩国 · 注册＋首课 · 7 天"],["none","无奖励"]],apply:v=>window.DINO_REFERRAL.set("referralRewardExample",v)},
@@ -20912,6 +20929,9 @@ window.V240_PLAY_GAMES = [
       {key:"referral_paywall",label:"转介绍 · 支付页退出进入活动",run:()=>window.DINO_REFERRAL.jump("paywall")},
       {key:"referral_activity",label:"转介绍 · 邀请发起人活动页",run:()=>window.DINO_REFERRAL.jump("activity")},
       {key:"referral_invite",label:"转介绍 · 好友落地页",run:()=>window.DINO_REFERRAL.openLandingPreview()},
+      {key:"dino_live",label:"Dino Live · 横屏互动",run:()=>window.DINO_LIVE.jump("live")},
+      {key:"dino_live_paywall",label:"Dino Live · Plus 付费墙",run:()=>window.DINO_LIVE.jump("paywall")},
+      {key:"dino_live_routing",label:"Dino Live · Plus 升降级对照",run:()=>window.DINO_LIVE.jump("routing")},
     ],
     legacyJumps: [
       { label: "Class 首页",  run: withReviewProfile(function () { enterLandscape(); showClassHome(); }) },
@@ -32117,5 +32137,833 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 }
 </style>
 
+
+<!-- ===== V2.4.0 Dino Live (Plus 独立会员与升降级路由) 增量模块 ===== -->
+<style id="v240-dino-live-style">
+  /* Aligned with DESIGN.md: sky-deep #0A2CC6, sky-mid #0A54E1, cta-orange #FE8820, surface-pearl #F4F3FF, ink-cosmic #151B86 */
+  #screen-dino-live {
+    background: linear-gradient(155deg, #0A2CC6 0%, #0A54E1 48%, #2DACE2 100%);
+    color: #fff;
+    overflow: hidden;
+  }
+  .dl-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 18px 10px;
+    gap: 8px;
+    font-family: "Nunito Sans", "PingFang SC", sans-serif;
+  }
+  .dl-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .dl-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(129, 249, 227, 0.55);
+    color: #fff;
+    backdrop-filter: blur(6px);
+  }
+  .dl-pill.gold {
+    background: #FFC333;
+    border-color: #FFF837;
+    color: #1A2A3A;
+  }
+  .dl-pill.warn {
+    background: rgba(254, 136, 32, 0.92);
+    border-color: #FFF837;
+    color: #fff;
+  }
+  .dl-main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 185px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+  .dl-buddy {
+    position: relative;
+    height: 100%;
+    max-height: 228px;
+    border-radius: 24px;
+    background: radial-gradient(circle at 50% 35%, rgba(142, 230, 255, 0.48), rgba(10, 44, 198, 0.45));
+    border: 2px solid rgba(129, 249, 227, 0.65);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    box-shadow: 0 12px 26px rgba(10, 24, 96, 0.35);
+  }
+  .dl-buddy img {
+    width: 126px;
+    height: 126px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 14px rgba(10, 24, 96, 0.32));
+    animation: dlBreathe 2.6s ease-in-out infinite;
+  }
+  @keyframes dlBreathe {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-4px) scale(1.04); }
+  }
+  .dl-mic-chip {
+    margin-top: 6px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: #A5FFBA;
+    color: #1A2A3A;
+    white-space: nowrap;
+  }
+  .dl-card {
+    background: linear-gradient(165deg, #FFFFFF 0%, #F4F3FF 100%);
+    color: #151B86;
+    border-radius: 22px;
+    border: 2px solid #D9D8F8;
+    padding: 13px 16px;
+    box-shadow: 0 12px 28px rgba(10, 24, 96, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dl-card h3 {
+    margin: 0;
+    font-family: "Quicksand", "PingFang SC", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #151B86;
+  }
+  .dl-card p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #324066;
+  }
+  .dl-banner {
+    background: #EEF6FF;
+    border: 1px solid #93C5FD;
+    color: #1E3A8A;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .dl-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 2px;
+  }
+  .dl-btn {
+    border: 1px solid #C7D2FE;
+    background: #fff;
+    color: #151B86;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 9999px;
+    cursor: pointer;
+    font-family: "Quicksand", "PingFang SC", sans-serif;
+  }
+  .dl-btn:hover { background: #EEF2FF; }
+  .dl-btn.cta {
+    border: none;
+    background: linear-gradient(180deg, #FCB141 0%, #FE8F26 100%);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(254, 136, 32, 0.35);
+  }
+  .dl-btn.green {
+    border: none;
+    background: #16A34A;
+    color: #fff;
+  }
+  .dl-btn.danger {
+    border-color: #FCA5A5;
+    background: #FEF2F2;
+    color: #991B1B;
+  }
+  .dl-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .dl-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.85);
+    flex-wrap: wrap;
+  }
+  /* Overlays inside landscape Live container */
+  .dl-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(10, 22, 68, 0.72);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .dl-overlay.show { display: flex; }
+  .dl-modal {
+    width: min(460px, 94%);
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4F3FF 100%);
+    color: #151B86;
+    border: 2px solid #D9D8F8;
+    border-radius: 22px;
+    padding: 16px 18px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+  }
+  .dl-modal h4 { margin: 0 0 6px; font-size: 15px; font-family: "Quicksand", sans-serif; }
+  .dl-modal p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.45; color: #3B496B; }
+  .dl-gate-input {
+    width: 68px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 2px solid #74ACF2;
+    font-size: 14px;
+    font-weight: 800;
+    color: #151B86;
+    text-align: center;
+  }
+
+  /* Portrait LIVE_PLUS Paywall inside #device-portrait */
+  #screen-live-plus-paywall {
+    background: linear-gradient(180deg, #0A2CC6 0%, #2DACE2 32%, #F4F3FF 64%, #FFFFFF 100%);
+    color: #151B86;
+    overflow-y: auto;
+  }
+  .dl-pw-wrap {
+    min-height: 100%;
+    padding: 14px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: "Nunito Sans", "PingFang SC", sans-serif;
+  }
+  .dl-pw-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+  }
+  .dl-pw-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    background: rgba(15, 23, 42, 0.25);
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .dl-pw-hero {
+    background: linear-gradient(160deg, #FFFFFF 0%, #F4F3FF 100%);
+    border: 2px solid #8EE6FF;
+    border-radius: 22px;
+    padding: 14px;
+    box-shadow: 0 12px 26px rgba(10, 44, 198, 0.2);
+  }
+  .dl-pw-hero-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .dl-pw-hero-row img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .dl-pw-sku {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 16px;
+    background: #FFF7ED;
+    border: 2px solid #FE8820;
+  }
+  .dl-pw-benefits {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    font-size: 12.5px;
+    color: #2B395B;
+  }
+  .dl-pw-benefits li { margin-bottom: 4px; }
+  .dl-pw-guard {
+    font-size: 11.5px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #1E3A8A;
+    border-radius: 12px;
+    padding: 8px 10px;
+    line-height: 1.4;
+  }
+
+  /* Main App Plus (No Class) screen inside #device-landscape */
+  #screen-main-plus-noclass {
+    background: linear-gradient(155deg, #EEF6FF 0%, #F4F3FF 60%, #FFF7ED 100%);
+    color: #151B86;
+    overflow-y: auto;
+  }
+  .dl-mainplus-wrap {
+    position: absolute;
+    inset: 0;
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dl-mainplus-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+  .dl-info-box {
+    background: #fff;
+    border: 1.5px solid #D9D8F8;
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 0 8px 20px rgba(21, 27, 134, 0.08);
+  }
+  .dl-info-box h4 { margin: 0 0 6px; font-size: 14px; color: #151B86; }
+  .dl-info-box p { margin: 0 0 8px; font-size: 12px; color: #475569; line-height: 1.45; }
+</style>
+
+<script id="v240-dino-live-script">
+(function () {
+  const DL = {
+    exp: "b",                 // b | off
+    cohort: "live",           // live (is_live_cohort=true) | main (false)
+    tier: "free",             // free | plus | pro | max
+    pendingDowngrade: "none", // none | to_plus
+    platform: "ios",          // ios | android
+    killSwitch: "off",        // off | on
+    fallbackLocked: false,
+    fromStates: false,        // true ONLY when entered via States shortcut (never clobber real onboarding profile)
+    secondsLeft: 582,         // preserves same-day remaining quota across cold starts
+    micState: "ready",        // ready | speaking | silent
+    overlay: "none",          // none | gate | pending | kill_plus | upgrade_notice
+    pendingTimedOut: false,
+    paywallError: "",
+    banner: "已基于 V2.4.0 主 Demo 增量接入 Dino Live（Plus 独立会员＋升降级路由）；原有小屋 / Class / Explore / Play 路径完整保留。"
+  };
+
+  function fmt(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return m + ":" + s;
+  }
+
+  function ensureScreens() {
+    const land = document.getElementById("device-landscape");
+    const port = document.getElementById("device-portrait");
+    if (land && !document.getElementById("screen-dino-live")) {
+      const sLive = document.createElement("section");
+      sLive.className = "screen";
+      sLive.id = "screen-dino-live";
+      land.appendChild(sLive);
+
+      const sNoClass = document.createElement("section");
+      sNoClass.className = "screen";
+      sNoClass.id = "screen-main-plus-noclass";
+      land.appendChild(sNoClass);
+    }
+    if (port && !document.getElementById("screen-live-plus-paywall")) {
+      const sPw = document.createElement("section");
+      sPw.className = "screen";
+      sPw.id = "screen-live-plus-paywall";
+      port.appendChild(sPw);
+    }
+  }
+
+  function platformNote() {
+    return DL.platform === "ios"
+      ? "iOS（Apple 同订阅组 Plus < Pro < Max）：升档即时生效、降档下周期续订生效；Apple 系统订阅页可能向非 Live 老 Pro 露出 Plus，须验预约期与生效期均按原始分组分流。"
+      : "Android（Google Play · 沿 OQ-04）：系统订阅管理页能否跨商品换档待沙盒实证（不可当作已确认入口）；现役 App 内出口尚无降级 DEFERRED，待 OQ-04 核清应用内替换流。";
+  }
+
+  function renderLive() {
+    ensureScreens();
+    const el = document.getElementById("screen-dino-live");
+    if (!el) return;
+    const isPlus = DL.tier === "plus";
+    const micText = DL.micState === "speaking"
+      ? "正在收音互动 · 已记首次有效语音"
+      : DL.micState === "silent"
+      ? "孩子暂未说话（温和引导，不误降级）"
+      : "麦克风就绪 · 隐私覆盖核认后开麦";
+
+    el.innerHTML = `
+      <div class="dl-stage">
+        <div class="dl-top">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span class="dl-pill">Dino Live WebView · ori=0</span>
+            <span class="dl-pill warn">Demo 模拟交互/付费 · 非真机实包</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span class="dl-pill">is_live_cohort=${DL.cohort === "live" ? "true" : "false"}</span>
+            <span class="dl-pill gold">${isPlus ? "✨ Dino Plus · 每日不限时" : "⏱ 今日剩余 " + fmt(DL.secondsLeft) + " / 10:00"}</span>
+          </div>
+        </div>
+        <div class="dl-main">
+          <div class="dl-buddy">
+            <img src="assets/v13fx/dino.png" alt="Dino Live 实时语音伙伴" />
+            <span class="dl-mic-chip">${micText}</span>
+          </div>
+          <div class="dl-card">
+            <h3>Dino Live 实时语音互动（内嵌态无「主动退出回原首页」入口）</h3>
+            <div class="dl-banner">${DL.banner}</div>
+            <p>${isPlus
+              ? "已通过原生刷新 GET /membership/current 核验 uid 与会话双匹配（tier=PLUS），解除每日 10 分钟限制。随时可升级 Pro / Max 回到主 App 上 Class 课。"
+              : "“Hi explorer! Can you say APPLE with me?” —— 每日享有 10 分钟免费互动时长，满时后经家长验证唤起原生竖屏 LIVE_PLUS 付费页。"}</p>
+            <div class="dl-actions">
+              <button type="button" class="dl-btn green" data-dl-act="speak">模拟孩子说话</button>
+              <button type="button" class="dl-btn" data-dl-act="silent">模拟孩子静默(不降级)</button>
+              ${!isPlus
+                ? '<button type="button" class="dl-btn cta" data-dl-act="quota">快进满10分 → 家长验证</button>'
+                : '<button type="button" class="dl-btn cta" data-dl-act="upgrade_in_live">模拟升 Pro → 切回主 App</button>'}
+              <button type="button" class="dl-btn" data-dl-act="cold">模拟冷启动</button>
+              <button type="button" class="dl-btn danger" data-dl-act="fallback">模拟加载/开麦失败降级</button>
+            </div>
+          </div>
+        </div>
+        <div class="dl-foot">
+          <span>iOS 侧滑返回已拦截 · Android 返回走退出二次确认 · 右上 ⚙︎ States 可切换全部升降级与熔断态</span>
+          <span>${DL.platform === "ios" ? "iOS StoreKit 同组" : "Android 替换待沙盒核"}</span>
+        </div>
+      </div>
+
+      <div class="dl-overlay ${DL.overlay === "gate" ? "show" : ""}">
+        <div class="dl-modal">
+          <h4>今日 10 分钟免费互动已完成</h4>
+          <p>为防 3–5 岁儿童误触应用商店收银台，须经家长验证通过并主动点击继续，才唤起原生竖屏 <strong>LIVE_PLUS</strong> 付费页。</p>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <strong style="font-size:13px;">家长验证：4 + 3 =</strong>
+            <input id="dl-gate-inp" class="dl-gate-input" value="7" aria-label="家长验证答案" />
+            <button type="button" class="dl-btn cta" data-dl-act="pass_gate">验证通过 · 打开 LIVE_PLUS 付费页</button>
+          </div>
+          <div style="text-align:right;">
+            <button type="button" class="dl-btn" data-dl-act="close_overlay">暂不升级</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dl-overlay ${DL.overlay === "pending" ? "show" : ""}">
+        <div class="dl-modal">
+          <h4>权益同步中（Pending）</h4>
+          <p>${DL.pendingTimedOut
+            ? "短轮询（2s 间隔 / 15s 共 8 次）已超时，但商店交易仍处于 <strong>pending</strong>：继续保持升级按钮锁定，防重复下单。"
+            : "商店已受理购买，原生自动短轮询 <code>GET /membership/current</code>（2s / 15s），升级按钮已锁定。"}</p>
+          <div class="dl-actions">
+            <button type="button" class="dl-btn cta" disabled>升级 Plus（Pending 锁定）</button>
+            <button type="button" class="dl-btn green" data-dl-act="pay_plus_ok">模拟到账 → 解锁 Plus</button>
+            ${!DL.pendingTimedOut
+              ? '<button type="button" class="dl-btn" data-dl-act="pending_timeout">模拟15s超时仍Pending</button>'
+              : '<button type="button" class="dl-btn" data-dl-act="pending_cancel">模拟原交易取消→恢复可买</button>'}
+          </div>
+        </div>
+      </div>
+
+      <div class="dl-overlay ${DL.overlay === "kill_plus" ? "show" : ""}">
+        <div class="dl-modal">
+          <h4>Dino Live 服务维护中（Kill-Switch 熔断）</h4>
+          <p>您的 <strong>Dino Plus</strong> 会员权益安全有效。因 Plus 不含主 App Class 课程，熔断期暂不误开放 Class 付费课、亦不白屏卡死；可稍后重试、恢复购买或联系客服。</p>
+          <div class="dl-actions">
+            <button type="button" class="dl-btn cta" data-dl-act="kill_off">关闭熔断 → 恢复直进 Live</button>
+            <button type="button" class="dl-btn green" data-dl-act="upgrade_now">升级 Pro → 立即进主 App 上课</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dl-overlay ${DL.overlay === "upgrade_notice" ? "show" : ""}">
+        <div class="dl-modal">
+          <h4>已升级为 Pro 会员</h4>
+          <p>刷新权威会员态确认有效 <strong>Pro</strong> 已生效（保留原初始档位与周任务，无需重答问卷），即将关闭 Dino Live 容器前往主 App 上 Class 课。</p>
+          <div class="dl-actions">
+            <button type="button" class="dl-btn cta" data-dl-act="go_main_class">立即进入主 App Class 首页 →</button>
+          </div>
+        </div>
+      </div>
+    `;
+    bindActions(el);
+  }
+
+  function renderPaywall() {
+    ensureScreens();
+    const el = document.getElementById("screen-live-plus-paywall");
+    if (!el) return;
+    el.innerHTML = `
+      <div class="dl-pw-wrap">
+        <div>
+          <div class="dl-pw-top">
+            <span style="font-size:11.5px;font-weight:800;">placement = LIVE_PLUS · 原生竖屏</span>
+            <button type="button" class="dl-pw-close" data-dl-act="pw_close" aria-label="关闭付费页">✕</button>
+          </div>
+          <div class="dl-pw-hero" style="margin-top:10px;">
+            <div class="dl-pw-hero-row">
+              <img src="assets/v13fx/dino.png" alt="Dino Plus" />
+              <div>
+                <div style="font-size:10.5px;font-weight:800;color:#FE8820;">DEMO 模拟付费 · 非真实扣款</div>
+                <h3 style="margin:3px 0 0;font-size:15.5px;line-height:1.3;font-family:'Quicksand',sans-serif;">解锁 Dino Live 每日不限时</h3>
+              </div>
+            </div>
+            <div class="dl-pw-sku">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+                <strong style="font-size:15px;color:#9A3412;">Dino Plus 独立会员</strong>
+                <strong style="font-size:13px;color:#151B86;">实时价由商店拉取</strong>
+              </div>
+              <ul class="dl-pw-benefits">
+                <li>解除 Dino Live 每日 10 分钟免费互动时长限制</li>
+                <li>专为 3–5 岁低龄口语启蒙与实时语音陪伴打造</li>
+                <li><strong>不含主 App Class 系统课程</strong>（升 Pro / Max 后立即回主 App 上课）</li>
+              </ul>
+            </div>
+            <div class="dl-pw-guard" style="margin-top:10px;">
+              防串台硬闸：① 已隐藏 Promo Code；② 关闭本页<strong>严禁弹 WINBACK 挽留页</strong>；③ 零改动全局主付费墙；④ ${platformNote()}
+            </div>
+            ${DL.paywallError ? `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;font-size:11.5px;">${DL.paywallError}</div>` : ""}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <button type="button" class="dl-btn cta" style="padding:11px;font-size:13px;" data-dl-act="pay_plus_ok">[模拟] 购买 Plus 成功 → 回横屏解限时</button>
+          <button type="button" class="dl-btn" data-dl-act="pw_pending">[模拟] 支付已提交 / Pending 轮询保锁</button>
+          <button type="button" class="dl-btn danger" data-dl-act="pw_fail">[模拟] 支付明确失败（页内重试）</button>
+          <button type="button" class="dl-btn" data-dl-act="pw_close">[模拟] 关闭取消（恢复 ori=0 横屏，无挽留）</button>
+        </div>
+      </div>
+    `;
+    bindActions(el);
+  }
+
+  function renderMainPlusNoClass() {
+    ensureScreens();
+    const el = document.getElementById("screen-main-plus-noclass");
+    if (!el) return;
+    el.innerHTML = `
+      <div class="dl-mainplus-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:15px;font-family:'Quicksand',sans-serif;">主流 App · Plus 会员态（无 Class 课程 · 衔接主流 Plus PRD）</strong>
+          <span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:#DCFCE7;color:#166534;">is_live_cohort=false · 绝不误切 Live · 不受 Live 熔断影响</span>
+        </div>
+        <div class="dl-banner">${DL.banner}</div>
+        <div class="dl-mainplus-grid">
+          <div class="dl-info-box">
+            <h4>路由命中说明（AC-07 降级分流验证）</h4>
+            <p>当前账号原始分组为<strong>非 Live 主流组（is_live_cohort=false）</strong>，且当前权威权益为有效 <strong>Plus</strong>（如从 Pro / Max 降级生效，或提交问卷前已持 Plus）。系统严格将其留在主流 App 且不授予 Class 课程，绝不误切入 Dino Live。</p>
+            <p style="margin-bottom:0;"><strong>平台核验提示：</strong>${platformNote()}</p>
+          </div>
+          <div class="dl-info-box">
+            <h4>快捷演练（验证与原 V2.4.0 主 App 互通）</h4>
+            <div class="dl-actions">
+              <button type="button" class="dl-btn cta" data-dl-act="upgrade_now">升级 Pro → 回主 App 上 Class 课</button>
+              <button type="button" class="dl-btn green" data-dl-act="compare_live_down">切换原 Live 组降 Plus → 看回 Live</button>
+              <button type="button" class="dl-btn" data-dl-act="open_dino_home">打开原 V2.4.0 Dino 小屋首页</button>
+              <button type="button" class="dl-btn" data-dl-act="open_explore">打开原 V2.4.0 Explore</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    bindActions(el);
+  }
+
+  function goMainClass(bannerText) {
+    DL.overlay = "none";
+    const hasRealProfile = typeof profile !== "undefined" && !!(profile.age || profile.currentLevelId || profile.placementLevelId || profile.level || profile.name);
+    if (DL.fromStates && !hasRealProfile && typeof seedReviewProfile === "function") {
+      seedReviewProfile();
+    } else if (typeof profile !== "undefined") {
+      // Preserve real onboarding profile (age, placementLevelId/currentLevelId/level, name, goals)
+      profile.profileComplete = true;
+      if (!profile.name) profile.name = "Buddy";
+    }
+    if (window.v180SetTier) {
+      window.v180SetTier(DL.tier === "max" ? "max" : DL.tier === "pro" ? "pro" : "free", { reveal: false });
+    }
+    if (typeof enterLandscape === "function") enterLandscape();
+    if (typeof showClassHome === "function") showClassHome();
+    if (typeof setHubTab === "function") setHubTab("class");
+    if (typeof showToast === "function" && bannerText) showToast(bannerText);
+    window.demoStatePanel?.refresh?.();
+  }
+
+  function routeColdStart() {
+    ensureScreens();
+    DL.overlay = "none";
+    DL.paywallError = "";
+
+    // Kill-Switch ONLY affects Live cohort
+    if (DL.killSwitch === "on" && DL.cohort === "live") {
+      if (DL.tier === "pro" || DL.tier === "max") {
+        goMainClass("Kill-Switch 熔断：有效 Pro/Max 平滑进主 App 课程首页");
+        return;
+      }
+      if (DL.tier === "plus") {
+        DL.overlay = "kill_plus";
+        DL.banner = "Kill-Switch 熔断开启（仅影响 Live 组）：Plus 不含 Class 课程，展示维护承接态不误开课。";
+        enterLandscape();
+        showLandScreen("screen-dino-live");
+        renderLive();
+        window.demoStatePanel?.refresh?.();
+        return;
+      }
+      goMainClass("Kill-Switch 熔断：Live 组 Free 平滑回主 App 默认体验流");
+      return;
+    }
+
+    if (DL.tier === "pro" || DL.tier === "max") {
+      const msg = DL.pendingDowngrade === "to_plus"
+        ? "预约降级 Plus 未生效：当前 Pro/Max 仍有效，冷启留主 App 上课"
+        : "有效 Pro/Max：冷启动一律进主 App 上 Class 课（保留初始档位）";
+      goMainClass(msg);
+      return;
+    }
+
+    if (DL.tier === "plus") {
+      if (DL.cohort === "live") {
+        DL.banner = "有效 Plus × 原 Live 组 (is_live_cohort=true) → 冷启动直进横屏 Dino Live，解除 10 分钟限制。";
+        enterLandscape();
+        showLandScreen("screen-dino-live");
+        renderLive();
+      } else {
+        DL.banner = "有效 Plus × 原非 Live 主流组 (is_live_cohort=false) → 留主流 App（不含 Class 课程），绝不误切 Live。";
+        enterLandscape();
+        showLandScreen("screen-main-plus-noclass");
+        renderMainPlusNoClass();
+      }
+      window.demoStatePanel?.refresh?.();
+      return;
+    }
+
+    // Free
+    if (DL.cohort === "live" && !DL.fallbackLocked) {
+      DL.banner = "Free × 原 Live 组：同自然日冷启动沿用当日剩余额度（" + fmt(DL.secondsLeft) + " / 10:00，不重置）。";
+      enterLandscape();
+      showLandScreen("screen-dino-live");
+      renderLive();
+      window.demoStatePanel?.refresh?.();
+    } else {
+      goMainClass(DL.fallbackLocked ? "已触发失败降级锁 → 固定留主 App 体验课流程" : "Free × 主流组 → 进入主 App 免费态");
+    }
+  }
+
+  function bindActions(root) {
+    root.querySelectorAll("[data-dl-act]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const act = btn.dataset.dlAct;
+        if (act === "speak") { DL.micState = "speaking"; renderLive(); }
+        else if (act === "silent") { DL.micState = "silent"; renderLive(); }
+        else if (act === "quota") { DL.secondsLeft = 0; DL.overlay = "gate"; renderLive(); }
+        else if (act === "close_overlay") { DL.overlay = "none"; renderLive(); }
+        else if (act === "pass_gate") {
+          const inp = document.getElementById("dl-gate-inp");
+          if (inp && inp.value.trim() !== "7") { alert("请输入 7 完成家长验证（Demo 模拟）"); return; }
+          DL.overlay = "none";
+          DL.paywallError = "";
+          enterPortrait();
+          showPortraitScreen("screen-live-plus-paywall");
+          renderPaywall();
+          window.demoStatePanel?.refresh?.();
+        } else if (act === "pw_close") {
+          DL.overlay = "gate";
+          DL.banner = "关闭 LIVE_PLUS 付费页：严禁弹 WINBACK 挽留页，返回横屏 Live 升级提示并保持 10 分钟限制。";
+          enterLandscape();
+          showLandScreen("screen-dino-live");
+          renderLive();
+          window.demoStatePanel?.refresh?.();
+        } else if (act === "pw_fail") {
+          DL.paywallError = "模拟支付失败（余额不足/网络异常）：留原付费页内支持重试或关闭回 Live。";
+          renderPaywall();
+        } else if (act === "pw_pending") {
+          DL.overlay = "pending";
+          DL.pendingTimedOut = false;
+          enterLandscape();
+          showLandScreen("screen-dino-live");
+          renderLive();
+          window.demoStatePanel?.refresh?.();
+        } else if (act === "pending_timeout") {
+          DL.pendingTimedOut = true;
+          renderLive();
+        } else if (act === "pending_cancel") {
+          DL.overlay = "gate";
+          DL.pendingTimedOut = false;
+          renderLive();
+        } else if (act === "pay_plus_ok") {
+          DL.tier = "plus";
+          DL.pendingDowngrade = "none";
+          DL.overlay = "none";
+          DL.banner = "原生刷新 GET /membership/current 确认 uid 与会话双匹配（tier=PLUS）→ 恢复横屏并解除每日 10 分钟限制！";
+          enterLandscape();
+          showLandScreen("screen-dino-live");
+          renderLive();
+          window.demoStatePanel?.refresh?.();
+        } else if (act === "upgrade_in_live") {
+          DL.tier = "pro";
+          DL.pendingDowngrade = "none";
+          DL.overlay = "upgrade_notice";
+          renderLive();
+          window.demoStatePanel?.refresh?.();
+        } else if (act === "go_main_class" || act === "upgrade_now") {
+          DL.tier = "pro";
+          DL.pendingDowngrade = "none";
+          goMainClass("已升级 Pro：进入主 App 上 Class 课（保留原初始档位）");
+        } else if (act === "cold") {
+          routeColdStart();
+        } else if (act === "fallback") {
+          DL.fallbackLocked = true;
+          goMainClass("容器加载/开麦失败 → 优雅降级回主 App 原体验课（复用初始档位，不重答问卷）");
+        } else if (act === "kill_off") {
+          DL.killSwitch = "off";
+          routeColdStart();
+        } else if (act === "compare_live_down") {
+          DL.cohort = "live";
+          DL.tier = "plus";
+          DL.pendingDowngrade = "none";
+          DL.killSwitch = "off";
+          routeColdStart();
+        } else if (act === "open_dino_home") {
+          window.v200OpenPage && window.v200OpenPage("dino");
+        } else if (act === "open_explore") {
+          window.v200OpenPage && window.v200OpenPage("explore");
+        }
+      });
+    });
+  }
+
+  window.DINO_LIVE = {
+    interceptOnboarding: function () {
+      if (DL.exp !== "b") return false;
+      const age = (typeof profile !== "undefined" && profile.age !== "" && profile.age != null) ? Number(profile.age) : NaN;
+      if (DL.tier === "plus") {
+        DL.fromStates = false;
+        DL.cohort = "main";
+        DL.banner = "提交问卷前已持有有效 Plus（不含 Class）→ 排除不入 B 组，留在主流 App 无 Class 课程态。";
+        enterLandscape();
+        showLandScreen("screen-main-plus-noclass");
+        renderMainPlusNoClass();
+        window.demoStatePanel?.refresh?.();
+        return true;
+      }
+      if (Number.isFinite(age) && age >= 3 && age <= 5 && DL.tier === "free") {
+        DL.fromStates = false;
+        DL.cohort = "live";
+        DL.fallbackLocked = false;
+        DL.overlay = "none";
+        DL.banner = "问卷提交命中 3–5 岁且 Free（已完成身份校验）→ 持久化 is_live_cohort=true（保留原年龄与初始档位），直进横屏 Dino Live (ori=0)。";
+        enterLandscape();
+        showLandScreen("screen-dino-live");
+        renderLive();
+        window.demoStatePanel?.refresh?.();
+        return true;
+      }
+      return false;
+    },
+    jump: function (target) {
+      ensureScreens();
+      DL.fromStates = true;
+      DL.overlay = "none";
+      DL.paywallError = "";
+      if (typeof profile !== "undefined" && !profile.age && !profile.name && typeof seedReviewProfile === "function") {
+        seedReviewProfile();
+      }
+      if (target === "live") {
+        DL.cohort = "live";
+        DL.killSwitch = "off";
+        DL.fallbackLocked = false;
+        enterLandscape();
+        showLandScreen("screen-dino-live");
+        renderLive();
+      } else if (target === "paywall") {
+        DL.cohort = "live";
+        DL.tier = "free";
+        enterPortrait();
+        showPortraitScreen("screen-live-plus-paywall");
+        renderPaywall();
+      } else if (target === "routing") {
+        DL.cohort = "main";
+        DL.tier = "plus";
+        DL.pendingDowngrade = "none";
+        DL.banner = "降级路由对照：原非 Live 主流用户降级 Plus 生效 → 留主流 App（无 Class），右上 ⚙︎ States 可一键对比原 Live 组降级回 Live。";
+        enterLandscape();
+        showLandScreen("screen-main-plus-noclass");
+        renderMainPlusNoClass();
+      }
+      window.demoStatePanel?.refresh?.();
+    },
+    leave: function () {
+      DL.overlay = "none";
+    },
+    get: function (k) {
+      if (k === "dlExp") return DL.exp;
+      if (k === "dlCohort") return DL.cohort;
+      if (k === "dlTier") return DL.tier;
+      if (k === "dlPendingDowngrade") return DL.pendingDowngrade;
+      if (k === "dlPlatform") return DL.platform;
+      if (k === "dlKillSwitch") return DL.killSwitch;
+      return null;
+    },
+    set: function (k, v) {
+      if (k === "dlExp") DL.exp = v;
+      else if (k === "dlCohort") DL.cohort = v;
+      else if (k === "dlTier") DL.tier = v;
+      else if (k === "dlPendingDowngrade") DL.pendingDowngrade = v;
+      else if (k === "dlPlatform") DL.platform = v;
+      else if (k === "dlKillSwitch") DL.killSwitch = v;
+      if (k !== "dlExp") routeColdStart();
+      else window.demoStatePanel?.refresh?.();
+    },
+    trigger: function (act) {
+      if (act === "cold") routeColdStart();
+      else if (act === "quota") { DL.cohort = "live"; DL.tier = "free"; DL.secondsLeft = 0; DL.overlay = "gate"; enterLandscape(); showLandScreen("screen-dino-live"); renderLive(); }
+      else if (act === "upgrade") { DL.tier = "pro"; DL.pendingDowngrade = "none"; goMainClass("Plus → Pro 升级立即生效，已回主 App 上 Class 课"); }
+      else if (act === "apply_down") { DL.tier = "plus"; DL.pendingDowngrade = "none"; routeColdStart(); }
+      else if (act === "next_day") { DL.secondsLeft = 600; if (DL.overlay === "gate") DL.overlay = "none"; if (document.querySelector("#screen-dino-live.active")) renderLive(); if (typeof showToast === "function") showToast("跨次日重置点：免费额度已恢复 10:00"); }
+      else if (act === "fallback") { DL.fallbackLocked = true; goMainClass("容器加载/开麦失败 → 降级回原体验课（复用初始档位）"); }
+      window.demoStatePanel?.refresh?.();
+    },
+    context: function () {
+      const lw = document.querySelector("#wrap-landscape");
+      const landOn = lw && getComputedStyle(lw).display !== "none";
+      if (landOn) {
+        if (document.querySelector("#screen-dino-live.active")) {
+          return { label: "Dino Live · 横屏互动", pageKey: "dino_live", isCore: true, statesFirst: true,
+            note: "Demo 模拟交互与模拟付费；非真机实包。可切换原始分组、权益与熔断验证路由。",
+            keys: ["dlCohort", "dlTier", "dlPendingDowngrade", "dlPlatform", "dlKillSwitch", "dlAction"] };
+        }
+        if (document.querySelector("#screen-main-plus-noclass.active")) {
+          return { label: "Dino Live · Plus 降级路由", pageKey: "dino_live_routing", isCore: true, statesFirst: true,
+            note: "验证非 Live 用户降级 Plus 留主 App 无 Class 态，且不受 Live 熔断影响。",
+            keys: ["dlCohort", "dlTier", "dlPendingDowngrade", "dlPlatform", "dlKillSwitch", "dlAction"] };
+        }
+      } else {
+        if (document.querySelector("#screen-live-plus-paywall.active")) {
+          return { label: "Dino Live · Plus 付费墙", pageKey: "dino_live_paywall", isCore: true, statesFirst: true,
+            note: "单档 Plus（不含 Class），无 Promo Code，关闭不弹挽留页。",
+            keys: ["dlPlatform", "dlTier", "dlAction"] };
+        }
+      }
+      return null;
+    }
+  };
+})();
+</script>
 </body>
 </html>
