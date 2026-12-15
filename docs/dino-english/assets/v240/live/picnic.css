@@ -1,0 +1,57 @@
+.wisl.picnic-tile img {
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  border: 8px solid #fff9e9;
+  border-radius: 32px;
+  box-shadow: 0 9px 0 #b67a48;
+}
+
+.picnic-stage { position: absolute; inset: 0; isolation: isolate; color: #5c3c24; font-family: "Arial Rounded MT Bold", "Trebuchet MS", sans-serif; }
+.picnic-background { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.picnic-dino { position: absolute; left: 4.9%; bottom: 16%; width: 22.7%; height: 63.7%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 5px 4px #5c3c2436); }
+.picnic-dino.cheer { animation: picnic-cheer .6s ease-in-out; }
+@keyframes picnic-cheer { 50% { transform: translateY(-25px) rotate(-4deg); } }
+.picnic-dino-drop, .picnic-child-drop { display: none; position: absolute; width: 22%; height: 25%; transform: translate(-50%, -50%); border-radius: 50%; border: 4px dashed #275b55; background: #73cec120; pointer-events: none; }
+.picnic-stage.drag-dino .picnic-dino-drop,
+.picnic-stage.drag-child .picnic-child-drop,
+.picnic-stage.choose-dino .picnic-dino-drop,
+.picnic-stage.choose-child .picnic-child-drop { display: block; }
+.picnic-stage.choose-dino .picnic-dino-drop:not(:disabled),
+.picnic-stage.choose-child .picnic-child-drop:not(:disabled) { pointer-events: auto; z-index: 3; }
+.picnic-stage.giving .picnic-dino-drop,
+.picnic-stage.serving .picnic-child-drop { border: 5px solid #73cec1; box-shadow: 0 0 0 3px #275b554d; }
+.picnic-food { position:absolute; inset:0; pointer-events:none }
+.picnic-serving { position: absolute; translate: 0 0; transform: translate(-50%, -50%); padding: 0; margin: 0; border: 0; background: transparent; aspect-ratio: 1; }
+.picnic-serving img { display: block; width: 100%; pointer-events: none; }
+.picnic-serving .picnic-half-left { clip-path: inset(0 50% 0 0); transform: translateX(22%); }
+.picnic-serving .picnic-half-right { clip-path: inset(0 0 0 50%); transform: translateX(-22%); }
+.picnic-serving.movable { pointer-events: auto; touch-action: none; cursor: grab; z-index: 1; }
+.picnic-serving.movable.suggested { border-radius: 18px; box-shadow: inset 0 0 0 3px #45644c; background: #faedd28a; }
+.picnic-serving.movable.selected { border-radius: 18px; box-shadow: inset 0 0 0 4px #275b55; background: #faedd28a; }
+.picnic-serving.movable:active { cursor: grabbing; z-index: 4; }
+.picnic-stage :focus-visible { outline: 4px solid #275b55; outline-offset: 4px; }
+.picnic-back,.picnic-ready {
+  position:absolute; top:22px; width:64px; height:64px; display:grid; place-items:center;
+  padding:0; border:0; border-radius:50%; color:#5c3c24; background:#faedd2; z-index:2;
+  box-shadow:0 3px 9px #5c3c2436;
+}
+.picnic-back { left:24px }
+.picnic-ready { right:24px; background:#347564; color:white }
+.picnic-stage [hidden],#picnic-tester [hidden],#picnic-tester[hidden],
+#picnic-tester:not([hidden]) + #heard { display:none!important }
+.picnic-stage.invite-drag:not(.drag-dino) :is(.picnic-dino-drop,.picnic-child-drop) {
+  display:block; pointer-events:none; border:4px dashed #408d80; opacity:.65;
+}
+.picnic-stage.invite-drag .suggested { animation:picnic-lift 2.8s ease-in-out infinite }
+.picnic-stage.invite-drag:has(.movable:active) .suggested { animation:none }
+@keyframes picnic-lift { 0%,60%,100% {scale:1} 15%,40% {scale:1.1} }
+@media (prefers-reduced-motion: reduce) { .picnic-stage * { animation:none!important } }
+#picnic-tester { width:100%; max-width:1280px; margin:10px auto; box-sizing:border-box;
+  padding:16px 20px; border:1px solid var(--line); border-radius:18px; background:var(--panel); color:var(--ink); font-size:15px }
+.picnic-tools,.picnic-pages,.picnic-demo form { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.picnic-tools { justify-content:space-between }
+#picnic-tester button,#picnic-reply { border:0; background:#edf0f5; color:inherit; padding:9px 13px; border-radius:12px; font:inherit }
+#picnic-tester button:is([aria-pressed="true"],[type="submit"]) { background:#346954; color:white }
+#picnic-reply { flex:1; min-width:145px; background:white; border:1px solid #c8d0da }
+.picnic-dialogue { font-weight:700; margin:12px 0 }
+.picnic-drag-hint,.picnic-mic-status { color:var(--ink-soft); font-size:14px; margin:6px 0 }
