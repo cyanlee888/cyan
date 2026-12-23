@@ -12031,15 +12031,16 @@ Play &amp; Explore</h2>
 
     function renderCourseMissionBundle(course, options = {}) {
       const state = course ? getLessonState(course.levelId, course.unitId, course.lessonId) : "";
-      const afterClassUnlocked = options.unlocked !== undefined ? !!options.unlocked : state === "Completed";
+      const lockedPlus = course && v241PlusClass();
+      const afterClassUnlocked = !lockedPlus && (options.unlocked !== undefined ? !!options.unlocked : state === "Completed");
       const courseTitle = options.title || course?.title || course?.unitTheme || "This lesson";
       const courseKey = course ? (course.isTrial ? "trial::" : "") + makeCourseKey(course.levelId, course.unitId, course.lessonId) : "demo-course";
       return `
         <div class="course-mission-bundle" aria-label="One learning mission includes the lesson and After Class Words, Listening and Speaking practice">
           <div class="cmb-flow">
-            <button type="button" class="cmb-after ${afterClassUnlocked ? "is-ready" : "is-locked"}" data-action="after-class" data-after-class-entry data-after-class-locked="${afterClassUnlocked ? "0" : "1"}" data-course-key="${courseKey}" data-course-title="${encodeURIComponent(courseTitle)}" aria-label="${afterClassUnlocked ? "Open" : "Locked"} After Class practice for ${courseTitle}" ${afterClassUnlocked ? "" : 'aria-disabled="true"'}>
+            <button type="button" class="cmb-after ${afterClassUnlocked ? "is-ready" : "is-locked"}" data-action="after-class" data-after-class-entry data-after-class-locked="${afterClassUnlocked ? "0" : "1"}" data-course-key="${courseKey}" data-course-title="${encodeURIComponent(courseTitle)}" aria-label="${afterClassUnlocked ? "Open" : "Locked"} After Class practice for ${courseTitle}" ${afterClassUnlocked || lockedPlus ? "" : 'aria-disabled="true"'}>
               <span class="cmb-after-icon" aria-hidden="true">${afterClassUnlocked ? "✎" : "🔒"}</span>
-              <span class="cmb-after-copy"><b>${afterClassUnlocked ? "Start After Class" : "After Class"}</b><small>${afterClassUnlocked ? "Words · Listening · Speaking" : "Finish the Lesson to unlock"}</small></span>
+              <span class="cmb-after-copy"><b>${afterClassUnlocked ? "Start After Class" : "After Class"}</b><small>${afterClassUnlocked ? "Words · Listening · Speaking" : lockedPlus ? "Upgrade to Pro / Max" : "Finish the Lesson to unlock"}</small></span>
               <em class="cmb-after-action" aria-hidden="true">${afterClassUnlocked ? "›" : "🔒"}</em>
             </button>
           </div>
@@ -12083,6 +12084,7 @@ Play &amp; Explore</h2>
     }
 
     function openAfterClassLayer(trigger) {
+      if (v241PlusClass() && trigger.dataset.courseKey !== "demo-course") return v241UpgradeClass();
       const layer = ensureAfterClassLayer();
       if (!layer) return;
       let title = "This lesson";
@@ -12127,6 +12129,7 @@ Play &amp; Explore</h2>
 
     // After Class uses the same three destinations as Explore, with a course context.
     function openAfterClassDestination(name, courseKey) {
+      if (v241PlusClass() && courseKey !== "demo-course") return v241UpgradeClass();
       const course = classPathCourse(courseKey);
       if (!course || !classPathPracticeUnlocked(course)) { showPayToast("Finish this lesson to unlock its practice"); return; }
       afterClassReturnScreen = activeLandScreen();
@@ -12181,6 +12184,7 @@ Play &amp; Explore</h2>
       if (trigger) {
         event.preventDefault();
         event.stopPropagation();
+        if (v241PlusClass() && trigger.dataset.courseKey !== "demo-course") return v241UpgradeClass();
         if (trigger.dataset.afterClassLocked === "1") {
           showPayToast("Finish the lesson to unlock After Class");
           return;
@@ -12240,7 +12244,6 @@ Play &amp; Explore</h2>
       }
     }
     function isCourseLocked(course) {
-      if (v241PlusClass()) return !profile.v241Carry?.includes(v241LessonKey(course));
       if (profile.premiumUnlocked) return false;
       // Free tier: the 体验课 (trial) is the ONLY free lesson, and it lives as its own
       // "Trial lesson" card (renderClassTrialCard) — it is NOT part of the formal
@@ -12281,7 +12284,7 @@ Play &amp; Explore</h2>
       // formal progression — next-up (level-up / placement trial) or a skipped lower
       // level — can't be re-taken. Its verdict is already folded into the current plan,
       // so the ONLY entry is View report (which always reflects the current best-fit).
-      if (isTrialConsumed(course.levelId) && (rel === "next-up" || rel === "skipped-lower")) {
+      if (!v241PlusClass() && isTrialConsumed(course.levelId) && (rel === "next-up" || rel === "skipped-lower")) {
         return `<button type="button" class="course-cta-secondary" data-action="trial-report-view">View report</button>`;
       }
       // Free tier: everything except the single open trial lesson is paywalled —
@@ -12328,6 +12331,7 @@ Play &amp; Explore</h2>
       container.querySelectorAll("[data-action]").forEach((btn) => {
         btn.addEventListener("click", (event) => {
           event.stopPropagation();
+          if (v241PlusClass()) return v241UpgradeClass();
           const action = btn.dataset.action;
           if (action === "report") {
             alert("Demo: this would open the learning report for this lesson.");
@@ -12351,7 +12355,6 @@ Play &amp; Explore</h2>
             return;
           }
           if (action === "unlock") {
-            if (v241PlusClass()) return v241UpgradeClass();
             openPaywall(activeLandScreen() || "screen-class");
             return;
           }
@@ -12391,10 +12394,6 @@ Play &amp; Explore</h2>
             if (!confirm(`Switch your plan down to ${lbl}? Your schedule restarts from ${lbl} · Unit 1.`)) return;
             startDowngrade(lvl);
             showClassHome();
-            return;
-          }
-          if (v241PlusClass() && profile.v241Carry?.[0] !== v241LessonKey(course)) {
-            showPayToast("Finish the previous lesson first");
             return;
           }
           setCurrentCourse(course.levelId, course.unitId, course.lessonId);
@@ -12472,7 +12471,7 @@ Play &amp; Explore</h2>
     // scheduled ("Opens soon", next cycle). Budget spent (0) makes even the pointer
     // lesson read as Opens soon — the next cycle hasn't started yet.
     function getUnlockState(course) {
-      if (v241PlusClass()) return isCourseLocked(course) ? "scheduled" : "unlocked";
+      if (v241PlusClass()) return "locked";
       const idx = getCourseSequenceIndex(course.levelId, course.unitId, course.lessonId);
       const cur = getCourseSequenceIndex(profile.currentLevelId, profile.currentUnitId, profile.currentLessonId);
       if (idx === -1 || cur === -1) return "unlocked";
@@ -12499,15 +12498,8 @@ Play &amp; Explore</h2>
       // V1.3.2: each completed formal lesson consumes one of this 7-day cycle's 3
       // unlock slots (budget by COMPLETED). Once 3 are done the rest of the cycle
       // reads "Opens soon" until the cycle rolls.
-      if (v241PlusClass()) {
-        const key = v241LessonKey(getCurrentCourse());
-        if (key !== profile.v241FinishedKey || key !== profile.v241Carry?.[0]) return;
-        profile.v241Carry.shift();
-        profile.v241FinishedKey = null;
-        profile.hasStartedClass = false;
-      } else {
-        profile.weekDoneCount = Math.min(v241WeekLimit(), (profile.weekDoneCount || 0) + 1);
-      }
+      if (v241PlusClass()) return;
+      profile.weekDoneCount = Math.min(v241WeekLimit(), (profile.weekDoneCount || 0) + 1);
       const seq = getCurrentLevelCourseSequence();
       const curKey = makeCourseKey(profile.currentLevelId, profile.currentUnitId, profile.currentLessonId);
       const idx = seq.findIndex((c) => makeCourseKey(c.levelId, c.unitId, c.lessonId) === curKey);
@@ -12746,6 +12738,7 @@ Play &amp; Explore</h2>
         bindCourseCardActions(card.querySelector(".course-card-cta-wrap"), course, "all-courses");
         card.addEventListener("click", (event) => {
           if (event.target.closest("[data-action]")) return;
+          if (v241PlusClass()) return v241UpgradeClass();
           applyAllCoursesAnchor(card.dataset.courseKey, { scroll: true, smooth: true });
         });
       });
@@ -13956,7 +13949,7 @@ Play &amp; Explore</h2>
       const completed = classPathPracticeDone(key);
       const practiceUnlocked = classPathPracticeUnlocked(course);
       return `<div class="class-path-practices" role="group" aria-label="After Class · ${classPathEscape(course.isTrial ? 'Trial lesson' : course.title)}">
-        ${CLASS_PATH_PRACTICES.map(item => `<button type="button" class="class-path-practice${!practiceUnlocked ? ' is-locked' : ''}${completed.includes(item.name) ? ' is-complete' : ''}" data-path-practice="${item.name}" data-course-key="${key}" aria-disabled="${!practiceUnlocked}" aria-label="${classPathEscape(item.label + ' · ' + course.lessonLabel + (practiceUnlocked ? completed.includes(item.name) ? ' · Completed' : ' · Start practice' : ' · Finish this lesson to unlock'))}">
+        ${CLASS_PATH_PRACTICES.map(item => `<button type="button" class="class-path-practice${!practiceUnlocked ? ' is-locked' : ''}${completed.includes(item.name) ? ' is-complete' : ''}" data-path-practice="${item.name}" data-course-key="${key}" aria-disabled="${!practiceUnlocked && !v241PlusClass()}" aria-label="${classPathEscape(item.label + ' · ' + course.lessonLabel + (practiceUnlocked ? completed.includes(item.name) ? ' · Completed' : ' · Start practice' : v241PlusClass() ? ' · Upgrade to Pro / Max' : ' · Finish this lesson to unlock'))}">
           <span class="class-path-practice-art"><img class="class-path-platform" src="${classPathAsset('class-path/practice-platform.png')}" alt="" loading="lazy" /><img class="class-path-practice-icon" src="${classPathAsset('class-path/' + item.image)}" alt="" loading="lazy" /><span class="class-path-practice-state">${!practiceUnlocked ? '🔒' : completed.includes(item.name) ? '✓' : '▶'}</span></span>
           <span>${item.label}</span>
         </button>`).join("")}
@@ -14031,14 +14024,11 @@ Play &amp; Explore</h2>
         b.innerHTML =
           '<div class="v240-cpb-text">' +
             '<span class="v240-cpb-pill">Plus · 工具已解锁</span>' +
-            '<span>' + (profile.v241Carry?.length ? '还有 ' + profile.v241Carry.length + ' 节旧课可按顺序补完，周计划已暂停' : '升级 Pro / Max，解锁新课与每周学习计划') + '</span>' +
+            '<span>升级 Pro / Max，解锁正式课、课后练习和每周学习计划</span>' +
           '</div>' +
           '<button type="button" class="v240-cpb-cta" id="btn-v240-class-upgrade-pro">升级 Pro / Max</button>';
         list.parentElement.insertBefore(b, list);
-        b.querySelector("#btn-v240-class-upgrade-pro")?.addEventListener("click", () => {
-          if (window.MAIN_PLUS?.guardCrossStoreUpgrade?.()) return;
-          openPaywall("screen-class", "membership_upgrade_from_plus");
-        });
+        b.addEventListener("click", v241UpgradeClass);
       }
       list.innerHTML = level.units.map((unit, ui) => `<section class="class-path-unit" data-path-unit="${unit.id}" aria-label="${classPathEscape(unit.label + ' · ' + unit.theme)}">
         ${ui === 0 && trial ? classPathTrialHtml() : ''}
@@ -14634,13 +14624,7 @@ Play &amp; Explore</h2>
       const ab = $("#ic-answer-btn"); if (ab) ab.disabled = false;
     }
     function openClassroomDemo(source) {
-      profile.v241StartedKey = null;
-      profile.v241FinishedKey = null;
-      if (v241PlusClass() && (source === "class-path" || source === "all-courses")) {
-        const key = v241LessonKey(getCurrentCourse());
-        if (key !== profile.v241Carry?.[0]) return;
-        profile.v241StartedKey = key;
-      }
+      if (v241PlusClass() && ["class-path", "all-courses", "v180-home-plan"].includes(source)) return v241UpgradeClass();
       inclassEntrySource = source || "app";
       const resumingTrial = inclassEntrySource === "trial-resume" && profile.trialInProgress && !profile.trialReportShown;
       inclassIsFirst = inclassEntrySource === "trial-start" || resumingTrial || !profile.hasStartedClass;
@@ -14692,10 +14676,6 @@ Play &amp; Explore</h2>
         window.v180CompleteLessonStage?.();
       }
       trialReportMode = "trial";
-      if (v241PlusClass() && !inclassIsTrial && profile.v241StartedKey) {
-        profile.v241FinishedKey = profile.v241StartedKey;
-        profile.v241StartedKey = null;
-      }
       lessonCompleteIsTrial = inclassIsTrial;
       if (lessonCompleteIsTrial) {
         profile.trialInProgress = false;
@@ -20803,11 +20783,11 @@ Play &amp; Explore</h2>
     },
     groups: [
       {key:"mpMarket",label:"主 App Plus · 国家保护期（后台按国家可配 N 天）",options:[["pure_app_d0","保护期内（如纯 App 配 N=1 首日未满 · 不推 Plus）"],["pure_app","已过保护期（如纯 App 配 N=0 当天或次日放开 · 推 Plus）"],["cc_protected","销售市场 · 保护期内（默认 N=7 未满 · 不推 Plus）"],["cc_expired","销售市场 · 满保护期（第 N+1 天起放开 · 推 Plus）"]],apply:v=>window.MAIN_PLUS.set("mpMarket",v)},
-      {key:"mpTier",label:"主 App Plus · 会员状态",options:[["free","Free（未付费）"],["plus","Plus（无旧课）"],["plus_carry","Pro / Max 到期转 Plus（示例剩 7 节）"],["pro","Pro（已升档含 Class 课与周计划）"]],apply:v=>window.MAIN_PLUS.set("mpTier",v)},
+      {key:"mpTier",label:"主 App Plus · 会员状态",options:[["free","Free（未付费）"],["plus","Plus（不含正式课）"],["pro","Pro（已升档含 Class 课与周计划）"]],apply:v=>window.MAIN_PLUS.set("mpTier",v)},
       {key:"mpOfferMode",label:"主 App Plus · 后台商品组合",options:[["base","基础付费商品（直接扣款）"],["trial","含 3 天试用商品（后台可配）"],["trial7","含 7 天试用商品（后台可配）"],["empty","Plus 未上架或拉取失败（非课锁点与召回均开 Pro/Max 主支付页）"]],apply:v=>window.MAIN_PLUS.set("mpOfferMode",v)}, {key:"mpDailyPro",label:"主 App Plus · 原 Pro 每日挽留",options:[["on","有下发"],["off","无下发"]],apply:v=>window.MAIN_PLUS.set("mpDailyPro",v)},
-      {key:"mpRestoreReceipt",label:"主 App Plus · 商店可恢复凭据（点底部 Restore）",options:[["plus_only","仅有有效 Plus（不解锁新课）"],["pro","仅有有效 Pro（按有效订阅恢复 Pro）"],["max","有有效 Max（按有效订阅恢复 Max）"],["none","无可恢复订阅"]],apply:v=>window.MAIN_PLUS.set("mpRestoreReceipt",v)},
+      {key:"mpRestoreReceipt",label:"主 App Plus · 商店可恢复凭据（点底部 Restore）",options:[["plus_only","仅有有效 Plus（不解锁正式课）"],["pro","仅有有效 Pro（按有效订阅恢复 Pro）"],["max","有有效 Max（按有效订阅恢复 Max）"],["none","无可恢复订阅"]],apply:v=>window.MAIN_PLUS.set("mpRestoreReceipt",v)},
       {key:"mpStoreMatch",label:"主 App Plus · 升级商店平台",options:[["same","同商店升级（直接折抵）"],["cross","跨商店（iOS→Android 拦截防重复扣费）"]],apply:v=>window.MAIN_PLUS.set("mpStoreMatch",v)},
-      {key:"mpEntry",label:"主 App Plus · 快捷入口演练",options:[["explore_lock","点 Explore 锁点"],["play_limit","点 Play 次数用尽"],["dino_chat_lock","点首页 Dino Chat 受限"],["daily_popup","每日自动弹出（过保护期→Plus）"],["recall_plus","CleverTap 主动召回（排除 Live 组）"],["class_tab","看 Class 旧课与升级引导"],["membership","看 Plus 会员管理页"],["pending_pay","支付处理中（终态解锁）"]],apply:v=>window.MAIN_PLUS.trigger(v)},
+      {key:"mpEntry",label:"主 App Plus · 快捷入口演练",options:[["explore_lock","点 Explore 锁点"],["play_limit","点 Play 次数用尽"],["dino_chat_lock","点首页 Dino Chat 受限"],["daily_popup","每日自动弹出（过保护期→Plus）"],["recall_plus","CleverTap 主动召回（排除 Live 组）"],["class_tab","看 Class 升级引导"],["membership","看 Plus 会员管理页"],["pending_pay","支付处理中（终态解锁）"]],apply:v=>window.MAIN_PLUS.trigger(v)},
       {key:"dlExp",label:"3/4/5 岁 Onboarding 完分流",options:[["b","跳转 Dino Live 一期"],["off","不跳转（进主流程）"]],apply:v=>window.DINO_LIVE.set("dlExp",v)},
       {key:"dlCohort",label:"原始分组 (is_live_cohort)",options:[["main","false · 主 App 常规组"],["live","true · Live 一期组（排除 Plus 召回）"]],apply:v=>window.DINO_LIVE.set("dlCohort",v)},
       {key:"dlKillSwitch",label:"Dino Live 线上总开关（故障兜底）",options:[["off","开启（正常展示）"],["on","紧急关闭（隐藏入口）"]],apply:v=>window.DINO_LIVE.set("dlKillSwitch",v)},
@@ -21145,7 +21125,7 @@ Play &amp; Explore</h2>
     corePagesLabel: "V2.4.1 · 关键页面",
     corePages: [
       {key:"main_plus_paywall",label:"主 App Plus · 独立付费墙",run:()=>window.MAIN_PLUS.jump("paywall")},
-      {key:"main_plus_hub",label:"主 App Plus · Class 旧课与升级",run:()=>window.MAIN_PLUS.jump("hub")},
+      {key:"main_plus_hub",label:"主 App Plus · Class 升级引导",run:()=>window.MAIN_PLUS.jump("hub")},
       {key:"main_plus_membership",label:"主 App Plus · 会员管理页",run:()=>window.MAIN_PLUS.jump("membership")},
       {key:"dino_live",label:"Dino Live 一期 · 横屏免费体验（10 分钟）",run:()=>window.DINO_LIVE.jump("live")},
       {key:"referral_profile",label:"转介绍 · Profile 入口",run:()=>window.DINO_REFERRAL.jump("profile")},
@@ -21158,7 +21138,7 @@ Play &amp; Explore</h2>
       { label: "课程列表",    run: v241WithClassProfile(function () { enterLandscape(); showAllCourses(undefined, "class"); }) },
       { label: "Level·Unit", run: v241WithClassProfile(function () { enterLandscape(); showCourseMap(); }) },
       { label: "下一周期（解锁下批）", run: v241WithClassProfile(function () {
-          if (v241PlusClass()) { showClassHome(); showPayToast("Plus 不解锁新课，剩余旧课可继续学习"); return; }
+          if (v241PlusClass()) { showClassHome(); showPayToast("升级 Pro / Max 后可上正式课"); return; }
           // Demo: roll the 7-day cycle → refill this cycle's 3-lesson budget so the
           // next batch opens (Opens soon → startable). Pointer already sits at the
           // next to-do lesson from the last completion.
@@ -21169,7 +21149,7 @@ Play &amp; Explore</h2>
           if (activeLandScreen() === "screen-course-map") { renderCourseMap(); } else { showClassHome(); }
         }) },
       VERSION_FEATURES.courseLeveling ? { label: "完成当前 Level", run: v241WithClassProfile(function () {
-          if (v241PlusClass()) { showClassHome(); showPayToast("Plus 不解锁新课，剩余旧课可继续学习"); return; }
+          if (v241PlusClass()) { showClassHome(); showPayToast("升级 Pro / Max 后可上正式课"); return; }
           // Demo Req: finishing the current level promotes the learner's 定级 to the
           // next Level. Jump the pointer to this level's last lesson, then run the
           // natural-progression roll (shows the toast + advances current level). Reset
@@ -24391,7 +24371,7 @@ Play &amp; Explore</h2>
           '</article>'
         : '';
       var learningHtml = lockedPlus || planExpired()
-        ? '<article class="v180-today-task is-learning is-plan-locked" aria-label="' + esc(learningTitle + ' locked') + '">' +
+        ? '<article class="v180-today-task is-learning is-plan-locked"' + (lockedPlus ? ' data-v180-action="current" role="button" tabindex="0"' : '') + ' aria-label="' + esc(learningTitle + ' locked') + '">' +
             '<span class="v180-today-task-copy">' + learningEyebrowHtml + '<strong>' + esc(learningTitle) + '</strong>' + learningMeta + '</span>' +
             '<span class="v180-task-side"><button type="button" class="v180-today-task-status" data-v180-action="unlock-expired">Unlock</button></span>' +
           '</article>'
@@ -25355,7 +25335,7 @@ Play &amp; Explore</h2>
         var note = document.createElement("p");
         note.id = "v240-ms-plus-note";
         note.className = "v240-ms-plus-note";
-        note.textContent = isMainPlus ? "Finish previously unlocked lessons. Upgrade for new lessons and a weekly plan." : "Note: Does not include structured AI Class lessons.";
+        note.textContent = isMainPlus ? "Upgrade to Pro / Max for Class lessons, after-class practice and a weekly plan." : "Note: Does not include structured AI Class lessons.";
         var upBtn = document.createElement("button");
         upBtn.type = "button";
         upBtn.id = "v240-ms-upgrade-pro";
@@ -25378,7 +25358,6 @@ Play &amp; Explore</h2>
       profile.v241ResumePlan = null;
       if (value === "free") {
         profile.v241AwaitUpgrade = false;
-        profile.v241Carry = null;
       }
       var next = value === "expired" ? "expired" : value === "max" ? "max" : value === "pro" ? "pro" : "free";
       var previous = tier();
@@ -25497,7 +25476,6 @@ Play &amp; Explore</h2>
           const course = queue.shift();
           return {...task, title:course.title, courseKey:v241LessonKey(course)};
         });
-        profile.v241Carry = null;
         profile.v241AwaitUpgrade = false;
       }
       v170RefreshUnlockState();
@@ -35142,6 +35120,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
   }
   .v240-class-plus-banner {
     position: absolute;
+    cursor: pointer;
     top: 56px;
     left: 224px;
     right: 22px;
@@ -35939,7 +35918,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
 <script id="v241-main-plus-script">
 (function () {
   const MP = {
-    active: false,       // true when user holds Main App Plus (Tools unlocked, no new lessons)
+    active: false,       // true when user holds Main App Plus (Tools unlocked, no formal lessons)
     market: "pure_app",  // pure_app_d0 | pure_app (configurable N days) | cc_protected (<7d) | cc_expired (>=7d)
     dailyPro: "on", // Original Pro daily offer only, independent of the main paywall.
     offerMode: "base",   // base | trial (3 days) | trial7 (7 days) | empty (tool lock and recall -> Pro/Max)
@@ -36001,7 +35980,6 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
     if (MP.active) {
       if (typeof profile !== "undefined") {
         profile.v241AwaitUpgrade = true;
-        profile.v241StartedKey = profile.v241FinishedKey = null;
         document.getElementById("v180-plan-reveal")?.classList.remove("show");
         profile.premiumUnlocked = false;
         profile.membershipTier = "free";
@@ -36118,7 +36096,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       if (key === "mpStoreMatch") return MP.storeMatch;
       if (key === "mpTier") {
         if (typeof isPaidMembership === "function" && isPaidMembership()) return "pro";
-        return MP.active ? (profile.v241Carry ? "plus_carry" : "plus") : "free";
+        return MP.active ? "plus" : "free";
       }
       return null;
     },
@@ -36163,7 +36141,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
         }
         if (typeof showToast === "function") {
           showToast(val === "plus_only"
-            ? "商店凭据已设：仅有有效 Plus（点底部 Restore 将恢复 Plus，不解锁新课）"
+            ? "商店凭据已设：仅有有效 Plus（点底部 Restore 将恢复 Plus，不解锁正式课）"
             : val === "pro"
               ? "商店凭据已设：仅有有效 Pro（点底部 Restore 将按有效订阅恢复 Pro，不随页面选中档位改变）"
               : val === "max"
@@ -36185,23 +36163,12 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       }
       if (key === "mpTier") {
         MP.pending = false;
-        if (val === "plus" || val === "plus_carry") {
-          profile.v241Carry = null;
-          if (val === "plus_carry") {
-            setCurrentCourse("level-2", "unit-1", "lesson-1");
-            profile.placementLevelId = profile.currentLevelId;
-            profile.maxReachedLevelId = profile.currentLevelId;
-            profile.trialReportShown = true;
-            profile.trialInProgress = false;
-            profile.hasStartedClass = false;
-            // Snapshot of ALL unlocked but unfinished keys at expiry, in learning order.
-            profile.v241Carry = getCurrentLevelCourseSequence().slice(0, 7).map(v241LessonKey);
-          }
+        if (val === "plus") {
           applyMainPlus(true);
           if (typeof enterLandscape === "function") enterLandscape();
           if (typeof showClassHome === "function") showClassHome();
           if (typeof setHubTab === "function") setHubTab("class");
-          if (typeof showToast === "function") showToast(profile.v241Carry ? "可按顺序补完已解锁的 7 节旧课，周计划暂停" : "Plus 已生效，升级 Pro / Max 可解锁新课与每周学习计划");
+          if (typeof showToast === "function") showToast("Plus 已生效，升级 Pro / Max 可解锁正式课、课后练习和每周学习计划");
         } else if (val === "pro") {
           MP.active = false;
           if (window.v180SetTier) window.v180SetTier("pro", { reveal: false });
@@ -36348,7 +36315,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
         if (typeof setHubTab === "function") setHubTab("class");
         showGuardModal(
           "恢复购买 · 恢复有效 Plus 订阅",
-          "商店核验到当前账号持有有效 <strong>Plus</strong> 订阅（无 Pro/Max）→ 已恢复为 <strong>Plus</strong>，解锁 Explore / Play / 首页 Dino Chat，可继续上之前已解锁的未完成课程。",
+          "已恢复 <strong>Plus</strong>，可使用 Explore、Play 和首页 Dino Chat。正式课、课后练习和每周学习计划仍锁定。",
           [{ label: "知道了", cls: "primary", onClick: closeGuardOverlay }]
         );
       } else if (act === "restore_promax") {
@@ -36398,11 +36365,11 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
       }
       if (landOn && document.querySelector("#screen-class.active") && this.isActive()) {
         return {
-          label: "主 App Plus · Class 旧课与升级",
+          label: "主 App Plus · Class 升级引导",
           pageKey: "main_plus_hub",
           isCore: true,
           statesFirst: true,
-          note: "在会员状态中选「Pro / Max 到期转 Plus」可按顺序补旧课。只更新学习进度，不解锁新课，不生成或更新周计划，不发周计划提醒。升级后按最新进度恢复。",
+          note: "Plus 不含正式课。点任一正式课、课后练习、周计划或顶部升级条，均引导升级 Pro / Max。",
           keys: ["mpTier", "mpMarket", "mpOfferMode", "mpDailyPro", "mpStoreMatch", "mpEntry"]
         };
       }
