@@ -13728,7 +13728,7 @@ Play &amp; Explore</h2>
       if (hubScreen) hubScreen.scrollTop = 0;
       // Dino tab 右上角有金币 pill → 会员入口移到金币左边（其余 tab 贴右上角）。
       $("#hub-app")?.classList.toggle("hub-app--tab-dino", tab === "dino");
-      // 会员入口跟随 tab 显示（非会员常驻，已付费隐藏）。
+      // 会员入口跟随 Tab 和会员状态显示。
       window.syncHubVip?.();
       // 签到礼是独立首页能力：切到 Dino 首页即刷新入口/待领取浮窗，
       // 不依赖登录、Onboarding、体验课或付费链路是否执行过。
@@ -21963,7 +21963,7 @@ Play &amp; Explore</h2>
     renderExperimentWelcome();
 
     // ⑦b Hub 会员入口：非会员在四个主 Tab 常驻钻石入口；Class 紧邻 More lessons，其余沿用顶部位置。
-    //     已付费自动隐藏；跟随 setHubTab / 购买状态同步（syncHubVip）。
+    //     主 App Plus 只在 Class 显示，Pro / Max 全部隐藏。
     (function(){
       var hub = document.getElementById("hub-app");
       if (hub && !document.getElementById("hub-cx-vip")) {
@@ -21973,6 +21973,10 @@ Play &amp; Explore</h2>
         vip.className = "hub-cx-vip";
         vip.innerHTML = '<span class="hcv-discount" aria-hidden="true" hidden></span><img class="hcv-diamond" src="assets/v155/promo-membership-diamond.png" alt="" aria-hidden="true">';
         vip.onclick = function(){
+          if (v241PlusClass()) {
+            if (activeHubTab === "class") v241UpgradeClass();
+            return;
+          }
           cxStage = "pay-tab";
           var promoPlanId = typeof window.getV155PromoPlanId === "function" ? window.getV155PromoPlanId() : null;
           if(typeof openPaywall === "function") openPaywall("screen-class", "cx_tab");
@@ -22000,16 +22004,18 @@ Play &amp; Explore</h2>
         } else if (!onClassTab && !onDinoTab && v.parentElement !== h) {
           h.appendChild(v);
         }
-        var show = !isPaidMembership();
+        var mainPlus = v241PlusClass();
+        var show = !isPaidMembership() && (!mainPlus || onClassTab);
         var discount = typeof window.getV155PromoDiscount === "function" ? Number(window.getV155PromoDiscount()) : NaN;
-        var hasPromoDiscount = show && Number.isFinite(discount) && discount > 0;
+        var hasPromoDiscount = show && !mainPlus && Number.isFinite(discount) && discount > 0;
         var badge = v.querySelector(".hcv-discount");
         if (badge) {
           badge.textContent = hasPromoDiscount ? discount + "% OFF" : "";
           badge.hidden = !hasPromoDiscount;
         }
         v.classList.toggle("has-promo-discount", hasPromoDiscount);
-        v.setAttribute("aria-label", hasPromoDiscount ? "Open Premium, " + discount + "% off" : "Open Premium");
+        v.classList.toggle("class-only", mainPlus);
+        v.setAttribute("aria-label", mainPlus ? "Upgrade to Pro or Max" : hasPromoDiscount ? "Open Premium, " + discount + "% off" : "Open Premium");
         v.style.display = show ? "" : "none";
         h.classList.toggle("hub-app--cxvip", show);
       };
@@ -27887,10 +27893,10 @@ body[data-v200-view="play"] #hub-cx-vip { visibility:hidden!important; pointer-e
  let embeddedGameOpen=false;
  const sync=()=>{
   const state=panel.dataset.parkScene||'ready';scene.inert=state!=='ready'||embeddedGameOpen;
-  const vip=document.getElementById('hub-cx-vip');scene.querySelector('.ex-vip').hidden=!!vip&&vip.style.display==='none';
+  const vip=document.getElementById('hub-cx-vip');scene.querySelector('.ex-vip').hidden=!!vip&&(vip.classList.contains('class-only')||vip.style.display==='none');
  };
  new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:['data-park-scene']});
- new MutationObserver(sync).observe(document.getElementById('hub-cx-vip'),{attributes:true,attributeFilter:['style']});
+ new MutationObserver(sync).observe(document.getElementById('hub-cx-vip'),{attributes:true,attributeFilter:['style','class']});
  sync();
  const shell = document.createElement('section');
  shell.id = 'v210-park-game-shell';
@@ -29158,7 +29164,7 @@ function createReader(root, api, book) {
   })();
   const syncHud = () => {
     const vip = document.getElementById('hub-cx-vip');
-    scene.querySelector('.ex-vip').hidden = !!vip && vip.style.display === 'none';
+    scene.querySelector('.ex-vip').hidden = !!vip && (vip.classList.contains('class-only') || vip.style.display === 'none');
   };
   new MutationObserver(syncHud).observe(document.getElementById('hub-app'),{attributes:true,subtree:true,attributeFilter:['style','class']});
   syncHud();
@@ -36296,7 +36302,7 @@ dialog.querySelector('[data-gate-cancel]').onclick=()=>{pending=null;dialog.clos
           pageKey: "main_plus_hub",
           isCore: true,
           statesFirst: true,
-          note: "Plus 不含正式课。点正式课、课后练习或周计划，引导升级 Pro / Max。",
+          note: "Plus 不含正式课。点 Class 右上角会员图标、正式课、课后练习或周计划，可升级到 Pro / Max。",
           keys: ["mpTier", "mpMarket", "mpOfferMode", "mpDailyPro", "mpStoreMatch", "mpEntry"]
         };
       }
