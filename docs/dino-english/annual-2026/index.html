@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>2026 年复盘与 2027 年规划</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,sans-serif;color:#202840;background:#f6f8fb}
+main{display:grid;min-height:100vh;place-content:center;text-align:center;padding:24px}
+p{max-width:30em;margin:0 auto 12px}progress{width:100%;accent-color:#3a4fb8;height:6px}
+iframe{position:fixed;inset:0;border:0;display:block;width:100%;height:100%;background:white}
+button{border:0;border-radius:8px;padding:10px 16px;margin:12px auto;background:#3a4fb8;color:white;cursor:pointer;font:inherit}
+@media print{iframe{position:static}}
+</style>
+</head>
+<body>
+<main><p id="message" role="status">正在打开年度复盘，加载图片和视频…</p><progress aria-label="加载中"></progress><button hidden type="button">重新加载</button><noscript>请使用支持 JavaScript 的浏览器打开原链接。</noscript></main>
+<script>
+(async()=>{
+  const message=document.querySelector('#message');
+  const retry=document.querySelector('button');
+  const progress=document.querySelector('progress');
+  const show=(msg,canRetry=false)=>{
+    progress.hidden=true;message.textContent=msg;retry.hidden=!canRetry;
+    retry.onclick=()=>location.reload();
+  };
+  const id=location.hash.slice(1);
+  if(!/^[a-f0-9]{64}$/.test(id))return show('链接不完整，请重新点击群消息中的原链接。');
+  if(!window.crypto || !crypto.subtle)return show('请用系统浏览器打开完整链接。');
+  try{
+    const key=await crypto.subtle.importKey('raw',Uint8Array.from(id.match(/../g),v=>parseInt(v,16)),{name:'AES-GCM'},false,['decrypt']);
+    const res=await fetch('./content.bin',{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+    if(!res.ok)throw new Error();
+    const data=new Uint8Array(await res.arrayBuffer());
+    const page=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.subarray(12));
+    const frame=document.createElement('iframe');
+    frame.title=document.title;
+    frame.referrerPolicy='no-referrer';
+    frame.src=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
+    frame.addEventListener('load',()=>{document.title=frame.contentDocument.title;frame.focus()},{once:true});
+    document.body.replaceChildren(frame);
+  }catch(e){show('网页加载失败，请检查网络后重试，或用浏览器打开群里的完整链接。',true)}
+})();
+</script>
+</body>
+</html>
